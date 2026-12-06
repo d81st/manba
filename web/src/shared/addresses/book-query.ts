@@ -60,6 +60,8 @@ export const BOOKS: Record<string, { names: string[]; label: string; scheme: Boo
   furusiyya: { names: ["фурусийя", "аль-фурусийя", "furusiyya"], label: "Фурусийя", scheme: "page" },
   irshad_mufid: { names: ["иршад", "аль-иршад", "муфид", "аль-муфид", "irshad"], label: "Иршад", scheme: "page" },
   majmu_fatawa: { names: ["маджму", "маджму аль-фатава", "маджму аль фатава", "majmu"], label: "Маджму", scheme: "page" },
+  zad_maad: { names: ["зад", "зад аль-маад", "zad"], label: "Зад", scheme: "page" },
+  tarikh_ibn_khaldun: { names: ["ибн хальдун", "мукаддима", "khaldun"], label: "Ибн Хальдун", scheme: "page" },
   asnam: { names: ["аснам", "аль-аснам", "китаб аль-аснам", "ибн аль-кальби", "ибн кальби", "asnam"], label: "Аснам", scheme: "page" },
 };
 export const BOOK_IDS = Object.keys(BOOKS);

@@ -1588,6 +1588,59 @@ const MAJMU_FATAWA: HadithSource = {
   retrievedAt: "2026-11-28",
 };
 
+// Only the volumes needed for «пророческая медицина» (the author's decision,
+// 06.12.2026): volume 4 of Ibn al-Qayyim's «Zad al-ma'ad» (prophetic medicine)
+// and volume 1 of Ibn Khaldun's History (the Muqaddima). Each file is that
+// volume cut from the OpenITI export with its header, byte for byte
+// (data/sources/openiti/README.md).
+const ZAD_MAAD: HadithSource = {
+  file: "0751IbnQayyimJawziyya.ZadMacad.Shamela0021713-ara1.vol4",
+  layout: "pages",
+  transform: (text) => stripTags(text).text,
+  pages: { gaps: true, repair: true },
+  key: "openiti:0751IbnQayyimJawziyya.ZadMacad.Shamela0021713-ara1:61b0c78:vol4",
+  sourceId: "openiti.zad-maad-shamela0021713",
+  sourceTitle: "OpenITI · 0751IbnQayyimJawziyya.ZadMacad.Shamela0021713-ara1 (vol. 4)",
+  sourceVersion: "OpenITI/0775AH 61b0c78 (2026-12-06)",
+  sourceUrl: "https://github.com/OpenITI/0775AH",
+  notice: `${OPENITI_CITATION}. Text: 0751IbnQayyimJawziyya.ZadMacad.Shamela0021713-ara1, volume 4 only — Zad al-ma'ad fi hady khayr al-'ibad of Ibn Qayyim al-Jawziyya, Mu'assasat al-Risala, Beirut, and Maktabat al-Manar al-Islamiyya, Kuwait, 27th ed., 1415/1994, with the edition's pages. License: ${OPENITI_LICENSE} (https://creativecommons.org/licenses/by-nc-sa/4.0/).`,
+  work: {
+    id: "zad_maad",
+    category: "sira",
+    canon: "sunni",
+    titles: { ar: "زاد المعاد في هدي خير العباد", ru: "Ибн аль-Каййим, «Зад аль-маад»", "ru-short": "Зад" },
+    authoritySunni: null,
+  },
+  versionId: "zad_maad.ar.openiti",
+  versionTitle: "Арабский текст: изд. «Муассасат ар-Рисаля» и «Мактабат аль-Манар аль-Исламийя» (27-е изд., 1415/1994), только том 4 (пророческая медицина), страницы издания (OpenITI)",
+  minItems: 600,
+  retrievedAt: "2026-12-06",
+};
+
+const MUQADDIMA: HadithSource = {
+  file: "0808IbnKhaldun.Tarikh.Shamela0012320-ara1.vol1",
+  layout: "pages",
+  transform: (text) => stripTags(text).text,
+  pages: { gaps: true, repair: true },
+  key: "openiti:0808IbnKhaldun.Tarikh.Shamela0012320-ara1:2630748:vol1",
+  sourceId: "openiti.tarikh-ibn-khaldun-shamela0012320",
+  sourceTitle: "OpenITI · 0808IbnKhaldun.Tarikh.Shamela0012320-ara1 (vol. 1)",
+  sourceVersion: "OpenITI/0825AH 2630748 (2026-12-06)",
+  sourceUrl: "https://github.com/OpenITI/0825AH",
+  notice: `${OPENITI_CITATION}. Text: 0808IbnKhaldun.Tarikh.Shamela0012320-ara1, volume 1 only (the Muqaddima) — Kitab al-'ibar of Ibn Khaldun, ed. Khalil Shahada, Dar al-Fikr, Beirut, with the edition's pages. License: ${OPENITI_LICENSE} (https://creativecommons.org/licenses/by-nc-sa/4.0/).`,
+  work: {
+    id: "tarikh_ibn_khaldun",
+    category: "history",
+    canon: "sunni",
+    titles: { ar: "ديوان المبتدأ والخبر (المقدمة)", ru: "Ибн Хальдун, «Китаб аль-ибар» (том 1 — «Мукаддима»)", "ru-short": "Ибн Хальдун" },
+    authoritySunni: null,
+  },
+  versionId: "tarikh_ibn_khaldun.ar.openiti",
+  versionTitle: "Арабский текст: изд. Халиля Шихады («Дар аль-Фикр», Бейрут), только том 1 («Мукаддима»), страницы издания (OpenITI)",
+  minItems: 700,
+  retrievedAt: "2026-12-06",
+};
+
 // The edition prints al-Dhahabi's remarks from his «Talkhis» after the
 // reports; they stay in their reports, under the editor's label (openiti-mustadrak.ts).
 const MUSTADRAK: HadithSource = {
@@ -1641,7 +1694,7 @@ const IRSHAD_MUFID: HadithSource = {
   retrievedAt: "2026-11-22",
 };
 
-const DISPUTE_BOOKS = [IQTIDA_SIRAT, AHKAM_DHIMMA, UMM_SHAFII, HIDAYA_MARGHINANI, KHARAJ_ABU_YUSUF, IKHTILAF_AIMMA, BIDAYAT_MUJTAHID, MUGHNI, SARIM_MASLUL, FUTUH_BULDAN, MIZAN_ITIDAL, FURUSIYYA, IRSHAD_MUFID, MAJMU_FATAWA];
+const DISPUTE_BOOKS = [IQTIDA_SIRAT, AHKAM_DHIMMA, UMM_SHAFII, HIDAYA_MARGHINANI, KHARAJ_ABU_YUSUF, IKHTILAF_AIMMA, BIDAYAT_MUJTAHID, MUGHNI, SARIM_MASLUL, FUTUH_BULDAN, MIZAN_ITIDAL, FURUSIYYA, IRSHAD_MUFID, MAJMU_FATAWA, ZAD_MAAD, MUQADDIMA];
 
 const SCIENCE_BOOKS = [UYUN_ANBA, IKHBAR_ULAMA, SHARH_ISHARAT, TAHAFUT, MUNQIDH, JAWAHIR_QURAN, IGHATHAT_LAHFAN, MUWAFAQAT, ITQAN];
 
@@ -1680,7 +1733,7 @@ async function importSimilarTexts(client: pg.Client) {
     await client.query(
       `INSERT INTO sources (id, title, url, license, license_text, version, retrieved_at)
        VALUES ('manba.similar-texts', 'Похожие тексты в разных сборниках хадисов (автоматическое сравнение)',
-               'https://github.com/d81st/manba/tree/main/data/sources/links', $1, $2, 'v1', '2026-10-24')
+               'https://github.com/OpenITI', $1, $2, 'v1', '2026-10-24')
        ON CONFLICT (id) DO NOTHING`,
       [
         OPENITI_LICENSE,
@@ -2125,7 +2178,7 @@ const DRAFTS_AFTER_IMPORT = [
   "096_topic_sira_events.sql",
   "097_topic_places.sql",
   "098_gharaniq_draft.sql",
-  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql",
+  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql",
 ];
 
 async function applyDraftsAfterImport(client: pg.Client) {
