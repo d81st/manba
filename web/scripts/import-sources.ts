@@ -15,7 +15,7 @@ import { parseOpenitiTafsir } from "../src/shared/import/openiti-tafsir.ts";
 import { fadailToAnnotated, masahifToAnnotated } from "../src/shared/import/openiti-jk.ts";
 import { parseOpenitiRunning } from "../src/shared/import/openiti-running.ts";
 import { mustadrakToNumbered } from "../src/shared/import/openiti-mustadrak.ts";
-import { stripTags } from "../src/shared/import/openiti-html.ts";
+import { fixBrokenLinks, stripTags } from "../src/shared/import/openiti-html.ts";
 import { parseTanzil } from "../src/shared/import/tanzil.ts";
 import { plainKey } from "../src/shared/text/plain-key.ts";
 
@@ -398,6 +398,8 @@ const AHMAD: HadithSource = {
 const KAFI: HadithSource = {
   file: "0329IbnYacqubKulayni.Kafi.Shia001122Vols-ara1.mARkdown",
   layout: "kafi",
+  // Links around some Quran quotations broke over lines (openiti-html.ts).
+  transform: (text) => fixBrokenLinks(text).text,
   key: "openiti:0329IbnYacqubKulayni.Kafi.Shia001122Vols-ara1:3f52b87",
   sourceId: "openiti.kafi-shia001122vols",
   sourceTitle: "OpenITI · 0329IbnYacqubKulayni.Kafi.Shia001122Vols-ara1",
@@ -803,6 +805,7 @@ async function importOpenitiHadith(client: pg.Client, src: HadithSource) {
 const IBN_HISHAM: HadithSource = {
   file: "0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
   layout: "pages",
+  transform: (text) => stripTags(text).text,
   key: "openiti:0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1:2cfdc8c",
   sourceId: "openiti.ibn-hisham-shamela0023833",
   sourceTitle: "OpenITI · 0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1",
@@ -1305,6 +1308,7 @@ const AHKAM_DHIMMA: HadithSource = {
 const UMM_SHAFII: HadithSource = {
   file: "0204Shafici.Umm.Shamela0001655-ara1",
   layout: "pages",
+  transform: (text) => stripTags(text).text,
   pages: { gaps: true, repair: true },
   key: "openiti:0204Shafici.Umm.Shamela0001655-ara1:2cfdc8c",
   sourceId: "openiti.umm-shafii-shamela0001655",
