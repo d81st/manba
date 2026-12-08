@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { reviewItems, reviewProgress, reviewState, type ReviewCheck } from "./topic.review";
+import {
+  reviewItems,
+  reviewProgress,
+  reviewState,
+  topicReadiness,
+  type ReviewCheck,
+} from "./topic.review";
 
 // Invented test data, not religious content.
 const topic = {
@@ -12,12 +18,31 @@ const topic = {
   circumstancesRefs: "",
   relatedRefs: "",
   positions: [
-    { sideId: 1, holder: "Holder A", recognition: "tradition" as const, text: "Text A", sourceNote: "", refs: "2:256" },
-    { sideId: 2, holder: "Holder B", recognition: "minority" as const, text: "Text B", sourceNote: "", refs: "" },
+    {
+      sideId: 1,
+      holder: "Holder A",
+      recognition: "tradition" as const,
+      text: "Text A",
+      sourceNote: "",
+      refs: "2:256",
+    },
+    {
+      sideId: 2,
+      holder: "Holder B",
+      recognition: "minority" as const,
+      text: "Text B",
+      sourceNote: "",
+      refs: "",
+    },
   ],
 };
 
-const check = (item: string, fingerprint: string, checked = true, note = ""): ReviewCheck => ({
+const check = (
+  item: string,
+  fingerprint: string,
+  checked = true,
+  note = "",
+): ReviewCheck => ({
   item,
   fingerprint,
   checked,
@@ -51,7 +76,9 @@ describe("reviewItems", () => {
   it("gives two positions of one holder one item", () => {
     const twice = structuredClone(topic);
     twice.positions[1].holder = "Holder A";
-    expect(reviewItems(twice).filter((i) => i.kind === "position")).toHaveLength(1);
+    expect(
+      reviewItems(twice).filter((i) => i.kind === "position"),
+    ).toHaveLength(1);
   });
 });
 
@@ -60,8 +87,15 @@ describe("reviewState and reviewProgress", () => {
 
   it("is open without a check or with a remark only, checked while the content stays, changed after an edit", () => {
     expect(reviewState(items[0], undefined)).toBe("open");
-    expect(reviewState(items[0], check("question", items[0].fingerprint, false, "remark"))).toBe("open");
-    expect(reviewState(items[0], check("question", items[0].fingerprint))).toBe("checked");
+    expect(
+      reviewState(
+        items[0],
+        check("question", items[0].fingerprint, false, "remark"),
+      ),
+    ).toBe("open");
+    expect(reviewState(items[0], check("question", items[0].fingerprint))).toBe(
+      "checked",
+    );
     expect(reviewState(items[0], check("question", "old"))).toBe("changed");
   });
 
@@ -73,5 +107,36 @@ describe("reviewState and reviewProgress", () => {
       check("position:Renamed", "x"),
     ]);
     expect(progress).toEqual({ total: 5, checked: 1, changed: 1, notes: 1 });
+  });
+});
+
+describe("topicReadiness", () => {
+  const facts = {
+    quotesTotal: 3,
+    quotesFound: 3,
+    hasTexts: true,
+    hasCircumstances: true,
+    sides: 2,
+    missingNote: "Book X is missing.",
+  };
+
+  it("is ready when every check passes", () => {
+    expect(topicReadiness(facts).ready).toBe(true);
+  });
+
+  it("names what is missing: a quotation not found, one side only, no note", () => {
+    const r = topicReadiness({
+      ...facts,
+      quotesFound: 2,
+      sides: 1,
+      missingNote: " ",
+    });
+    expect(r.ready).toBe(false);
+    expect(r.items.filter((i) => !i.ok).map((i) => i.key)).toEqual([
+      "quotes",
+      "sides",
+      "missing",
+    ]);
+    expect(r.items[0].detail).toBe("2/3");
   });
 });

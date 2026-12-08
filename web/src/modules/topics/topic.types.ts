@@ -5,7 +5,13 @@ import type { SiraEvent, SiraPlace } from "@/modules/sira";
 import type { HadithRef } from "@/modules/hadith";
 
 // A side whose positions a topic shows (Sunni, Shia, researchers…).
-export type Side = { id: number; slug: string; title: string; position: number; used: number };
+export type Side = {
+  id: number;
+  slug: string;
+  title: string;
+  position: number;
+  used: number;
+};
 
 // A topic in lists: the admin table, the public list, section pages.
 export type TopicSummary = {
@@ -26,9 +32,19 @@ export type SaveResult = { id?: number; problems: InputProblem[] };
 
 // ---- The public topic page ----
 
-export type TopicAyah = { address: string; sura: number; ayah: number; suraName: string; text: string };
+export type TopicAyah = {
+  address: string;
+  sura: number;
+  ayah: number;
+  suraName: string;
+  text: string;
+};
 
-export type MainPassage = Passage & { ayahs: TopicAyah[]; before: TopicAyah[]; after: TopicAyah[] };
+export type MainPassage = Passage & {
+  ayahs: TopicAyah[];
+  before: TopicAyah[];
+  after: TopicAyah[];
+};
 
 export type PublicPosition = {
   side: string;
@@ -53,7 +69,19 @@ export type TopicVersions = {
   rows: { label: string; cells: (VersionCell | null)[] }[];
 };
 
+// «Опора»: facts on what a topic stands on (decision of the author
+// 08.12.2026, instead of a «refutability» score, which would be a verdict).
+export type TopicSupport = {
+  books: number;
+  byCanon: Record<"common" | "sunni" | "shia" | "external", number>;
+  sides: { title: string; present: boolean }[];
+  quotesFound: number;
+  quotesTotal: number;
+  checkedBy: string;
+};
+
 export type PublicTopic = TopicSummary & {
+  support: TopicSupport;
   circumstances: string;
   circumstancesNote: string;
   main: MainPassage[];

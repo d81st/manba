@@ -22,14 +22,25 @@ async function missingAddresses(client: pg.PoolClient, addresses: string[]) {
   return rows.map((r) => r.address);
 }
 
-async function countExisting(client: pg.PoolClient, table: "topics" | "terms" | "position_sides", ids: number[]) {
+async function countExisting(
+  client: pg.PoolClient,
+  table: "topics" | "terms" | "position_sides",
+  ids: number[],
+) {
   if (ids.length === 0) return 0;
-  const { rows } = await client.query(`SELECT count(*)::int AS n FROM ${table} WHERE id = ANY($1::bigint[])`, [ids]);
+  const { rows } = await client.query(
+    `SELECT count(*)::int AS n FROM ${table} WHERE id = ANY($1::bigint[])`,
+    [ids],
+  );
   return rows[0].n as number;
 }
 
 // Creates (id = null) or updates a topic in one transaction, with a journal entry.
-export async function saveTopic(id: number | null, input: TopicInput, actor: string): Promise<SaveResult> {
+export async function saveTopic(
+  id: number | null,
+  input: TopicInput,
+  actor: string,
+): Promise<SaveResult> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
@@ -46,43 +57,79 @@ export async function saveTopic(id: number | null, input: TopicInput, actor: str
     if (before && before.status === "published" && !input.reason) {
       problems.push({ field: "reason", code: "reason" });
     }
-    const taken = await client.query("SELECT 1 FROM topics WHERE slug = $1 AND id IS DISTINCT FROM $2", [
-      input.slug,
-      id,
-    ]);
+    const taken = await client.query(
+      "SELECT 1 FROM topics WHERE slug = $1 AND id IS DISTINCT FROM $2",
+      [input.slug, id],
+    );
     if (taken.rowCount) problems.push({ field: "slug", code: "slugTaken" });
 
-    const refFields = { main: "mainRefs", circumstances: "circumstancesRefs", related: "relatedRefs" } as const;
+    const refFields = {
+      main: "mainRefs",
+      circumstances: "circumstancesRefs",
+      related: "relatedRefs",
+    } as const;
     // "Ибн Касир 2:64" is kept as the tafsir comment that covers the ayah.
-    const refsIn = (text: string) => resolveBookRefs(client, parseRefs(text).addresses);
+    const refsIn = (text: string) =>
+      resolveBookRefs(client, parseRefs(text).addresses);
     const refs = {} as Record<keyof typeof refFields, string[]>;
-    for (const [role, field] of Object.entries(refFields) as [keyof typeof refFields, keyof TopicInput][]) {
+    for (const [role, field] of Object.entries(refFields) as [
+      keyof typeof refFields,
+      keyof TopicInput,
+    ][]) {
       refs[role] = await refsIn(input[field] as string);
     }
-    const positionRefs = await Promise.all(input.positions.map((p) => refsIn(p.refs)));
-    for (const [role, field] of Object.entries(refFields) as [keyof typeof refFields, string][]) {
+    const positionRefs = await Promise.all(
+      input.positions.map((p) => refsIn(p.refs)),
+    );
+    for (const [role, field] of Object.entries(refFields) as [
+      keyof typeof refFields,
+      string,
+    ][]) {
       const missing = await missingAddresses(client, refs[role]);
-      if (missing.length) problems.push({ field, code: "refsMissing", detail: formatRefs(missing) });
+      if (missing.length)
+        problems.push({
+          field,
+          code: "refsMissing",
+          detail: formatRefs(missing),
+        });
     }
     for (const i of input.positions.keys()) {
       const lost = await missingAddresses(client, positionRefs[i]);
-      if (lost.length) problems.push({ field: `positions.${i}.refs`, code: "refsMissing", detail: formatRefs(lost) });
+      if (lost.length)
+        problems.push({
+          field: `positions.${i}.refs`,
+          code: "refsMissing",
+          detail: formatRefs(lost),
+        });
     }
     const sideIds = [...new Set(input.positions.map((p) => p.sideId))];
-    if ((await countExisting(client, "position_sides", sideIds)) !== sideIds.length) {
+    if (
+      (await countExisting(client, "position_sides", sideIds)) !==
+      sideIds.length
+    ) {
       problems.push({ field: "positions", code: "side" });
     }
-    if ((await countExisting(client, "terms", input.terms)) !== input.terms.length) {
+    if (
+      (await countExisting(client, "terms", input.terms)) !== input.terms.length
+    ) {
       problems.push({ field: "terms", code: "terms" });
     }
     const relatedIds = input.related.filter((relatedId) => relatedId !== id);
-    if ((await countExisting(client, "topics", relatedIds)) !== relatedIds.length) {
+    if (
+      (await countExisting(client, "topics", relatedIds)) !== relatedIds.length
+    ) {
       problems.push({ field: "related", code: "related" });
     }
     const placeId = input.place
-      ? ((await client.query<{ id: number }>("SELECT id::int FROM places WHERE slug = $1", [input.place])).rows[0]?.id ?? null)
+      ? ((
+          await client.query<{ id: number }>(
+            "SELECT id::int FROM places WHERE slug = $1",
+            [input.place],
+          )
+        ).rows[0]?.id ?? null)
       : null;
-    if (input.place && !placeId) problems.push({ field: "place", code: "place" });
+    if (input.place && !placeId)
+      problems.push({ field: "place", code: "place" });
     if (problems.length) {
       await client.query("ROLLBACK");
       return { problems };
@@ -110,12 +157,22 @@ export async function saveTopic(id: number | null, input: TopicInput, actor: str
        ON CONFLICT (topic_id, locale) DO UPDATE
          SET title = EXCLUDED.title, question = EXCLUDED.question,
              circumstances = EXCLUDED.circumstances, circumstances_note = EXCLUDED.circumstances_note`,
-      [topicId, LOCALE, input.title, input.question, input.circumstances, input.circumstancesNote],
+      [
+        topicId,
+        LOCALE,
+        input.title,
+        input.question,
+        input.circumstances,
+        input.circumstancesNote,
+      ],
     );
 
     // Positions and references are replaced as a whole on every save.
     await client.query("DELETE FROM topic_refs WHERE topic_id = $1", [topicId]);
-    await client.query("DELETE FROM topic_positions WHERE topic_id = $1 AND locale = $2", [topicId, LOCALE]);
+    await client.query(
+      "DELETE FROM topic_positions WHERE topic_id = $1 AND locale = $2",
+      [topicId, LOCALE],
+    );
     for (const role of ["main", "circumstances", "related"] as const) {
       await insertRefs(client, topicId, role, null, refs[role]);
     }
@@ -134,10 +191,18 @@ export async function saveTopic(id: number | null, input: TopicInput, actor: str
           order,
         ],
       );
-      await insertRefs(client, topicId, "position", created.rows[0].id, positionRefs[order]);
+      await insertRefs(
+        client,
+        topicId,
+        "position",
+        created.rows[0].id,
+        positionRefs[order],
+      );
     }
 
-    await client.query("DELETE FROM topic_terms WHERE topic_id = $1", [topicId]);
+    await client.query("DELETE FROM topic_terms WHERE topic_id = $1", [
+      topicId,
+    ]);
     if (input.terms.length) {
       await client.query(
         "INSERT INTO topic_terms (topic_id, term_id) SELECT $1, unnest($2::bigint[])",
@@ -145,13 +210,30 @@ export async function saveTopic(id: number | null, input: TopicInput, actor: str
       );
     }
     // Relations are kept in both directions.
-    await client.query("DELETE FROM topic_relations WHERE topic_id = $1 OR related_id = $1", [topicId]);
+    await client.query(
+      "DELETE FROM topic_relations WHERE topic_id = $1 OR related_id = $1",
+      [topicId],
+    );
     for (const relatedId of relatedIds) {
       await client.query(
         "INSERT INTO topic_relations (topic_id, related_id) VALUES ($1, $2), ($2, $1) ON CONFLICT DO NOTHING",
         [topicId, relatedId],
       );
     }
+
+    // Who checked a published topic: the author on publishing; a specialist's
+    // mark falls back to the author's once the topic is edited after it.
+    await client.query(
+      `UPDATE topics SET
+         checked_by = CASE WHEN status <> 'published' THEN 'none'
+                           WHEN checked_by = 'none' OR checked_by = 'specialist' THEN 'author'
+                           ELSE checked_by END,
+         checked_at = CASE WHEN status <> 'published' THEN NULL
+                           WHEN checked_by = 'author' THEN checked_at
+                           ELSE now() END
+       WHERE id = $1`,
+      [topicId],
+    );
 
     const { reason, ...snapshot } = input;
     await client.query(
@@ -227,11 +309,18 @@ export async function deleteDraftTopic(id: number, actor: string) {
 }
 
 // Replaces the events a topic is linked to; the change goes to the log.
-export async function saveTopicEvents(topicId: number, eventIds: number[], actor: string): Promise<boolean> {
+export async function saveTopicEvents(
+  topicId: number,
+  eventIds: number[],
+  actor: string,
+): Promise<boolean> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
-    const topic = await client.query("SELECT 1 FROM topics WHERE id = $1 FOR UPDATE", [topicId]);
+    const topic = await client.query(
+      "SELECT 1 FROM topics WHERE id = $1 FOR UPDATE",
+      [topicId],
+    );
     if (!topic.rowCount) {
       await client.query("ROLLBACK");
       return false;
@@ -240,7 +329,9 @@ export async function saveTopicEvents(topicId: number, eventIds: number[], actor
       "SELECT event_id::int AS id FROM topic_sira_events WHERE topic_id = $1 ORDER BY event_id",
       [topicId],
     );
-    await client.query("DELETE FROM topic_sira_events WHERE topic_id = $1", [topicId]);
+    await client.query("DELETE FROM topic_sira_events WHERE topic_id = $1", [
+      topicId,
+    ]);
     await client.query(
       `INSERT INTO topic_sira_events (topic_id, event_id)
        SELECT $1, e.id FROM sira_events e WHERE e.id = ANY ($2::bigint[]) AND e.status <> 'retired'`,
@@ -249,7 +340,12 @@ export async function saveTopicEvents(topicId: number, eventIds: number[], actor
     await client.query(
       `INSERT INTO change_log (entity, entity_id, action, old_value, new_value, actor)
        VALUES ('topic_sira_events', $1, 'updated', $2, $3, $4)`,
-      [String(topicId), JSON.stringify(before.rows.map((r) => r.id)), JSON.stringify([...eventIds].sort((a, b) => a - b)), actor],
+      [
+        String(topicId),
+        JSON.stringify(before.rows.map((r) => r.id)),
+        JSON.stringify([...eventIds].sort((a, b) => a - b)),
+        actor,
+      ],
     );
     await client.query("COMMIT");
     return true;
@@ -262,11 +358,18 @@ export async function saveTopicEvents(topicId: number, eventIds: number[], actor
 }
 
 // Replaces the places a topic names; the change goes to the log.
-export async function saveTopicPlaces(topicId: number, placeIds: number[], actor: string): Promise<boolean> {
+export async function saveTopicPlaces(
+  topicId: number,
+  placeIds: number[],
+  actor: string,
+): Promise<boolean> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
-    const topic = await client.query("SELECT 1 FROM topics WHERE id = $1 FOR UPDATE", [topicId]);
+    const topic = await client.query(
+      "SELECT 1 FROM topics WHERE id = $1 FOR UPDATE",
+      [topicId],
+    );
     if (!topic.rowCount) {
       await client.query("ROLLBACK");
       return false;
@@ -275,7 +378,9 @@ export async function saveTopicPlaces(topicId: number, placeIds: number[], actor
       "SELECT place_id::int AS id FROM topic_places WHERE topic_id = $1 ORDER BY place_id",
       [topicId],
     );
-    await client.query("DELETE FROM topic_places WHERE topic_id = $1", [topicId]);
+    await client.query("DELETE FROM topic_places WHERE topic_id = $1", [
+      topicId,
+    ]);
     await client.query(
       "INSERT INTO topic_places (topic_id, place_id) SELECT $1, p.id FROM places p WHERE p.id = ANY ($2::bigint[])",
       [topicId, placeIds],
@@ -283,7 +388,44 @@ export async function saveTopicPlaces(topicId: number, placeIds: number[], actor
     await client.query(
       `INSERT INTO change_log (entity, entity_id, action, old_value, new_value, actor)
        VALUES ('topic_places', $1, 'updated', $2, $3, $4)`,
-      [String(topicId), JSON.stringify(before.rows.map((r) => r.id)), JSON.stringify([...placeIds].sort((a, b) => a - b)), actor],
+      [
+        String(topicId),
+        JSON.stringify(before.rows.map((r) => r.id)),
+        JSON.stringify([...placeIds].sort((a, b) => a - b)),
+        actor,
+      ],
+    );
+    await client.query("COMMIT");
+    return true;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+// The specialist has checked a published topic: the mark the reader sees.
+export async function markSpecialistChecked(
+  topicId: number,
+  actor: string,
+): Promise<boolean> {
+  const client = await db().connect();
+  try {
+    await client.query("BEGIN");
+    const updated = await client.query(
+      `UPDATE topics SET checked_by = 'specialist', checked_at = now(), updated_by = $2
+       WHERE id = $1 AND status = 'published' RETURNING id`,
+      [topicId, actor],
+    );
+    if (!updated.rowCount) {
+      await client.query("ROLLBACK");
+      return false;
+    }
+    await client.query(
+      `INSERT INTO change_log (entity, entity_id, action, new_value, reason, actor)
+       VALUES ('topic', $1, 'specialist_checked', $2, 'Проверено специалистом', $3)`,
+      [String(topicId), JSON.stringify({ checked_by: "specialist" }), actor],
     );
     await client.query("COMMIT");
     return true;

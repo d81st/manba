@@ -8,8 +8,14 @@ import { Page } from "@/shared/layout/page";
 import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
-import { ReviewItemForm } from "@/modules/topics";
-import { getTopicReview, saveReviewCheckAction, type ReviewEntry } from "@/modules/topics/server";
+import { ReviewActionButton, ReviewItemForm } from "@/modules/topics";
+import {
+  getTopicReview,
+  markSpecialistAction,
+  publishCheckedTopicAction,
+  saveReviewCheckAction,
+  type ReviewEntry,
+} from "@/modules/topics/server";
 import { PreviewLink } from "../../preview-link";
 import { StatusBadge } from "../../status-badge";
 
@@ -20,7 +26,9 @@ export function generateMetadata(): Metadata {
   return { title: r.title };
 }
 
-export default function TopicReviewPage({ params }: PageProps<"/admin/review/[id]">) {
+export default function TopicReviewPage({
+  params,
+}: PageProps<"/admin/review/[id]">) {
   return (
     <Page>
       <nav className="mt-6 text-sm">
@@ -33,16 +41,25 @@ export default function TopicReviewPage({ params }: PageProps<"/admin/review/[id
   );
 }
 
-const STATE_VARIANT = { open: "outline", checked: "default", changed: "secondary" } as const;
+const STATE_VARIANT = {
+  open: "outline",
+  checked: "default",
+  changed: "secondary",
+} as const;
 
-async function TopicReview({ params }: { params: PageProps<"/admin/review/[id]">["params"] }) {
+async function TopicReview({
+  params,
+}: {
+  params: PageProps<"/admin/review/[id]">["params"];
+}) {
   await connection();
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
   const review = await getTopicReview(Number(raw));
   if (!review) notFound();
-  const { progress, ready } = review;
+  const { progress, readiness } = review;
+  const published = review.status === "published";
   const done = progress.checked === progress.total;
 
   return (
@@ -53,11 +70,17 @@ async function TopicReview({ params }: { params: PageProps<"/admin/review/[id]">
       </div>
       <p className="mt-1 text-muted-foreground">{review.question}</p>
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <Link href={`/admin/topics/${review.id}`} className="inline-flex items-center gap-1">
+        <Link
+          href={`/admin/topics/${review.id}`}
+          className="inline-flex items-center gap-1"
+        >
           <Pencil className="size-4" />
           {r.editTopic}
         </Link>
-        <PreviewLink href={`/topics/${review.slug}`} className="inline-flex items-center gap-1">
+        <PreviewLink
+          href={`/topics/${review.slug}`}
+          className="inline-flex items-center gap-1"
+        >
           <ExternalLink className="size-4" />
           {r.preview}
         </PreviewLink>
@@ -72,19 +95,66 @@ async function TopicReview({ params }: { params: PageProps<"/admin/review/[id]">
             </Badge>
           )}
         </p>
-        <p className="text-sm">
-          {r.ready.title}:{" "}
-          {(["main", "circumstances", "positions"] as const).map((key, i) => (
-            <span key={key}>
-              {i > 0 && " · "}
-              {r.ready[key]} — <span className={ready[key] ? "" : "font-medium text-destructive"}>{ready[key] ? r.ready.yes : r.ready.no}</span>
-            </span>
-          ))}
-        </p>
+        <div className="text-sm">
+          <p className="font-medium">
+            {r.readiness.title}:{" "}
+            <Badge variant={readiness.ready ? "default" : "outline"}>
+              {readiness.ready ? r.readiness.ready : r.readiness.notReady}
+            </Badge>
+          </p>
+          <ul className="mt-2 space-y-1">
+            {readiness.items.map((item) => (
+              <li
+                key={item.key}
+                className={item.ok ? "" : "font-medium text-destructive"}
+              >
+                <span aria-hidden="true">{item.ok ? "✓" : "✗"}</span>{" "}
+                {r.readiness.items[item.key]}
+                {item.key === "quotes" && item.detail
+                  ? ` (${item.detail})`
+                  : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {published ? (
+          <div className="space-y-2 text-sm">
+            <p>
+              <Badge variant="secondary">
+                {r.checked[review.checkedBy as keyof typeof r.checked] ??
+                  review.checkedBy}
+              </Badge>
+            </p>
+            {review.checkedBy === "author" && (
+              <ReviewActionButton
+                action={markSpecialistAction.bind(null, review.id)}
+                label={r.specialist.mark}
+                done={r.specialist.marked}
+                failed={r.specialist.failed}
+                variant="outline"
+              />
+            )}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              {r.readiness.publishHint}
+            </p>
+            <ReviewActionButton
+              action={publishCheckedTopicAction.bind(null, review.id)}
+              label={r.readiness.publish}
+              done={r.readiness.published}
+              failed={r.readiness.failed}
+              disabled={!readiness.ready}
+            />
+          </div>
+        )}
         {review.missing && (
           <div className="text-sm">
             <p className="font-medium">{r.missing}</p>
-            <p className="mt-1 whitespace-pre-line text-muted-foreground">{review.missing}</p>
+            <p className="mt-1 whitespace-pre-line text-muted-foreground">
+              {review.missing}
+            </p>
           </div>
         )}
         {done && <p className="text-sm font-medium">{r.allChecked}</p>}
@@ -92,7 +162,11 @@ async function TopicReview({ params }: { params: PageProps<"/admin/review/[id]">
 
       <ol className="mt-6 space-y-4">
         {review.entries.map((entry, i) => (
-          <li key={entry.key} id={`item-${i + 1}`} className="scroll-mt-20 rounded-xl border bg-card p-4">
+          <li
+            key={entry.key}
+            id={`item-${i + 1}`}
+            className="scroll-mt-20 rounded-xl border bg-card p-4"
+          >
             <Entry entry={entry} index={i + 1} topicId={review.id} />
           </li>
         ))}
@@ -101,8 +175,18 @@ async function TopicReview({ params }: { params: PageProps<"/admin/review/[id]">
   );
 }
 
-function Entry({ entry, index, topicId }: { entry: ReviewEntry; index: number; topicId: number }) {
-  const recognition = t.recognitions[entry.recognition as keyof typeof t.recognitions] ?? entry.recognition;
+function Entry({
+  entry,
+  index,
+  topicId,
+}: {
+  entry: ReviewEntry;
+  index: number;
+  topicId: number;
+}) {
+  const recognition =
+    t.recognitions[entry.recognition as keyof typeof t.recognitions] ??
+    entry.recognition;
   return (
     <article className="space-y-3">
       <header className="flex flex-wrap items-center gap-2">
@@ -110,7 +194,9 @@ function Entry({ entry, index, topicId }: { entry: ReviewEntry; index: number; t
           {index}. {r.kinds[entry.kind]}
           {entry.holder && `: ${entry.holder}`}
         </h2>
-        <Badge variant={STATE_VARIANT[entry.state]}>{r.states[entry.state]}</Badge>
+        <Badge variant={STATE_VARIANT[entry.state]}>
+          {r.states[entry.state]}
+        </Badge>
       </header>
       <p className="text-sm text-muted-foreground">{r.hints[entry.kind]}</p>
 
@@ -148,14 +234,19 @@ function Entry({ entry, index, topicId }: { entry: ReviewEntry; index: number; t
           <p className="font-medium">{r.quotes}</p>
           <ul className="mt-1 space-y-1">
             {entry.quotes.map((q) => (
-              <li key={q.quote} className="flex flex-wrap items-baseline gap-x-2">
+              <li
+                key={q.quote}
+                className="flex flex-wrap items-baseline gap-x-2"
+              >
                 <span lang="ar" dir="rtl" className="quran text-base">
                   {q.quote}
                 </span>
                 {q.href ? (
                   <Link href={q.href}>{r.quoteFound}</Link>
                 ) : (
-                  <span className="font-medium text-destructive">{r.quoteMissing}</span>
+                  <span className="font-medium text-destructive">
+                    {r.quoteMissing}
+                  </span>
                 )}
               </li>
             ))}
@@ -166,7 +257,10 @@ function Entry({ entry, index, topicId }: { entry: ReviewEntry; index: number; t
       {entry.check?.checked && (
         <p className="text-xs text-muted-foreground">
           {r.checkedBy}: {entry.check.actor},{" "}
-          {new Date(entry.check.updatedAt).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}
+          {new Date(entry.check.updatedAt).toLocaleString("ru-RU", {
+            dateStyle: "short",
+            timeStyle: "short",
+          })}
         </p>
       )}
       <ReviewItemForm
@@ -174,7 +268,15 @@ function Entry({ entry, index, topicId }: { entry: ReviewEntry; index: number; t
         checked={entry.state === "checked"}
         note={entry.check?.note ?? ""}
         action={saveReviewCheckAction.bind(null, topicId, entry.key)}
-        t={{ note: r.note, noteHint: r.noteHint, check: r.check, uncheck: r.uncheck, saveNote: r.saveNote, saved: r.saved, failed: r.failed }}
+        t={{
+          note: r.note,
+          noteHint: r.noteHint,
+          check: r.check,
+          uncheck: r.uncheck,
+          saveNote: r.saveNote,
+          saved: r.saved,
+          failed: r.failed,
+        }}
       />
     </article>
   );

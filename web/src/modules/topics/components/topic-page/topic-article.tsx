@@ -11,6 +11,7 @@ import { PositionsSection } from "./positions-section";
 import { LinksSection, RelatedRefsSection } from "./related-sections";
 import { TopicSchema } from "./topic-schema";
 import { VersionsSection } from "./versions-section";
+import { SupportSection } from "./support-section";
 import { MapSection } from "./map-section";
 import { type PublicVideo, VideoList } from "@/modules/videos";
 import { TopicTimeline } from "@/modules/sira";
@@ -52,6 +53,7 @@ export function TopicArticle({
           <p className="text-lg text-muted-foreground">{topic.question}</p>
           <p className="text-sm text-muted-foreground">{t.reading}</p>
         </header>
+        <SupportSection support={topic.support} />
         {schema && <TopicSchema data={schema} />}
         {place && <PlaceSection place={place} />}
         {topic.places.length > 0 && <MapSection places={topic.places} />}

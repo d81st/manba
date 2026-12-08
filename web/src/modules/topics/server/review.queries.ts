@@ -4,7 +4,17 @@ import { parseRefs } from "@/shared/addresses/refs";
 import { arabicQuotes } from "@/shared/content/quote-match";
 import type { TopicForEdit } from "../topic.types";
 import { hasOutsideSource } from "../topic.validation";
-import { reviewItems, reviewProgress, reviewState, type ReviewCheck, type ReviewItem, type ReviewProgress, type ReviewState } from "../topic.review";
+import {
+  reviewItems,
+  reviewProgress,
+  reviewState,
+  topicReadiness,
+  type Readiness,
+  type ReviewCheck,
+  type ReviewItem,
+  type ReviewProgress,
+  type ReviewState,
+} from "../topic.review";
 import { getTopicForEdit } from "./topic.queries";
 import { fragmentHref, fragmentLabel, quoteLinks } from "./topic-page.queries";
 import { LOCALE, SUMMARY } from "./topic.sql";
@@ -21,7 +31,10 @@ export type ReviewEntry = ReviewItem & {
   note: string;
   side: string;
   recognition: string;
-  refGroups: { role: "main" | "circumstances" | "related" | "position"; refs: ReviewRef[] }[];
+  refGroups: {
+    role: "main" | "circumstances" | "related" | "position";
+    refs: ReviewRef[];
+  }[];
   // Each Arabic quotation of the text and the fragment it stands in (null — found nowhere).
   quotes: ReviewQuote[];
 };
@@ -34,47 +47,93 @@ export type TopicReview = {
   category: string;
   status: string;
   missing: string;
-  // What a published topic must have (topic.validation.ts).
-  ready: { main: boolean; circumstances: boolean; positions: boolean };
+  // What the site checks by itself before the author publishes (topic.review.ts).
+  readiness: Readiness;
+  checkedBy: string;
   entries: ReviewEntry[];
   progress: ReviewProgress;
 };
 
-export type ReviewQueueRow = { id: number; slug: string; title: string; category: string; status: string; updatedAt: string; progress: ReviewProgress };
+export type ReviewQueueRow = {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  status: string;
+  updatedAt: string;
+  progress: ReviewProgress;
+  readiness: Readiness;
+};
+export type SpecialistQueueRow = {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  checkedAt: string | null;
+};
 
 const REVIEW_STATUSES = ["draft", "review"];
 
-async function checksOf(topicIds: number[]): Promise<Map<number, ReviewCheck[]>> {
+async function checksOf(
+  topicIds: number[],
+): Promise<Map<number, ReviewCheck[]>> {
   const { rows } = await db().query<ReviewCheck & { topicId: number }>(
     `SELECT topic_id::int AS "topicId", item, fingerprint, checked, note, actor, updated_at::text AS "updatedAt"
      FROM topic_review_checks WHERE topic_id = ANY($1::bigint[])`,
     [topicIds],
   );
   const map = new Map<number, ReviewCheck[]>();
-  for (const { topicId, ...check } of rows) map.set(topicId, [...(map.get(topicId) ?? []), check]);
+  for (const { topicId, ...check } of rows)
+    map.set(topicId, [...(map.get(topicId) ?? []), check]);
   return map;
 }
 
 export async function listReviewQueue(): Promise<ReviewQueueRow[]> {
-  const { rows } = await db().query<{ id: number; slug: string; title: string; category: string; status: string; updatedAt: string }>(
+  const { rows } = await db().query<{
+    id: number;
+    slug: string;
+    title: string;
+    category: string;
+    status: string;
+    updatedAt: string;
+  }>(
     `${SUMMARY} WHERE t.status = ANY($1::text[]) ORDER BY t.status DESC, t.updated_at DESC`,
     [REVIEW_STATUSES],
   );
-  const topics = await Promise.all(rows.map((r) => getTopicForEdit(r.id)));
-  const checks = await checksOf(rows.map((r) => r.id));
-  return rows.map((r, i) => ({
-    id: r.id,
-    slug: r.slug,
-    title: r.title,
-    category: r.category,
-    status: r.status,
-    updatedAt: r.updatedAt,
-    progress: topics[i] ? reviewProgress(reviewItems(topics[i]), checks.get(r.id) ?? []) : { total: 0, checked: 0, changed: 0, notes: 0 },
-  }));
+  const reviews = await Promise.all(rows.map((r) => getTopicReview(r.id)));
+  return rows.flatMap((r, i) => {
+    const review = reviews[i];
+    if (!review) return [];
+    return [
+      {
+        id: r.id,
+        slug: r.slug,
+        title: r.title,
+        category: r.category,
+        status: r.status,
+        updatedAt: r.updatedAt,
+        progress: review.progress,
+        readiness: review.readiness,
+      },
+    ];
+  });
+}
+
+// Published topics the author has checked and the specialist not yet.
+export async function listSpecialistQueue(): Promise<SpecialistQueueRow[]> {
+  const { rows } = await db().query<SpecialistQueueRow>(
+    `SELECT s.id, s.slug, s.title, s.category, t.checked_at::text AS "checkedAt"
+     FROM (${SUMMARY} WHERE t.status = 'published') s JOIN topics t ON t.id = s.id
+     WHERE t.checked_by = 'author' ORDER BY t.checked_at DESC NULLS LAST, s.title`,
+  );
+  return rows;
 }
 
 const refsOf = (text: string): ReviewRef[] =>
-  parseRefs(text).addresses.map((address) => ({ label: fragmentLabel(address), href: fragmentHref(address) }));
+  parseRefs(text).addresses.map((address) => ({
+    label: fragmentLabel(address),
+    href: fragmentHref(address),
+  }));
 
 export async function getTopicReview(id: number): Promise<TopicReview | null> {
   const topic: TopicForEdit | null = await getTopicForEdit(id);
@@ -84,22 +143,47 @@ export async function getTopicReview(id: number): Promise<TopicReview | null> {
     [LOCALE],
   );
   const sideTitle = new Map(sides.rows.map((s) => [s.id, s.title]));
-  const checks = new Map(((await checksOf([id])).get(id) ?? []).map((c) => [c.item, c]));
+  const checks = new Map(
+    ((await checksOf([id])).get(id) ?? []).map((c) => [c.item, c]),
+  );
   const items = reviewItems(topic);
-  const topicAddresses = [topic.mainRefs, topic.circumstancesRefs, topic.relatedRefs].flatMap((r) => parseRefs(r).addresses);
+  const topicAddresses = [
+    topic.mainRefs,
+    topic.circumstancesRefs,
+    topic.relatedRefs,
+  ].flatMap((r) => parseRefs(r).addresses);
 
   const bodies = items.map((item) => {
-    if (item.kind === "question") return { text: `${topic.title}\n\n${topic.question}`, note: "", addresses: [] as string[] };
+    if (item.kind === "question")
+      return {
+        text: `${topic.title}\n\n${topic.question}`,
+        note: "",
+        addresses: [] as string[],
+      };
     if (item.kind === "texts") return { text: "", note: "", addresses: [] };
-    if (item.kind === "circumstances") return { text: topic.circumstances, note: topic.circumstancesNote, addresses: topicAddresses };
+    if (item.kind === "circumstances")
+      return {
+        text: topic.circumstances,
+        note: topic.circumstancesNote,
+        addresses: topicAddresses,
+      };
     const p = topic.positions.find((x) => x.holder === item.holder)!;
-    return { text: p.text, note: p.sourceNote, addresses: parseRefs(p.refs).addresses };
+    return {
+      text: p.text,
+      note: p.sourceNote,
+      addresses: parseRefs(p.refs).addresses,
+    };
   });
-  const links = await quoteLinks(bodies.map((b) => ({ text: b.text, addresses: b.addresses })));
+  const links = await quoteLinks(
+    bodies.map((b) => ({ text: b.text, addresses: b.addresses })),
+  );
 
   const entries: ReviewEntry[] = items.map((item, i) => {
     const check = checks.get(item.key) ?? null;
-    const p = item.kind === "position" ? topic.positions.find((x) => x.holder === item.holder)! : null;
+    const p =
+      item.kind === "position"
+        ? topic.positions.find((x) => x.holder === item.holder)!
+        : null;
     const refGroups: ReviewEntry["refGroups"] =
       item.kind === "texts"
         ? (
@@ -121,7 +205,10 @@ export async function getTopicReview(id: number): Promise<TopicReview | null> {
       side: p ? (sideTitle.get(p.sideId) ?? "") : "",
       recognition: p?.recognition ?? "",
       refGroups,
-      quotes: arabicQuotes(bodies[i].text).map((quote) => ({ quote, href: links[i][quote] ?? null })),
+      quotes: arabicQuotes(bodies[i].text).map((quote) => ({
+        quote,
+        href: links[i][quote] ?? null,
+      })),
     };
   });
 
@@ -133,11 +220,26 @@ export async function getTopicReview(id: number): Promise<TopicReview | null> {
     category: topic.category,
     status: topic.status,
     missing: topic.circumstancesNote,
-    ready: {
-      main: parseRefs(topic.mainRefs).addresses.length > 0 || hasOutsideSource(topic.circumstancesNote),
-      circumstances: topic.circumstances.trim() !== "",
-      positions: topic.positions.length > 0,
-    },
+    readiness: topicReadiness({
+      quotesTotal: entries.reduce((n, e) => n + e.quotes.length, 0),
+      quotesFound: entries.reduce(
+        (n, e) => n + e.quotes.filter((q) => q.href).length,
+        0,
+      ),
+      hasTexts:
+        parseRefs(topic.mainRefs).addresses.length > 0 ||
+        hasOutsideSource(topic.circumstancesNote),
+      hasCircumstances: topic.circumstances.trim() !== "",
+      sides: new Set(topic.positions.map((p) => p.sideId)).size,
+      missingNote: topic.circumstancesNote,
+    }),
+    checkedBy:
+      (
+        await db().query<{ checked_by: string }>(
+          "SELECT checked_by FROM topics WHERE id = $1",
+          [id],
+        )
+      ).rows[0]?.checked_by ?? "none",
     entries,
     progress: reviewProgress(items, [...checks.values()]),
   };

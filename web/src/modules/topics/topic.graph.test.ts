@@ -14,6 +14,7 @@ const topic: PublicTopic = {
   updatedAt: "",
   updatedBy: "",
   place: null,
+  support: { books: 0, byCanon: { common: 0, sunni: 0, shia: 0, external: 0 }, sides: [], quotesFound: 0, quotesTotal: 0, checkedBy: "author" },
   circumstances: "",
   circumstancesNote: "",
   main: [{ sura: 2, from: 1, to: 2, ayahs: [ayah(2, 1), ayah(2, 2)], before: [], after: [] }],

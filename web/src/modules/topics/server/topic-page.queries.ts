@@ -3,7 +3,17 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/shared/db";
 import { CONTEXT_AYAHS, TOPICS_TAG } from "../topic.constants";
 import { passagesOf } from "../topic.passages";
-import type { MainPassage, PublicPosition, PublicTopic, QuoteLinks, TopicAyah, TopicPlace, TopicSummary, TopicVersions } from "../topic.types";
+import type {
+  MainPassage,
+  PublicPosition,
+  PublicTopic,
+  QuoteLinks,
+  TopicAyah,
+  TopicPlace,
+  TopicSummary,
+  TopicSupport,
+  TopicVersions,
+} from "../topic.types";
 import { LOCALE, SUMMARY, type RefRole } from "./topic.sql";
 import { getEventsForTopic, getSiraData } from "@/modules/sira/server";
 import type { SiraPlace } from "@/modules/sira";
@@ -22,11 +32,21 @@ const AYAH_TEXT = `
 
 function toAyah(row: AyahRow): TopicAyah {
   const [, sura, ayah] = row.address.split(".").map(Number);
-  return { address: row.address, sura, ayah, suraName: row.sura_name, text: row.text };
+  return {
+    address: row.address,
+    sura,
+    ayah,
+    suraName: row.sura_name,
+    text: row.text,
+  };
 }
 
 // Ayahs of a sura between two numbers (both included), in order.
-async function ayahRange(sura: number, from: number, to: number): Promise<TopicAyah[]> {
+async function ayahRange(
+  sura: number,
+  from: number,
+  to: number,
+): Promise<TopicAyah[]> {
   if (to < from) return [];
   const { rows } = await db().query<AyahRow>(
     `SELECT a.address::text, t.content AS text, s.names->>'translit' AS sura_name
@@ -51,13 +71,25 @@ export function fragmentHref(address: string): string {
 // (descendants are found through addresses, whose GiST index serves <@)
 // primary Arabic text contains it word for word; a quotation found nowhere
 // stays plain text.
-export async function quoteLinks(items: { text: string; addresses: string[] }[]): Promise<QuoteLinks[]> {
+export async function quoteLinks(
+  items: { text: string; addresses: string[] }[],
+): Promise<QuoteLinks[]> {
   const rows = items.flatMap((item, i) =>
-    item.addresses.length ? arabicQuotes(item.text).map((quote) => ({ i, quote, addrs: item.addresses })) : [],
+    item.addresses.length
+      ? arabicQuotes(item.text).map((quote) => ({
+          i,
+          quote,
+          addrs: item.addresses,
+        }))
+      : [],
   );
   const links: QuoteLinks[] = items.map(() => ({}));
   if (!rows.length) return links;
-  const found = await db().query<{ i: number; quote: string; address: string | null }>(
+  const found = await db().query<{
+    i: number;
+    quote: string;
+    address: string | null;
+  }>(
     `SELECT q.i, q.quote,
             (SELECT x.address::text
              FROM unnest(q.addrs) WITH ORDINALITY AS u(ad, k)
@@ -71,7 +103,11 @@ export async function quoteLinks(items: { text: string; addresses: string[] }[])
     [JSON.stringify(rows)],
   );
   for (const row of found.rows) {
-    if (row.address) links[row.i][row.quote] = withHighlight(fragmentHref(row.address), row.quote);
+    if (row.address)
+      links[row.i][row.quote] = withHighlight(
+        fragmentHref(row.address),
+        row.quote,
+      );
   }
   return links;
 }
@@ -85,8 +121,17 @@ export function fragmentLabel(address: string): string {
 // The table of points where the reports disagree. A cell shows only while its
 // quotation stands in the text of its position and in its fragment; a column
 // is a position with at least one such cell, in the order of the page.
-async function topicVersions(topicId: number, sides: PublicTopic["sides"]): Promise<TopicVersions | null> {
-  const { rows } = await db().query<{ point: string; label: string; holder: string | null; quote: string | null; address: string | null }>(
+async function topicVersions(
+  topicId: number,
+  sides: PublicTopic["sides"],
+): Promise<TopicVersions | null> {
+  const { rows } = await db().query<{
+    point: string;
+    label: string;
+    holder: string | null;
+    quote: string | null;
+    address: string | null;
+  }>(
     `SELECT p.id::text AS point, p.label, c.holder, c.quote, c.address::text
      FROM topic_version_points p
      LEFT JOIN topic_version_cells c ON c.point_id = p.id
@@ -103,13 +148,24 @@ async function topicVersions(topicId: number, sides: PublicTopic["sides"]): Prom
   );
   const holders = new Set(rows.flatMap((r) => (r.holder ? [r.holder] : [])));
   const columns = sides.flatMap((side, i) =>
-    side.positions.flatMap((position, j) => (holders.has(position.holder) ? [{ holder: position.holder, anchor: `position-${i}-${j}` }] : [])),
+    side.positions.flatMap((position, j) =>
+      holders.has(position.holder)
+        ? [{ holder: position.holder, anchor: `position-${i}-${j}` }]
+        : [],
+    ),
   );
   if (columns.length < 2) return null;
-  const points = new Map<string, { label: string; cells: Map<string, { quote: string; address: string }> }>();
+  const points = new Map<
+    string,
+    { label: string; cells: Map<string, { quote: string; address: string }> }
+  >();
   for (const row of rows) {
-    const point = points.get(row.point) ?? { label: row.label, cells: new Map() };
-    if (row.holder && row.quote && row.address) point.cells.set(row.holder, { quote: row.quote, address: row.address });
+    const point = points.get(row.point) ?? {
+      label: row.label,
+      cells: new Map(),
+    };
+    if (row.holder && row.quote && row.address)
+      point.cells.set(row.holder, { quote: row.quote, address: row.address });
     points.set(row.point, point);
   }
   return {
@@ -120,18 +176,29 @@ async function topicVersions(topicId: number, sides: PublicTopic["sides"]): Prom
         label: point.label,
         cells: columns.map(({ holder }) => {
           const cell = point.cells.get(holder);
-          return cell ? { quote: cell.quote, href: withHighlight(fragmentHref(cell.address), cell.quote), ref: fragmentLabel(cell.address) } : null;
+          return cell
+            ? {
+                quote: cell.quote,
+                href: withHighlight(fragmentHref(cell.address), cell.quote),
+                ref: fragmentLabel(cell.address),
+              }
+            : null;
         }),
       })),
   };
 }
 
-export async function getPublishedTopic(slug: string, drafts = false): Promise<PublicTopic | null> {
+export async function getPublishedTopic(
+  slug: string,
+  drafts = false,
+): Promise<PublicTopic | null> {
   "use cache";
   cacheTag(TOPICS_TAG);
   cacheLife("hours");
   const statuses = drafts ? ["draft", "review", "published"] : ["published"];
-  const summary = await db().query<TopicSummary & { circumstances: string; circumstancesNote: string }>(
+  const summary = await db().query<
+    TopicSummary & { circumstances: string; circumstancesNote: string }
+  >(
     `SELECT s.*, x.circumstances, x.circumstances_note AS "circumstancesNote"
      FROM (${SUMMARY} WHERE t.slug = $1 AND t.status = ANY($2::text[])) s
      JOIN topic_texts x ON x.topic_id = s.id AND x.locale = '${LOCALE}'`,
@@ -141,7 +208,11 @@ export async function getPublishedTopic(slug: string, drafts = false): Promise<P
   if (!topic) return null;
 
   // Referenced ayahs with their text and sura name; hadiths with their texts.
-  const refs = await db().query<{ role: RefRole; position_id: string | null; address: string }>(
+  const refs = await db().query<{
+    role: RefRole;
+    position_id: string | null;
+    address: string;
+  }>(
     "SELECT role, position_id, address::text FROM topic_refs WHERE topic_id = $1 ORDER BY position",
     [topic.id],
   );
@@ -149,14 +220,24 @@ export async function getPublishedTopic(slug: string, drafts = false): Promise<P
     `SELECT a.address::text, t.content AS text, s.names->>'translit' AS sura_name
      FROM addresses a ${AYAH_TEXT}
      WHERE a.address = ANY($1::extensions.ltree[])`,
-    [refs.rows.filter((r) => r.address.startsWith("quran.")).map((r) => r.address)],
+    [
+      refs.rows
+        .filter((r) => r.address.startsWith("quran."))
+        .map((r) => r.address),
+    ],
   );
   const ayahs = new Map(ayahRows.rows.map((row) => [row.address, toAyah(row)]));
   const hadiths = await getHadithRefs([
-    ...new Set(refs.rows.filter((r) => !r.address.startsWith("quran.")).map((r) => r.address)),
+    ...new Set(
+      refs.rows
+        .filter((r) => !r.address.startsWith("quran."))
+        .map((r) => r.address),
+    ),
   ]);
   const refsFor = (role: RefRole, positionId: string | null) =>
-    refs.rows.filter((r) => r.role === role && r.position_id === positionId).map((r) => r.address);
+    refs.rows
+      .filter((r) => r.role === role && r.position_id === positionId)
+      .map((r) => r.address);
   const refsOf = (role: RefRole, positionId: string | null = null) =>
     refsFor(role, positionId).flatMap((address) => ayahs.get(address) ?? []);
   const hadithsOf = (role: RefRole, positionId: string | null = null) =>
@@ -167,12 +248,21 @@ export async function getPublishedTopic(slug: string, drafts = false): Promise<P
   const main: MainPassage[] = [];
   for (const passage of passagesOf(mainAyahs.map((a) => a.address))) {
     const [before, after] = await Promise.all([
-      ayahRange(passage.sura, Math.max(1, passage.from - CONTEXT_AYAHS), passage.from - 1),
+      ayahRange(
+        passage.sura,
+        Math.max(1, passage.from - CONTEXT_AYAHS),
+        passage.from - 1,
+      ),
       ayahRange(passage.sura, passage.to + 1, passage.to + CONTEXT_AYAHS),
     ]);
     main.push({
       ...passage,
-      ayahs: mainAyahs.filter((a) => a.sura === passage.sura && a.ayah >= passage.from && a.ayah <= passage.to),
+      ayahs: mainAyahs.filter(
+        (a) =>
+          a.sura === passage.sura &&
+          a.ayah >= passage.from &&
+          a.ayah <= passage.to,
+      ),
       before,
       after,
     });
@@ -199,17 +289,28 @@ export async function getPublishedTopic(slug: string, drafts = false): Promise<P
       hadiths: hadithsOf("position", String(p.id)),
       quotes: {},
     };
-    positionItems.push({ position, addresses: refsFor("position", String(p.id)) });
+    positionItems.push({
+      position,
+      addresses: refsFor("position", String(p.id)),
+    });
     const group = sides.at(-1);
     if (group && group.id === p.side_id) group.positions.push(position);
     else sides.push({ id: p.side_id, title: p.side, positions: [position] });
   }
 
   const [circumstancesQuotes, ...positionQuotes] = await quoteLinks([
-    { text: topic.circumstances, addresses: [...refsFor("circumstances", null), ...refsFor("main", null)] },
-    ...positionItems.map(({ position, addresses }) => ({ text: position.text, addresses })),
+    {
+      text: topic.circumstances,
+      addresses: [...refsFor("circumstances", null), ...refsFor("main", null)],
+    },
+    ...positionItems.map(({ position, addresses }) => ({
+      text: position.text,
+      addresses,
+    })),
   ]);
-  positionItems.forEach(({ position }, k) => (position.quotes = positionQuotes[k]));
+  positionItems.forEach(
+    ({ position }, k) => (position.quotes = positionQuotes[k]),
+  );
 
   const terms = await db().query(
     `SELECT t.slug, x.translation FROM topic_terms r
@@ -226,7 +327,22 @@ export async function getPublishedTopic(slug: string, drafts = false): Promise<P
     [topic.id, LOCALE],
   );
 
-  const publicSides = sides.map(({ title, positions }) => ({ title, positions }));
+  const publicSides = sides.map(({ title, positions }) => ({
+    title,
+    positions,
+  }));
+  const support = await topicSupport(
+    topic.id,
+    refs.rows.map((r) => r.address),
+    publicSides.map((side) => side.title),
+    [
+      { text: topic.circumstances, links: circumstancesQuotes },
+      ...positionItems.map(({ position }) => ({
+        text: position.text,
+        links: position.quotes,
+      })),
+    ],
+  );
   const [versions, events, places] = await Promise.all([
     topicVersions(topic.id, publicSides),
     getEventsForTopic(topic.id, drafts),
@@ -242,6 +358,7 @@ export async function getPublishedTopic(slug: string, drafts = false): Promise<P
 
   return {
     ...topic,
+    support,
     main,
     mainHadiths: hadithsOf("main"),
     circumstancesRefs: refsOf("circumstances"),
@@ -264,4 +381,59 @@ export async function getTopicPlace(slug: string): Promise<TopicPlace | null> {
   const place = places.find((p) => p.slug === slug);
   if (!place) return null;
   return { place, events: events.filter((e) => e.place === slug) };
+}
+
+// What a topic stands on, as facts: the books it cites by canon, which sides
+// have a position, how many of its Arabic quotations were found in the books,
+// who checked it.
+async function topicSupport(
+  topicId: number,
+  addresses: string[],
+  presentSides: string[],
+  texts: { text: string; links: QuoteLinks }[],
+): Promise<TopicSupport> {
+  const works = [...new Set(addresses.map((a) => a.split(".")[0]))];
+  const [canons, allSides, checked] = await Promise.all([
+    db().query<{ canon: string; n: number }>(
+      "SELECT canon, count(*)::int AS n FROM works WHERE id = ANY($1::text[]) GROUP BY canon",
+      [works],
+    ),
+    db().query<{ title: string }>(
+      `SELECT x.title FROM position_sides s JOIN position_side_texts x ON x.side_id = s.id AND x.locale = $1
+       ORDER BY s.position, x.title`,
+      [LOCALE],
+    ),
+    db().query<{ checked_by: string }>(
+      "SELECT checked_by FROM topics WHERE id = $1",
+      [topicId],
+    ),
+  ]);
+  const byCanon: TopicSupport["byCanon"] = {
+    common: 0,
+    sunni: 0,
+    shia: 0,
+    external: 0,
+  };
+  for (const row of canons.rows)
+    if (row.canon in byCanon)
+      byCanon[row.canon as keyof typeof byCanon] = row.n;
+  let quotesTotal = 0;
+  let quotesFound = 0;
+  for (const { text, links } of texts) {
+    for (const quote of arabicQuotes(text)) {
+      quotesTotal += 1;
+      if (links[quote]) quotesFound += 1;
+    }
+  }
+  return {
+    books: canons.rows.reduce((n, row) => n + row.n, 0),
+    byCanon,
+    sides: allSides.rows.map(({ title }) => ({
+      title,
+      present: presentSides.includes(title),
+    })),
+    quotesFound,
+    quotesTotal,
+    checkedBy: checked.rows[0]?.checked_by ?? "none",
+  };
 }
