@@ -27,6 +27,7 @@ export function TopicArticle({
   videos,
   schema,
   notice,
+  download,
   preview = false,
 }: {
   preview?: boolean;
@@ -35,6 +36,8 @@ export function TopicArticle({
   videos: PublicVideo[];
   schema?: GraphData;
   notice?: React.ReactNode;
+  // Files of the topic to download (Word), given by the page.
+  download?: React.ReactNode;
 }) {
   return (
     // The page's own contents stand on the right of the text on a wide screen
@@ -52,6 +55,7 @@ export function TopicArticle({
           </div>
           <p className="text-lg text-muted-foreground">{topic.question}</p>
           <p className="text-sm text-muted-foreground">{t.reading}</p>
+          {download && <div className="flex flex-wrap gap-2 pt-1">{download}</div>}
         </header>
         <SupportSection support={topic.support} />
         {schema && <TopicSchema data={schema} />}

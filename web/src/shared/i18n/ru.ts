@@ -17,6 +17,7 @@ import { knowledgeRu } from "@/modules/knowledge/i18n";
 import { monitoringAdminRu } from "@/modules/monitoring/i18n";
 import { reportsAdminRu, reportsRu } from "@/modules/reports/i18n";
 import { debatesAdminRu, debatesRu } from "@/modules/debates/i18n";
+import { exportsRu } from "@/modules/exports/i18n";
 
 // Interface strings only. Source texts are stored in the database, never here.
 export const ru = {
@@ -25,6 +26,7 @@ export const ru = {
   ...bookmarksRu,
   ...reportsRu,
   ...debatesRu,
+  ...exportsRu,
   // Controls of every graph (shared/graph).
   rail: {
     label: "Места на этой странице",

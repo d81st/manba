@@ -12,8 +12,10 @@ import { TopicArticle, topicGraph } from "@/modules/topics";
 import { getPublishedTopic, getTopicPlace } from "@/modules/topics/server";
 import { videosForTopic } from "@/modules/videos/server";
 import { PreviewNote } from "@/shared/layout/preview";
+import { DownloadLink } from "@/modules/exports";
 
 const t = getMessages().topics;
+const x = getMessages().exports;
 
 export function generateMetadata(): Metadata {
   return { title: t.title };
@@ -50,6 +52,13 @@ async function Topic({ params, searchParams }: Pick<PageProps<"/topics/[slug]">,
       videos={videos}
       schema={topicGraph(topic)}
       notice={<PreviewNote preview={preview && topic.status !== "published"} />}
+      download={
+        preview && topic.status !== "published" ? (
+          <DownloadLink href={`/topics/${slug}/word?drafts=1`} label={x.wordDraft} hint={x.wordDraftHint} />
+        ) : (
+          <DownloadLink href={`/topics/${slug}/word`} label={x.word} hint={x.wordHint} />
+        )
+      }
       preview={preview}
     />
   );

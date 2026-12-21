@@ -1,4 +1,4 @@
-import { ExternalLink, Pencil } from "lucide-react";
+import { ExternalLink, Pencil, FileDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +19,7 @@ import {
 import { PreviewLink } from "../../preview-link";
 import { StatusBadge } from "../../status-badge";
 
+const x = getMessages().exports;
 const t = getMessages().admin;
 const r = t.review;
 
@@ -84,6 +85,10 @@ async function TopicReview({
           <ExternalLink className="size-4" />
           {r.preview}
         </PreviewLink>
+        <a href={`/topics/${review.slug}/word?drafts=1`} title={x.wordDraftHint} className="inline-flex items-center gap-1 text-sm">
+          <FileDown className="size-4" />
+          {x.wordDraft}
+        </a>
       </div>
 
       <section className="mt-6 space-y-3 rounded-xl border bg-card p-4">

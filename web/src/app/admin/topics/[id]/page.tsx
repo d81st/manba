@@ -1,4 +1,4 @@
-import { ClipboardCheck, ExternalLink } from "lucide-react";
+import { ClipboardCheck, ExternalLink, FileDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,6 +24,7 @@ import { StatusBadge } from "../../status-badge";
 import { listTermChoices } from "@/modules/glossary/server";
 import { listChoices } from "@/modules/sira/server";
 
+const x = getMessages().exports;
 const t = getMessages().admin;
 
 export function generateMetadata(): Metadata {
@@ -78,6 +79,10 @@ async function EditTopic({
           <ExternalLink className="size-4" />
           {t.topics.view}
         </PreviewLink>
+        <a href={`/topics/${topic.slug}/word?drafts=1`} title={x.wordDraftHint} className="inline-flex items-center gap-1 text-sm">
+          <FileDown className="size-4" />
+          {x.wordDraft}
+        </a>
         {topic.status !== "published" && topic.status !== "retired" && (
           <Link href={`/admin/review/${topic.id}`} className="inline-flex items-center gap-1 text-sm">
             <ClipboardCheck className="size-4" />

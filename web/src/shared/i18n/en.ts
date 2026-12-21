@@ -17,6 +17,7 @@ import { knowledgeEn } from "@/modules/knowledge/i18n";
 import { monitoringAdminEn } from "@/modules/monitoring/i18n";
 import { reportsAdminEn, reportsEn } from "@/modules/reports/i18n";
 import { debatesAdminEn, debatesEn } from "@/modules/debates/i18n";
+import { exportsEn } from "@/modules/exports/i18n";
 import type { Messages } from "./ru";
 
 // Interface strings only. Source texts stay in the language they were recorded in.
@@ -26,6 +27,7 @@ export const en: Messages = {
   ...bookmarksEn,
   ...reportsEn,
   ...debatesEn,
+  ...exportsEn,
   rail: {
     label: "Places on this page",
     hint: "A number is the place of a passage in the text below, not its importance. A press opens that passage.",
