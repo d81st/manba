@@ -67,6 +67,7 @@ jobs:
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id IN ('quran.en.rwwad-1-0-22', 'quran.en.saheeh-1-1-2', 'quran.en.yacob-1-0-2', 'quran.en.hilali_khan-1-1-3')")" = 24944
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts t JOIN text_matches m USING (address, version_id) WHERE version_id LIKE '%.ru.hadeethenc-2-25-0'")" = 1539
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-1'")" = 104
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-2'")" = 13
           ! psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "$Q UPDATE texts SET content = 'x' WHERE address = 'quran.1.1'"
           ! psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "$Q DELETE FROM addresses WHERE address = 'quran.1.1'"
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id = 'bukhari.ar.tawq-najat'")" = 7401

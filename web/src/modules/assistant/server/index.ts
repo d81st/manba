@@ -2,6 +2,7 @@
 import "server-only";
 
 export { ask } from "./assistant.queries";
+export { selections } from "./cards.queries";
 export { listAnswers, offeredQuestions, publishedQuestions, refsText, reply } from "./answers.queries";
 export { publishAnswers, saveAnswer } from "./answers.commands";
 export { publishAnswersAction, saveAnswerAction } from "./answers.actions";

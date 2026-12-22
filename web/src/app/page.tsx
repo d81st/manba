@@ -1,4 +1,5 @@
 import {
+  BadgeHelp,
   BookA,
   Bookmark,
   BookOpen,
@@ -25,6 +26,8 @@ import { Suspense } from "react";
 import { AskHero, Examples, QuestionChips } from "@/modules/assistant";
 import { offeredQuestions } from "@/modules/assistant/server";
 import { ContinueReading } from "@/modules/bookmarks";
+import { ClaimQuestion } from "@/modules/claims";
+import { claimOfTheDay } from "@/modules/claims/server";
 import { WholeDownload } from "@/modules/exports";
 import { WholePdfLink } from "@/modules/exports/server";
 import { Page } from "@/shared/layout/page";
@@ -55,6 +58,7 @@ const ICONS: Record<SectionKey, LucideIcon> = {
   science: FlaskConical,
   timeline: History,
   tests: ListChecks,
+  claims: BadgeHelp,
   assistant: MessageCircleQuestion,
   notFound: SearchX,
   bookmarks: Bookmark,
@@ -77,6 +81,7 @@ const LINKS: Partial<Record<SectionKey, string>> = {
   science: "/science",
   timeline: "/history",
   tests: "/tests",
+  claims: "/claims",
   assistant: "/assistant",
   notFound: "/not-found-in-sources",
   bookmarks: "/bookmarks",
@@ -97,6 +102,7 @@ const LOOK_OF: Partial<Record<SectionKey, SectionName>> = {
   science: "science",
   timeline: "history",
   tests: "tests",
+  claims: "claims",
   assistant: "assistant",
   notFound: "notFound",
   bookmarks: "bookmarks",
@@ -104,7 +110,7 @@ const LOOK_OF: Partial<Record<SectionKey, SectionName>> = {
 };
 
 // The sections to look at and to play with: shown first, with their pictures.
-const EXPLORE: SectionKey[] = ["quranMap", "tests", "origins", "galaxy"];
+const EXPLORE: SectionKey[] = ["claims", "quranMap", "tests", "origins"];
 
 export default function Home() {
   const names = t.home.sections;
@@ -119,6 +125,9 @@ export default function Home() {
             <Offered />
           </Suspense>
         </AskHero>
+        <Suspense fallback={null}>
+          <ClaimToday />
+        </Suspense>
         <ContinueReading />
         <h2 className="mt-10 mb-4 font-display text-2xl font-semibold">{t.home.exploreTitle}</h2>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -155,6 +164,13 @@ async function Offered() {
   const questions = isDatabaseConfigured() ? await offeredQuestions(activeLocale(), 6) : [];
   if (questions.length === 0) return <Examples />;
   return <QuestionChips title={t.assistantAnswers.offered} questions={questions} />;
+}
+
+// One claim a day to guess at; nothing until there are published ones.
+async function ClaimToday() {
+  await connection();
+  const claim = isDatabaseConfigured() ? await claimOfTheDay(activeLocale()) : null;
+  return claim && <ClaimQuestion claim={claim} label={t.claims.today} className="mt-6" />;
 }
 
 // A picture of the section above its name.

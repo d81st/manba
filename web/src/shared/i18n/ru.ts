@@ -7,6 +7,7 @@ import { historyAdminRu, historyRu } from "@/modules/history/i18n";
 import { originsAdminRu, originsRu } from "@/modules/origins/i18n";
 import { siraAdminRu, siraRu } from "@/modules/sira/i18n";
 import { assistantAdminRu, assistantRu } from "@/modules/assistant/i18n";
+import { claimsAdminRu, claimsRu } from "@/modules/claims/i18n";
 import { quranRu } from "@/modules/quran/i18n";
 import { hadithAdminRu, hadithRu } from "@/modules/hadith/i18n";
 import { libraryRu } from "@/modules/library/i18n";
@@ -50,6 +51,7 @@ export const ru = {
   ...hadithRu,
   ...quranRu,
   ...assistantRu,
+  ...claimsRu,
   ...siraRu,
   ...originsRu,
   ...historyRu,
@@ -99,6 +101,7 @@ export const ru = {
     ...monitoringAdminRu,
     ...hadithAdminRu,
     ...assistantAdminRu,
+    ...claimsAdminRu,
     ...siraAdminRu,
     ...originsAdminRu,
     ...historyAdminRu,
@@ -133,6 +136,8 @@ export const ru = {
       reviewHint: "Черновики тем с пунктами для специалиста: что проверено, что изменено после проверки, замечания и цитаты, не найденные в источниках.",
       findings: "Новые находки",
       findingsHint: "Наводки извне (пост, видео) с текстом, который приписывают источнику: проверить по первоисточнику — подтверждено или не найдено.",
+      claims: "Правда ли, что…",
+      claimsHint: "Утверждения об исламе и вывод, где они стоят: в Коране, в хадисах или нигде.",
       assistant: "Ассистент",
       assistantHint: "Готовые ответы на частые вопросы, синонимы и вопросы, на которые ответа пока нет.",
       videos: "Видео",
@@ -230,6 +235,7 @@ export const ru = {
       origins: "Место Корана или хадиса рядом с текстом другой религии.",
       science: "Учёные по биографиям и спорные «научные аяты» — отдельно.",
       timeline: "События по годам. Дата — слова источника.",
+      claims: "Угадайте, где это сказано, и увидите сами тексты.",
       tests: "Вопрос по фрагменту. После ответа видны сами тексты.",
       assistant: "Узнаёт вопрос и показывает, что сказано в источниках.",
       notFound: "Наводки, которые сверили с источником и там не нашли.",
@@ -250,6 +256,7 @@ export const ru = {
       origins: "Истоки и связи",
       science: "Ислам и наука",
       timeline: "Историческая линия",
+      claims: "Правда ли, что…",
       tests: "Тесты",
       assistant: "Ассистент по источникам",
       notFound: "Не найдено в источниках",

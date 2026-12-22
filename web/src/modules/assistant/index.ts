@@ -10,5 +10,5 @@ export { Answer } from "./components/answer";
 export { AnswerGraph } from "./components/answer-graph";
 export { AskHero } from "./components/ask-hero";
 export { AskForm, Examples, FollowUpForm } from "./components/ask-form";
-export { Prepared, SiteReply } from "./components/prepared-answer";
+export { Note, Prepared, SiteReply, SourceCards } from "./components/prepared-answer";
 export { askPath, QuestionChips } from "./components/question-chips";

@@ -66,6 +66,7 @@ export function siteNav(): NavGroup[] {
       label: n.work,
       items: [
         { href: "/assistant", label: s.assistant },
+        { href: "/claims", label: s.claims },
         { href: "/tests", label: s.tests },
         { href: "/debates", label: s.debates },
         { href: "/bookmarks", label: s.bookmarks },

@@ -1,21 +1,17 @@
 import "server-only";
 import { db } from "@/shared/db";
 import { formatRefs } from "@/shared/addresses/refs";
-import { getAyahTranslations } from "@/modules/quran/server";
 import { getMessages, type Locale } from "@/shared/i18n";
-import { around, countSources, focusCards, groupCards, pickLeads, type SectionHit } from "../assistant.compose";
 import { buildIndex, matchQuestion, type Phrased } from "../assistant.match";
 import {
-  type AnswerCard,
   type AnswerRecord,
   type AnswerSection,
   type AnswerStatus,
-  type AroundAyah,
   type PreparedAnswer,
   type QuestionLink,
   type Reply,
 } from "../assistant.types";
-import { sourceHits, textRows } from "./hits.queries";
+import { selections } from "./cards.queries";
 
 type AnswerRow = {
   id: number;
@@ -80,43 +76,21 @@ async function prepare(rows: AnswerRow[], rest: string[], bySlug: Map<string, An
       [rows.flatMap((r) => r.topic ?? []), locale],
     ),
   ]);
-  const hits = new Map((await sourceHits(await textRows([...new Set(refs.rows.map((r) => r.address))]), locale)).map((h) => [h.address, h]));
-  const drafts = rows.map((row) => {
-    // An address that is not in the library is left out.
-    const own = refs.rows.filter((r) => r.answer === row.id).flatMap((r): SectionHit[] => {
-      const hit = hits.get(r.address);
-      return hit ? [{ section: r.section, hit }] : [];
-    });
-    const { cards, focused } = focusCards(groupCards(own), rest);
-    return { row, counts: countSources(own.map((o) => o.hit)), focused, ...pickLeads(cards) };
-  });
-  const near = await surroundings(drafts.flatMap((d) => d.leads), locale);
-  return drafts.map(({ row, counts, focused, leads, more }) => {
+  const cards = await selections(
+    rows.map((row) => ({ refs: refs.rows.filter((r) => r.answer === row.id), words: rest })),
+    locale,
+  );
+  return rows.map((row, i) => {
     const topic = topics.rows.find((t) => t.slug === row.topic);
     return {
       ...link(row, locale),
+      ...cards[i],
       hard: row.hard,
       status: row.status,
       topic: topic ? { title: topic.title, href: `/topics/${topic.slug}` } : null,
-      counts,
-      leads: leads.map((card) => ({ ...card, around: near(card) })),
-      more,
-      focused,
       related: row.related.flatMap((slug) => bySlug.get(slug) ?? []).map((r) => link(r, locale)),
     };
   });
-}
-
-// The translations of the ayahs around the first cards.
-async function surroundings(cards: AnswerCard[], locale: Locale) {
-  const texts = await getAyahTranslations([...new Set(cards.flatMap((c) => around(c)))], locale);
-  return (card: AnswerCard): AroundAyah[] => {
-    const inside = new Set(card.hits.map((h) => h.address));
-    return around(card).flatMap((address) => {
-      const text = texts.get(address);
-      return text ? [{ address, label: address.split(".").slice(1).join(":"), text, inside: inside.has(address) }] : [];
-    });
-  };
 }
 
 // Questions to offer before anything is asked: the published ones, in the

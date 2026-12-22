@@ -243,7 +243,7 @@ main:has(header[data-tint="work"]),
 }
 
 /* Questions on the same panel. */
-.ask-hero-questions p {
+.ask-hero-questions :is(p, span) {
   color: inherit;
   opacity: 0.85;
 }

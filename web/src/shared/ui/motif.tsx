@@ -18,6 +18,7 @@ export type MotifName =
   | "spring"
   | "voices"
   | "talk"
+  | "scales"
   | "sieve"
   | "ribbons";
 
@@ -264,6 +265,26 @@ const DRAWINGS: Record<MotifName, () => React.ReactNode> = {
         <g key={d}>
           <path d={`M${40 + d} ${30 + d}H${196 - d}V${116 - d}H${100}l-22 ${22 - d}v-${22 - d}H${40 + d}z`} />
           <path d={`M${176 + d} ${88 + d}H${336 - d}V${176 - d}H${300}v${24 - d}l-24 -${24 - d}H${176 + d}z`} />
+        </g>
+      ))}
+    </>
+  ),
+  // A claim is weighed against the texts.
+  scales: () => (
+    <>
+      <path d="M232 30V190M188 192H276M200 200H264" />
+      <path d={starPath(232, 26, 14)} />
+      <path d="M120 74L344 46" strokeWidth="3" />
+      {[
+        [126, 73],
+        [338, 47],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <path d={`M${x} ${y}l-34 66M${x} ${y}l34 66`} />
+          <path d={`M${x - 42} ${y + 66}h84c-4 26 -20 34 -42 34s-38 -8 -42 -34z`} />
+          {[0, 9, 18].map((d) => (
+            <path key={d} d={`M${x - 24 + d / 2} ${y + 56 - d}h${48 - d}`} />
+          ))}
         </g>
       ))}
     </>

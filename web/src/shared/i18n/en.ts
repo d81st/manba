@@ -7,6 +7,7 @@ import { historyAdminEn, historyEn } from "@/modules/history/i18n";
 import { originsAdminEn, originsEn } from "@/modules/origins/i18n";
 import { siraAdminEn, siraEn } from "@/modules/sira/i18n";
 import { assistantAdminEn, assistantEn } from "@/modules/assistant/i18n";
+import { claimsAdminEn, claimsEn } from "@/modules/claims/i18n";
 import { quranEn } from "@/modules/quran/i18n";
 import { hadithAdminEn, hadithEn } from "@/modules/hadith/i18n";
 import { libraryEn } from "@/modules/library/i18n";
@@ -50,6 +51,7 @@ export const en: Messages = {
   ...hadithEn,
   ...quranEn,
   ...assistantEn,
+  ...claimsEn,
   ...siraEn,
   ...originsEn,
   ...historyEn,
@@ -99,6 +101,7 @@ export const en: Messages = {
     ...monitoringAdminEn,
     ...hadithAdminEn,
     ...assistantAdminEn,
+    ...claimsAdminEn,
     ...siraAdminEn,
     ...originsAdminEn,
     ...historyAdminEn,
@@ -133,6 +136,8 @@ export const en: Messages = {
       reviewHint: "Draft topics with items for the specialist: what is checked, what changed after the check, remarks and quotations not found in the sources.",
       findings: "New leads",
       findingsHint: "Leads from outside (a post, a video) with a text attributed to a source: check it against the primary source — confirmed or not found.",
+      claims: "Is it true that…",
+      claimsHint: "Claims about Islam and where they stand: in the Quran, in the hadith or nowhere.",
       assistant: "Assistant",
       assistantHint: "Prepared answers to common questions, synonyms, and questions with no answer yet.",
       videos: "Videos",
@@ -230,6 +235,7 @@ export const en: Messages = {
       origins: "A place of the Quran or a hadith beside a text of another religion.",
       science: "Scholars from the biographies, and disputed “scientific ayahs” — kept apart.",
       timeline: "Events by year. A date is the words of a source.",
+      claims: "Guess where it is said and see the texts themselves.",
       tests: "A question on a passage. After the answer, the texts themselves are shown.",
       assistant: "Recognises a question and shows what the sources say.",
       notFound: "Leads that were checked against a source and were not found there.",
@@ -250,6 +256,7 @@ export const en: Messages = {
       origins: "Origins and links",
       science: "Islam and science",
       timeline: "Timeline",
+      claims: "Is it true that…",
       tests: "Tests",
       assistant: "Source assistant",
       notFound: "Not found in the sources",

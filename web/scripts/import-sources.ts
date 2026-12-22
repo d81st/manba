@@ -2329,24 +2329,27 @@ async function importHadeethenc(client: pg.Client) {
 
 // Working translations of this project (docs/TRANSLATION.md): not checked by a
 // specialist, so they stand after every published translation of the same text.
-const WORKING = {
-  key: "working:ru:hadith-1",
-  file: join(DATA_DIR, "working-ru", "hadith.tsv"),
-  versionId: (work: string) => `${work}.ru.working-1`,
-  title: "Рабочий перевод проекта «Манба», первая часть",
+const WORKING = [
+  { part: 1, name: "hadith.tsv", title: "первая часть", reason: "Рабочие переводы хадисов из подборок ассистента, с пометкой (решение автора 22.12.2026)" },
+  { part: 2, name: "hadith-2.tsv", title: "вторая часть", reason: "Рабочие переводы хадисов раздела «Правда ли, что…», с пометкой (решение автора 22.12.2026)" },
+].map(({ part, name, title, reason }) => ({
+  key: `working:ru:hadith-${part}`,
+  name,
+  versionId: (work: string) => `${work}.ru.working-${part}`,
+  title: `Рабочий перевод проекта «Манба», ${title}`,
   sourceId: "manba.working",
-};
+  reason,
+}));
 
-async function importWorking(client: pg.Client) {
-  const src = WORKING;
+async function importWorking(client: pg.Client, src: (typeof WORKING)[number]) {
   const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [src.key]);
   if (done.rowCount) {
     console.log(`Import skipped: ${src.key} is already loaded.`);
     return;
   }
-  const rows = readFileSync(src.file, "utf8").split("\n").filter(Boolean).map((line, i) => {
+  const rows = readFileSync(join(DATA_DIR, "working-ru", src.name), "utf8").split("\n").filter(Boolean).map((line, i) => {
     const [address, text, note = ""] = line.split("\t");
-    if (!/^[a-z_]+(\.\d+)+$/.test(address) || !text) throw new Error(`hadith.tsv:${i + 1}: not "address, text, note"`);
+    if (!/^[a-z_]+(\.\d+)+$/.test(address) || !text) throw new Error(`${src.name}:${i + 1}: not "address, text, note"`);
     return { address, version: src.versionId(address.split(".")[0]), text: text.replaceAll("\\n", "\n"), note };
   });
   const works = [...new Set(rows.map((r) => r.address.split(".")[0]))];
@@ -2385,7 +2388,7 @@ async function importWorking(client: pg.Client) {
     await client.query(
       `INSERT INTO change_log (entity, entity_id, action, new_value, reason, actor)
        VALUES ('import_batch', $1, 'created', $2, $3, 'import:working')`,
-      [src.key, json({ batchId, texts: rows.length, works }), "Рабочие переводы хадисов из подборок ассистента, с пометкой (решение автора 22.12.2026)"],
+      [src.key, json({ batchId, texts: rows.length, works }), src.reason],
     );
     await client.query("COMMIT");
     console.log(`Import done: ${src.key} (${rows.length} texts).`);
@@ -2453,7 +2456,7 @@ async function main() {
     for (const src of EXTERNAL_ADDITIONS) await importExternalAdditions(client, src);
     for (const tr of [SABLUKOV, ...QURANENC]) await importQuranTranslation(client, tr);
     await importHadeethenc(client);
-    await importWorking(client);
+    for (const src of WORKING) await importWorking(client, src);
   } finally {
     await client.end();
   }

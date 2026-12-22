@@ -51,14 +51,18 @@ export type AnswerCounts = { quran: number; hadith: number; sunni: number; shia:
 export type AroundAyah = { address: string; label: string; text: string; inside: boolean };
 export type QuestionLink = { slug: string; question: string };
 
-export type PreparedAnswer = QuestionLink & {
-  hard: boolean;
-  status: AnswerStatus;
-  topic: { title: string; href: string } | null;
+// Sources as cards: a few at once, the rest behind a button.
+export type SourceSelection = {
   counts: AnswerCounts;
   leads: (AnswerCard & { around: AroundAyah[] })[];
   more: AnswerCard[];
   focused: boolean; // the cards with the added words of the question go first
+};
+
+export type PreparedAnswer = QuestionLink & SourceSelection & {
+  hard: boolean;
+  status: AnswerStatus;
+  topic: { title: string; href: string } | null;
   related: QuestionLink[];
 };
 

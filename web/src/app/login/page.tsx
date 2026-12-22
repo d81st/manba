@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { getMessages } from "@/shared/i18n";
 import { LanguageSwitch } from "@/shared/layout/language-switch";
 import { LoginForm } from "@/modules/accounts";
+import { ForgetGuesses } from "@/modules/claims";
 
 const t = getMessages();
 
@@ -15,6 +16,7 @@ export function generateMetadata(): Metadata {
 export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-6">
+      <ForgetGuesses />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <div className="flex justify-end">

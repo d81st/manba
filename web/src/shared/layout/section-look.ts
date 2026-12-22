@@ -22,6 +22,7 @@ export const LOOKS = {
   knowledge: { motif: "graph", tint: "overview", word: "المعرفة" },
   galaxy: { motif: "orbits", tint: "overview", word: "المجرة" },
   assistant: { motif: "spring", tint: "work", word: "السؤال" },
+  claims: { motif: "scales", tint: "work", word: "هل قيل؟" },
   tests: { motif: "answers", tint: "work", word: "الاختبار" },
   debates: { motif: "talk", tint: "work", word: "المناظرة" },
   bookmarks: { motif: "ribbons", tint: "work", word: "العلامات" },

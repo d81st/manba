@@ -6,7 +6,7 @@ import { getMessages, plural } from "@/shared/i18n";
 import { Badge } from "@/shared/ui/badge";
 import { Reveal } from "@/shared/ui/reveal";
 import { cn } from "@/shared/ui/utils";
-import { ANSWER_SECTIONS, type AnswerCard, type AnswerCounts, type AroundAyah, type PreparedAnswer, type SourceHit } from "../assistant.types";
+import { ANSWER_SECTIONS, type AnswerCard, type AnswerCounts, type AroundAyah, type PreparedAnswer, type SourceHit, type SourceSelection, type AnswerSection } from "../assistant.types";
 import { QuestionChips } from "./question-chips";
 
 const t = getMessages().assistantAnswers;
@@ -28,29 +28,7 @@ export function Prepared({ answer }: { answer: PreparedAnswer }) {
       )}
       {answer.hard && <Note icon={<Scale className="size-5 shrink-0 text-primary" />}>{t.hard}</Note>}
       {answer.focused && <p className="mt-3 text-sm text-muted-foreground">{t.focused}</p>}
-      <ol className="mt-4 space-y-3">
-        {answer.leads.map((card) => (
-          <Card key={card.hits[0].address} card={card} around={card.around} />
-        ))}
-      </ol>
-      {answer.more.length > 0 && (
-        <Reveal id={`more-${answer.slug}`} remember="assistant-more" title={t.more} count={String(answer.more.length)} className="mt-3">
-          {ANSWER_SECTIONS.map((section) => {
-            const cards = answer.more.filter((c) => c.section === section);
-            if (cards.length === 0) return null;
-            return (
-              <div key={section} className="mt-5 first:mt-0">
-                <h3 className="mb-2 text-sm font-medium text-muted-foreground">{t.sections[section]}</h3>
-                <ol className="space-y-3">
-                  {cards.map((card) => (
-                    <Card key={card.hits[0].address} card={card} labelled={false} />
-                  ))}
-                </ol>
-              </div>
-            );
-          })}
-        </Reveal>
-      )}
+      <SourceCards id={answer.slug} selection={answer} />
       {answer.topic && (
         <p className="mt-4 text-sm">
           {t.topic}{" "}
@@ -62,6 +40,38 @@ export function Prepared({ answer }: { answer: PreparedAnswer }) {
       <p className="mt-4 text-xs text-muted-foreground">{t.notFatwa}</p>
       <QuestionChips title={t.next} questions={answer.related} className="mt-4 border-t pt-4" />
     </section>
+  );
+}
+
+// The sources of an answer: the first cards, and the rest behind a button.
+// "sections": other names of the sections, where the assistant's do not fit.
+export function SourceCards({ id, selection, sections = t.sections }: { id: string; selection: SourceSelection; sections?: Record<AnswerSection, string> }) {
+  return (
+    <>
+      <ol className="mt-4 space-y-3">
+        {selection.leads.map((card) => (
+          <Card key={card.hits[0].address} card={card} around={card.around} section={card.section === "direct" ? undefined : sections[card.section]} />
+        ))}
+      </ol>
+      {selection.more.length > 0 && (
+        <Reveal id={`more-${id}`} remember="assistant-more" title={t.more} count={String(selection.more.length)} className="mt-3">
+          {ANSWER_SECTIONS.map((section) => {
+            const cards = selection.more.filter((c) => c.section === section);
+            if (cards.length === 0) return null;
+            return (
+              <div key={section} className="mt-5 first:mt-0">
+                <h3 className="mb-2 text-sm font-medium text-muted-foreground">{sections[section]}</h3>
+                <ol className="space-y-3">
+                  {cards.map((card) => (
+                    <Card key={card.hits[0].address} card={card} />
+                  ))}
+                </ol>
+              </div>
+            );
+          })}
+        </Reveal>
+      )}
+    </>
   );
 }
 
@@ -77,7 +87,7 @@ function Counts({ counts }: { counts: AnswerCounts }) {
   );
 }
 
-function Note({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+export function Note({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <p className="mt-3 flex max-w-3xl gap-3 rounded-xl border bg-background p-3 text-sm">
       {icon}
@@ -86,7 +96,7 @@ function Note({ icon, children }: { icon: React.ReactNode; children: React.React
   );
 }
 
-function Card({ card, around = [], labelled = true }: { card: AnswerCard; around?: AroundAyah[]; labelled?: boolean }) {
+function Card({ card, around = [], section }: { card: AnswerCard; around?: AroundAyah[]; section?: string }) {
   const [first] = card.hits;
   const quran = first.address.startsWith("quran.");
   const canon = t.canons[first.canon];
@@ -98,7 +108,7 @@ function Card({ card, around = [], labelled = true }: { card: AnswerCard; around
         </Link>
         {quran && first.title && <span className="text-muted-foreground">{first.title}</span>}
         {canon && <Badge variant="outline">{canon}</Badge>}
-        {labelled && card.section !== "direct" && <Badge variant="secondary">{t.sections[card.section]}</Badge>}
+        {section && <Badge variant="secondary">{section}</Badge>}
       </div>
       <div className="space-y-3">
         {card.hits.map((hit) => (
