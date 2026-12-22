@@ -246,6 +246,15 @@ test.describe("reading", () => {
     await expect(hit.locator("p[lang=ru] mark").first()).toContainText(/намерени/i);
   });
 
+  test("a working translation says that no specialist has checked it", async ({ page }) => {
+    await page.goto("/hadith/bukhari/4991");
+    const row = page.locator("li:target");
+    await expect(row.locator("p[lang=ru]").first()).toContainText("семи харфов");
+    await expect(row).toContainText("Примечание: Харф");
+    await expect(row).toContainText("Перевод рабочий, специалистом не проверен");
+    await expect(row.getByRole("link", { name: "HadeethEnc.com" })).toHaveCount(0);
+  });
+
   test("the hadith search and a book of the library open their texts", async ({ page }) => {
     await page.goto(`/hadith/search?q=${encodeURIComponent("الصلاة")}`);
     await expect(page.locator("main li.long-row").first()).toBeVisible();

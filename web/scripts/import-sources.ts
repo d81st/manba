@@ -2327,6 +2327,74 @@ async function importHadeethenc(client: pg.Client) {
   }
 }
 
+// Working translations of this project (docs/TRANSLATION.md): not checked by a
+// specialist, so they stand after every published translation of the same text.
+const WORKING = {
+  key: "working:ru:hadith-1",
+  file: join(DATA_DIR, "working-ru", "hadith.tsv"),
+  versionId: (work: string) => `${work}.ru.working-1`,
+  title: "Рабочий перевод проекта «Манба», первая часть",
+  sourceId: "manba.working",
+};
+
+async function importWorking(client: pg.Client) {
+  const src = WORKING;
+  const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [src.key]);
+  if (done.rowCount) {
+    console.log(`Import skipped: ${src.key} is already loaded.`);
+    return;
+  }
+  const rows = readFileSync(src.file, "utf8").split("\n").filter(Boolean).map((line, i) => {
+    const [address, text, note = ""] = line.split("\t");
+    if (!/^[a-z_]+(\.\d+)+$/.test(address) || !text) throw new Error(`hadith.tsv:${i + 1}: not "address, text, note"`);
+    return { address, version: src.versionId(address.split(".")[0]), text: text.replaceAll("\\n", "\n"), note };
+  });
+  const works = [...new Set(rows.map((r) => r.address.split(".")[0]))];
+
+  await client.query("BEGIN");
+  try {
+    await client.query(
+      `INSERT INTO sources (id, title, url, license, license_text, version, retrieved_at)
+       VALUES ($1, 'Рабочий перевод проекта «Манба»', '/', 'собственный текст проекта', 'Специалистом не проверен.', '1', '2026-12-22')
+       ON CONFLICT (id) DO NOTHING`,
+      [src.sourceId],
+    );
+    const batch = await client.query(
+      `INSERT INTO import_batches (key, source_id, actor, summary) VALUES ($1, $2, 'import:working', $3) RETURNING id`,
+      [src.key, src.sourceId, json({ texts: rows.length, works })],
+    );
+    const batchId = batch.rows[0].id;
+    await client.query(
+      `INSERT INTO text_versions
+         (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id, reading_order)
+       SELECT v, w, 'ru', 'translation', $3, 'Claude', $4, 'unverified', false, 'published', $5, 200
+       FROM unnest($1::text[], $2::text[]) AS t(v, w)`,
+      [works.map(src.versionId), works, src.title, src.sourceId, batchId],
+    );
+    await client.query(
+      `INSERT INTO texts (address, version_id, content, search_plain, batch_id)
+       SELECT a::extensions.ltree, v, c, p, $5 FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS t(a, v, c, p)`,
+      [rows.map((r) => r.address), rows.map((r) => r.version), rows.map((r) => r.text), rows.map((r) => plainKey(r.text)), batchId],
+    );
+    const noted = rows.filter((r) => r.note);
+    await client.query(
+      `INSERT INTO translation_notes (address, version_id, note)
+       SELECT a::extensions.ltree, v, n FROM unnest($1::text[], $2::text[], $3::text[]) AS t(a, v, n)`,
+      [noted.map((r) => r.address), noted.map((r) => r.version), noted.map((r) => r.note)],
+    );
+    await client.query(
+      `INSERT INTO change_log (entity, entity_id, action, new_value, reason, actor)
+       VALUES ('import_batch', $1, 'created', $2, $3, 'import:working')`,
+      [src.key, json({ batchId, texts: rows.length, works }), "Рабочие переводы хадисов из подборок ассистента, с пометкой (решение автора 22.12.2026)"],
+    );
+    await client.query("COMMIT");
+    console.log(`Import done: ${src.key} (${rows.length} texts).`);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
+}
+
 // Drafts that cite books loaded on the same start. Their migrations run before
 // this import and find the addresses missing, so they return; running them
 // again here is what fills the drafts on that same start. Each one checks
@@ -2385,6 +2453,7 @@ async function main() {
     for (const src of EXTERNAL_ADDITIONS) await importExternalAdditions(client, src);
     for (const tr of [SABLUKOV, ...QURANENC]) await importQuranTranslation(client, tr);
     await importHadeethenc(client);
+    await importWorking(client);
   } finally {
     await client.end();
   }

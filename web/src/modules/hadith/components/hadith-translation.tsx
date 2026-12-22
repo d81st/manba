@@ -9,7 +9,7 @@ const t = getMessages().hadith.translation;
 const CLOSE = 0.97;
 
 // A hadith's translation exactly as its source prints it, with a link to the
-// place there. "words": words of a search to mark.
+// place there; a working translation says that nobody has checked it. "words": words of a search to mark.
 export function HadithTranslation({
   translation,
   words = [],
@@ -34,11 +34,22 @@ export function HadithTranslation({
             )
           : translation.text}
       </p>
+      {translation.note && (
+        <p className="border-s-2 ps-3 text-sm text-muted-foreground" lang="ru">
+          {t.note}: {translation.note}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
-        {t.label}:{" "}
-        <a href={translation.url} target="_blank" rel="noreferrer">
-          HadeethEnc.com
-        </a>
+        {translation.url ? (
+          <>
+            {t.label}:{" "}
+            <a href={translation.url} target="_blank" rel="noreferrer">
+              HadeethEnc.com
+            </a>
+          </>
+        ) : (
+          <span title={t.workingHint}>{t.working}</span>
+        )}
         {translation.share < CLOSE && (
           <span title={t.closeHint}> · {t.close.replace("{share}", String(Math.round(translation.share * 100)))}</span>
         )}

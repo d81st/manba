@@ -25,11 +25,17 @@ export function HadithAttribution({
       {collection.verification !== "verified" && <p>{t.unverified}</p>}
       {collection.translation && (
         <p>
-          {t.translation.label}: {collection.translation.versionTitle} —{" "}
-          <a href={collection.translation.url} target="_blank" rel="noreferrer">
-            {collection.translation.title}
-          </a>
-          , {collection.translation.license}. {t.translation.about}
+          {collection.translation.working ? (
+            t.translation.workingAbout
+          ) : (
+            <>
+              {t.translation.label}: {collection.translation.versionTitle} —{" "}
+              <a href={collection.translation.url} target="_blank" rel="noreferrer">
+                {collection.translation.title}
+              </a>
+              , {collection.translation.license}. {t.translation.about} {t.translation.workingAbout}
+            </>
+          )}
         </p>
       )}
     </footer>

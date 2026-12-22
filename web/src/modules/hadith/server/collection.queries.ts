@@ -60,8 +60,8 @@ export async function getCollection(workId: string): Promise<Collection | null> 
      FROM section_items i WHERE i.version_id = $1`,
     [version.id],
   );
-  const translation = await db().query<Attribution & { version_title: string; id: string }>(
-    `SELECT v.id, v.title AS version_title, s.title, s.url, s.license, s.license_text AS notice, s.version
+  const translation = await db().query<Attribution & { version_title: string; id: string; working: boolean }>(
+    `SELECT v.id, v.source_id = 'manba.working' AS working, v.title AS version_title, s.title, s.url, s.license, s.license_text AS notice, s.version
      FROM text_versions v JOIN sources s ON s.id = v.source_id
      WHERE v.work_id = $1 AND v.language = 'ru' AND v.kind = 'translation' AND v.status = 'published'
      ORDER BY v.reading_order, v.created_at DESC LIMIT 1`,
@@ -71,10 +71,12 @@ export async function getCollection(workId: string): Promise<Collection | null> 
   const translated = new Map<number, number>();
   if (tr) {
     const counts = await db().query<{ book: number; n: number }>(
-      `SELECT i.book, count(*)::int AS n FROM texts t
+      `SELECT i.book, count(DISTINCT t.address)::int AS n FROM text_versions v
+       JOIN texts t ON t.version_id = v.id
        JOIN section_items i ON i.version_id = $1 AND i.address = t.address
-       WHERE t.version_id = $2 GROUP BY i.book`,
-      [version.id, tr.id],
+       WHERE v.work_id = $2 AND v.language = 'ru' AND v.kind = 'translation' AND v.status = 'published'
+       GROUP BY i.book`,
+      [version.id, workId],
     );
     for (const row of counts.rows) translated.set(row.book, row.n);
   }
@@ -113,6 +115,7 @@ export async function getCollection(workId: string): Promise<Collection | null> 
           notice: tr.notice,
           version: tr.version,
           versionTitle: tr.version_title,
+          working: tr.working,
           count: [...translated.values()].reduce((sum, n) => sum + n, 0),
         }
       : null,
