@@ -2,12 +2,12 @@
 import "server-only";
 import type { SearchResult, SuraSummary } from "../quran.types";
 
-// The Russian translation shown under the ayahs: the published one first loaded.
-export const TRANSLATION = `
-  SELECT v.id, v.title AS version_title, v.verification, s.title, s.url, s.license, s.version
+// The published Russian translations, the first loaded first.
+export const TRANSLATIONS = `
+  SELECT v.id, v.title AS version_title, v.translator, v.verification, s.title, s.url, s.license, s.version
   FROM text_versions v JOIN sources s ON s.id = v.source_id
   WHERE v.work_id = 'quran' AND v.language = 'ru' AND v.kind = 'translation' AND v.status = 'published'
-  ORDER BY v.created_at, v.id LIMIT 1`;
+  ORDER BY v.created_at, v.id`;
 
 export const SURA_SUMMARY = `
   SELECT split_part(a.address::text, '.', 2)::int AS number,
@@ -26,16 +26,18 @@ export function toSummary(row: SummaryRow): SuraSummary {
   return { number: row.number, names: row.names, ayahs: row.ayahs, revelationPlace: row.revelation_place };
 }
 
-// The published Russian translation shown beside the ayahs (first loaded).
-export const TRANSLATION_ID = `(SELECT id FROM text_versions
+// One translation for each ayah: the first loaded.
+export const FIRST_TRANSLATION = `
+  SELECT m.address, m.content, mv.translator FROM texts m JOIN text_versions mv ON mv.id = m.version_id
+  WHERE mv.id = (SELECT id FROM text_versions
     WHERE work_id = 'quran' AND language = 'ru' AND kind = 'translation' AND status = 'published'
     ORDER BY created_at, id LIMIT 1)`;
 
 // Ayahs of the primary published Arabic version, with the sura name, the
 // standard-spelling text (another published original version) and the
-// translation beside them.
-export const HITS = `
-  SELECT a.address::text AS address, t.content AS text, alt.content AS alt, tr.content AS translation,
+// translation beside them ("translations": address, content, translator).
+export const hits = (translations: string) => `
+  SELECT a.address::text AS address, t.content AS text, alt.content AS alt, tr.content AS translation, tr.translator,
          s.names->>'translit' AS sura_name, count(*) OVER () AS total
   FROM texts t
   JOIN addresses a ON a.address = t.address
@@ -46,7 +48,7 @@ export const HITS = `
     WHERE work_id = 'quran' AND language = 'ar' AND kind = 'original'
       AND script = 'imlaei' AND status = 'published'
     ORDER BY id LIMIT 1)
-  LEFT JOIN texts tr ON tr.address = a.address AND tr.version_id = ${TRANSLATION_ID}
+  LEFT JOIN (${translations}) tr ON tr.address = a.address
   WHERE v.work_id = 'quran' AND v.language = 'ar' AND v.is_primary AND v.status = 'published'
     AND a.level = 'ayah' AND a.status = 'active'`;
 
@@ -55,6 +57,7 @@ export type HitRow = {
   text: string;
   alt: string | null;
   translation: string | null;
+  translator: string | null;
   sura_name: string;
   total: string;
 };
@@ -72,6 +75,7 @@ export function toResult(rows: HitRow[]): SearchResult {
         text: row.text,
         alt: row.alt,
         translation: row.translation,
+        translator: row.translator,
       };
     }),
   };

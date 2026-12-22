@@ -2,7 +2,7 @@
 // Runs before the site starts, after the migrations. A load that already
 // happened (same import_batches.key) is skipped, so restarts change nothing.
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { searchKey } from "../src/shared/text/arabic.ts";
@@ -18,6 +18,7 @@ import { mustadrakToNumbered } from "../src/shared/import/openiti-mustadrak.ts";
 import { fixBrokenLinks, stripTags } from "../src/shared/import/openiti-html.ts";
 import { parseTanzil } from "../src/shared/import/tanzil.ts";
 import { plainKey } from "../src/shared/text/plain-key.ts";
+import { markTranslation } from "../src/modules/quran/quran.translation-markup.ts";
 
 const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "sources");
 const ACTOR = "import:tanzil";
@@ -2080,15 +2081,31 @@ async function importExternalAdditions(client: pg.Client, src: (typeof EXTERNAL_
   }
 }
 
-// Sablukov's Russian translation of the Quran (Kazan, 1894), from Wikisource,
-// in the Hafs ayah numbering: data/sources/sablukov/README.md. Not the primary
-// version: the primary text of the Quran is Hafs in Arabic.
-const SABLUKOV = {
+// Russian translations of the Quran, in the Hafs ayah numbering. None is the
+// primary version: the primary text of the Quran is Hafs in Arabic.
+type QuranTranslation = {
+  key: string;
+  actor: string;
+  file: string;
+  versionId: string;
+  title: string;
+  translator: string;
+  reason: string;
+  retrievedAt: string;
+  source: { id: string; title: string; url: string; license: string; notice: string; version: string };
+  read: (line: string) => { address: string; text: string };
+};
+
+// Kazan, 1894, from Wikisource: data/sources/sablukov/README.md.
+const SABLUKOV: QuranTranslation = {
   key: "wikisource:sablukov-1894:v1",
+  actor: "import:wikisource",
   file: join(DATA_DIR, "sablukov", "sablukov-ru.tsv"),
   versionId: "quran.ru.sablukov1894",
   title: "Перевод Г. С. Саблукова (Казань, 1894, 2-е изд.)",
   translator: "Г. С. Саблуков",
+  reason: "Загрузка русского перевода Корана: Г. С. Саблуков, 1894",
+  retrievedAt: "2026-10-31",
   source: {
     id: "wikisource.sablukov-1894",
     title: "Викитека: Коран (Мухаммед; Саблуков)/1894 (ВТ), по скану «Коран - Г.С. Саблуков, 1894 г., 2-е издание.djvu»",
@@ -2098,28 +2115,73 @@ const SABLUKOV = {
       "Викитека: ЛИЦЕНЗИЯ = PD-old (переводчик умер в 1880 году). Текст — вычитка Викитеки в современной орфографии; нумерация аятов приведена к счёту Хафса: data/sources/sablukov/README.md.",
     version: "Викитека, страницы 5–534, загружены 2026-10-31",
   },
+  read: (line) => {
+    const [address, text] = line.split("\t");
+    return { address, text };
+  },
 };
 
-async function importSablukov(client: pg.Client) {
-  const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [SABLUKOV.key]);
+// QuranEnc.com allows republishing without any change of the words, with the
+// source and the version named (data/sources/quranenc/README.md). A newer
+// version of a translation is loaded beside the old one, under its own id.
+const QURANENC_NOTICE =
+  "Contents of the translations can be downloaded and re-published, with the following terms and conditions: No modification, addition, or deletion of the content. Clearly referring to the publisher and the source (QuranEnc.com). Mentioning the version number when re-publishing the translation. Notifying the source (QuranEnc.com) of any note on the translation. Updating the translation according to the latest version issued from the source (QuranEnc.com). Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran.";
+
+function quranenc(name: string, slug: string, version: string, date: string, title: string, translator: string, original: string): QuranTranslation {
+  return {
+    key: `quranenc:${name}:${version}`,
+    actor: "import:quranenc",
+    file: join(DATA_DIR, "quranenc", `${name}.tsv`),
+    versionId: `quran.ru.${slug}-${version.replaceAll(".", "-")}`,
+    title: `${title}, версия ${version}`,
+    translator,
+    reason: `Загрузка русского перевода Корана с QuranEnc.com: ${translator}, версия ${version}`,
+    retrievedAt: "2026-12-22",
+    source: {
+      id: `quranenc.${name.replace("_", "-")}`,
+      title: `QuranEnc.com: ${original}`,
+      url: `https://quranenc.com/en/browse/${name}`,
+      license: "условия QuranEnc.com: без изменений, с указанием источника и версии",
+      notice: QURANENC_NOTICE,
+      version: `${version} (${date})`,
+    },
+    read: (line) => {
+      const [address, text, notes] = line.split("\t").map((field) => field.replaceAll("\\n", "\n"));
+      return { address, text: text && markTranslation(text, notes ?? "") };
+    },
+  };
+}
+
+const QURANENC = [
+  quranenc("russian_rwwad", "rwwad", "1.0.1", "29.03.2026", "Перевод центра «Рувад»", "Центр «Рувад»", "Russian Translation - Rowwad Translation Center"),
+  quranenc("russian_aboadel", "aboadel", "1.0.0", "14.02.2026", "Перевод Абу Аделя", "Абу Адель", "Russian Translation - Abu Adel"),
+];
+
+async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
+  const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [tr.key]);
   if (done.rowCount) {
-    console.log(`Import skipped: ${SABLUKOV.key} is already loaded.`);
+    console.log(`Import skipped: ${tr.key} is already loaded.`);
     return;
   }
-  if (!existsSync(SABLUKOV.file)) {
-    console.log("Import skipped: no data/sources/sablukov/sablukov-ru.tsv.");
+  const name = basename(tr.file);
+  if (!existsSync(tr.file)) {
+    console.log(`Import skipped: no ${name}.`);
     return;
   }
-  const rows = readFileSync(SABLUKOV.file, "utf8")
+  const rows = readFileSync(tr.file, "utf8")
     .split("\n")
     .filter(Boolean)
     .map((line, i) => {
-      const [address, text] = line.split("\t");
-      if (!/^quran\.\d+\.\d+$/.test(address) || !text) throw new Error(`sablukov-ru.tsv:${i + 1}: not "address, text"`);
-      return { address, text };
+      try {
+        const row = tr.read(line);
+        if (!/^quran\.\d+\.\d+$/.test(row.address) || !row.text) throw new Error('not "address, text"');
+        return row;
+      } catch (error) {
+        throw new Error(`${name}:${i + 1}: ${(error as Error).message}`);
+      }
     });
-  const ayahs = rows.filter((r) => !r.address.endsWith(".0")).length;
-  if (ayahs !== 6236) throw new Error(`sablukov-ru.tsv: ${ayahs} ayahs, expected 6236`);
+  const ayahs = new Set(rows.map((r) => r.address).filter((a) => !a.endsWith(".0"))).size;
+  if (ayahs !== 6236) throw new Error(`${name}: ${ayahs} ayahs, expected 6236`);
 
   await client.query("BEGIN");
   try {
@@ -2128,37 +2190,37 @@ async function importSablukov(client: pg.Client) {
        WHERE NOT EXISTS (SELECT 1 FROM addresses x WHERE x.address = a::extensions.ltree) LIMIT 5`,
       [rows.map((r) => r.address)],
     );
-    if (missing.rowCount) throw new Error(`sablukov-ru.tsv: no address ${missing.rows.map((r) => r.a).join(", ")}`);
-    const src = SABLUKOV.source;
+    if (missing.rowCount) throw new Error(`${name}: no address ${missing.rows.map((r) => r.a).join(", ")}`);
+    const src = tr.source;
     await client.query(
       `INSERT INTO sources (id, title, url, license, license_text, version, retrieved_at)
-       VALUES ($1, $2, $3, $4, $5, $6, '2026-10-31') ON CONFLICT (id) DO NOTHING`,
-      [src.id, src.title, src.url, src.license, src.notice, src.version],
+       VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING`,
+      [src.id, src.title, src.url, src.license, src.notice, src.version, tr.retrievedAt],
     );
     const batch = await client.query(
-      `INSERT INTO import_batches (key, source_id, actor, summary) VALUES ($1, $2, 'import:wikisource', $3) RETURNING id`,
-      [SABLUKOV.key, src.id, json({ texts: rows.length })],
+      `INSERT INTO import_batches (key, source_id, actor, summary) VALUES ($1, $2, $3, $4) RETURNING id`,
+      [tr.key, src.id, tr.actor, json({ texts: rows.length })],
     );
     const batchId = batch.rows[0].id;
     await client.query(
       `INSERT INTO text_versions
          (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id)
        VALUES ($1, 'quran', 'ru', 'translation', $2, $3, $4, 'unverified', false, 'draft', $5)`,
-      [SABLUKOV.versionId, SABLUKOV.title, SABLUKOV.translator, src.id, batchId],
+      [tr.versionId, tr.title, tr.translator, src.id, batchId],
     );
     await client.query(
       `INSERT INTO texts (address, version_id, content, search_plain, batch_id)
        SELECT a::extensions.ltree, $4, c, p, $5 FROM unnest($1::text[], $2::text[], $3::text[]) AS t(a, c, p)`,
-      [rows.map((r) => r.address), rows.map((r) => r.text), rows.map((r) => plainKey(r.text)), SABLUKOV.versionId, batchId],
+      [rows.map((r) => r.address), rows.map((r) => r.text), rows.map((r) => plainKey(r.text)), tr.versionId, batchId],
     );
-    await client.query("UPDATE text_versions SET status = 'published' WHERE id = $1", [SABLUKOV.versionId]);
+    await client.query("UPDATE text_versions SET status = 'published' WHERE id = $1", [tr.versionId]);
     await client.query(
       `INSERT INTO change_log (entity, entity_id, action, new_value, reason, actor)
-       VALUES ('import_batch', $1, 'created', $2, $3, 'import:wikisource')`,
-      [SABLUKOV.key, json({ batchId, version: SABLUKOV.versionId, texts: rows.length }), "Загрузка русского перевода Корана: Г. С. Саблуков, 1894"],
+       VALUES ('import_batch', $1, 'created', $2, $3, $4)`,
+      [tr.key, json({ batchId, version: tr.versionId, texts: rows.length }), tr.reason, tr.actor],
     );
     await client.query("COMMIT");
-    console.log(`Import done: ${SABLUKOV.key} (${rows.length} texts).`);
+    console.log(`Import done: ${tr.key} (${rows.length} texts).`);
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -2221,7 +2283,8 @@ async function main() {
     await applyDraftsAfterImport(client);
     for (const src of EXTERNAL_SOURCES) await importExternal(client, src);
     for (const src of EXTERNAL_ADDITIONS) await importExternalAdditions(client, src);
-    await importSablukov(client);
+    // Sablukov first: the first loaded is the one shown until the reader chooses.
+    for (const tr of [SABLUKOV, ...QURANENC]) await importQuranTranslation(client, tr);
   } finally {
     await client.end();
   }

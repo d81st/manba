@@ -2,8 +2,9 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { bookPath } from "@/shared/addresses/book-query";
@@ -15,7 +16,18 @@ import { videosForAddresses } from "@/modules/videos/server";
 import { DebateMentions } from "@/modules/debates";
 import { debatesForAddresses } from "@/modules/debates/server";
 import { getSura, listSuras } from "@/modules/quran/server";
-import { AyahJump, QuranNav, SuraMeta, SuraStrip, TranslationText } from "@/modules/quran";
+import {
+  AyahJump,
+  chosenTranslations,
+  QuranNav,
+  type Segment,
+  SuraMeta,
+  SuraStrip,
+  type TranslationInfo,
+  TranslationPicker,
+  TRANSLATIONS_COOKIE,
+  TranslationText,
+} from "@/modules/quran";
 
 // The commentary each ayah links to.
 const TAFSIR = "tafsir_ibn_kathir";
@@ -26,33 +38,40 @@ export function generateMetadata(): Metadata {
   return { title: t.title };
 }
 
-export default function SuraPage({ params, searchParams }: PageProps<"/quran/[sura]">) {
+export default function SuraPage({ params }: PageProps<"/quran/[sura]">) {
   return (
     <Page>
       <Suspense fallback={<p className="mt-8 text-muted-foreground">{t.loading}</p>}>
-        <SuraText params={params} searchParams={searchParams} />
+        <SuraText params={params} />
       </Suspense>
     </Page>
   );
 }
 
-async function SuraText({
-  params,
-  searchParams,
-}: {
-  params: PageProps<"/quran/[sura]">["params"];
-  searchParams: PageProps<"/quran/[sura]">["searchParams"];
-}) {
+// The chosen translations of one text; the translator is named when there are several.
+function Translations({ segment, chosen, className }: { segment: Segment; chosen: TranslationInfo[]; className: string }) {
+  return chosen.map((tr) => {
+    const content = segment.translations[tr.id];
+    if (!content) return null;
+    return (
+      <p key={tr.id} className={className} lang="ru">
+        {chosen.length > 1 && <span className="me-2 text-xs font-medium text-muted-foreground">{tr.name}</span>}
+        <TranslationText content={content} />
+      </p>
+    );
+  });
+}
+
+async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params"] }) {
   await connection();
   const { sura: raw } = await params;
-  // ?tr=0 hides the translation.
-  const showTranslation = (await searchParams).tr !== "0";
   const number = Number(raw);
   if (!/^\d+$/.test(raw) || number < 1 || number > 114) notFound();
   if (!isDatabaseConfigured()) return <p className="mt-8 text-destructive">{t.noDatabase}</p>;
 
   const [sura, suras] = await Promise.all([getSura(number), listSuras()]);
   if (!sura) notFound();
+  const chosen = chosenTranslations(sura.translations, (await cookies()).get(TRANSLATIONS_COOKIE)?.value);
   const addresses = sura.segments.filter((s) => s.level !== "basmala").map((s) => s.address);
   const [videos, debates] = await Promise.all([videosForAddresses(addresses), debatesForAddresses(addresses)]);
 
@@ -67,13 +86,7 @@ async function SuraText({
           {sura.names.ar}
         </p>
         <SuraMeta sura={sura} />
-        {sura.translation && (
-          <p className="text-sm">
-            <Link href={showTranslation ? `/quran/${number}?tr=0` : `/quran/${number}`} scroll={false}>
-              {showTranslation ? t.translation.hide : t.translation.show}
-            </Link>
-          </p>
-        )}
+        {sura.translations.length > 0 && <TranslationPicker available={sura.translations} chosen={chosen} />}
       </header>
 
       <AyahJump sura={sura.number} ayahs={sura.ayahs} />
@@ -99,11 +112,7 @@ async function SuraText({
               <p className="quran text-center text-[1.6rem] leading-loose" lang="ar" dir="rtl">
                 {segment.text}
               </p>
-              {showTranslation && segment.translation && (
-                <p className="text-center text-sm text-muted-foreground" lang="ru">
-                  <TranslationText content={segment.translation} />
-                </p>
-              )}
+              <Translations segment={segment} chosen={chosen} className="text-center text-sm text-muted-foreground" />
             </li>
           ) : (
             <li
@@ -126,11 +135,7 @@ async function SuraText({
                 <p className="quran text-[1.55rem] leading-[2.3] sm:text-[1.75rem]" lang="ar" dir="rtl">
                   {segment.text}
                 </p>
-                {showTranslation && segment.translation && (
-                  <p className="leading-relaxed" lang="ru">
-                    <TranslationText content={segment.translation} />
-                  </p>
-                )}
+                <Translations segment={segment} chosen={chosen} className="leading-relaxed" />
                 <VideoList videos={videos[segment.address] ?? []} compact />
                 <DebateMentions debates={debates[segment.address] ?? []} />
               </div>
@@ -164,15 +169,21 @@ async function SuraText({
             Tanzil Project (tanzil.net)
           </a>
           , {sura.attribution.license}, {t.unchanged}.
-          {sura.translation && showTranslation && (
+          {chosen.map((tr) => (
+            <Fragment key={tr.id}>
+              <br />
+              {t.translation.label}: {tr.versionTitle} —{" "}
+              <a href={tr.url} target="_blank" rel="noreferrer">
+                {tr.title}
+              </a>
+              , {tr.license}
+              {tr.verification === "unverified" && <>, {t.translation.unverified}</>}.
+            </Fragment>
+          ))}
+          {chosen.length > 0 && (
             <>
               <br />
-              {t.translation.label}: {sura.translation.versionTitle} —{" "}
-              <a href={sura.translation.url} target="_blank" rel="noreferrer">
-                {sura.translation.title}
-              </a>
-              , {sura.translation.license}
-              {sura.translation.verification === "unverified" && <>, {t.translation.unverified}</>}. {t.translation.about}
+              {t.translation.about}
             </>
           )}
         </footer>

@@ -165,6 +165,20 @@ test.describe("reading", () => {
     await expectAtTop(page, "2-286");
   });
 
+  test("the reader turns translations of the Quran on and off, and the choice stays", async ({ page }) => {
+    await page.goto("/quran/112");
+    const shown = page.locator("#\\31 12-1 p[lang=ru]");
+    await expect(shown).toHaveCount(1);
+    for (const [name, count] of [["Центр «Рувад»", 2], ["Абу Адель", 3], ["Г. С. Саблуков", 2]] as const) {
+      await page.getByRole("button", { name }).click();
+      await expect(shown).toHaveCount(count);
+    }
+    await expect(page.getByRole("button", { name: "Г. С. Саблуков" })).toHaveAttribute("aria-pressed", "false");
+    await page.goto("/quran/113");
+    await expect(page.locator("#\\31 13-1 p[lang=ru]")).toHaveCount(2);
+    await expect(page.locator("main footer")).toContainText("QuranEnc.com");
+  });
+
   test("a translator note stays beside the line and opens there", async ({ page }) => {
     await page.goto("/quran/2#2-1");
     const ayah = page.locator("#\\32 -1");

@@ -10,17 +10,23 @@ export type Segment = {
   level: "ayah" | "basmala";
   number: number;
   text: string;
-  translation: string | null; // the Russian translation, with its markup (lib/translation-markup.ts)
+  translations: Record<string, string>; // version id -> the Russian translation, with its markup
 };
 
 export type Attribution = { title: string; url: string; license: string; version: string };
 
-export type TranslationInfo = Attribution & { versionTitle: string; verification: string };
+export type TranslationInfo = Attribution & {
+  id: string;
+  key: string; // the same for every version of this translation
+  name: string; // the translator
+  versionTitle: string;
+  verification: string;
+};
 
 export type Sura = SuraSummary & {
   segments: Segment[];
   attribution: Attribution | null;
-  translation: TranslationInfo | null;
+  translations: TranslationInfo[]; // the first loaded first
 };
 
 export type SearchHit = {
@@ -30,7 +36,8 @@ export type SearchHit = {
   suraName: string;
   text: string; // primary version (Uthmani)
   alt: string | null; // the same ayah in standard spelling, if loaded
-  translation: string | null; // the Russian translation, with its markup
+  translation: string | null; // a Russian translation, with its markup
+  translator: string | null;
 };
 
 export type SearchResult = { hits: SearchHit[]; total: number };

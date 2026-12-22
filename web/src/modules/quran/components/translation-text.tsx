@@ -14,7 +14,7 @@ export function TranslationText({ content }: { content: string }) {
             {piece.text}
           </em>
         ) : piece.kind === "note" ? (
-          <TranslatorNote key={i} text={piece.text} />
+          <TranslatorNote key={i} text={piece.text} mark={piece.mark} />
         ) : (
           <span key={i}>{piece.text}</span>
         ),

@@ -120,6 +120,7 @@ async function Results({ parsed }: { parsed: ReturnType<typeof parseQuery> }) {
               </p>
               {hit.translation && (
                 <p className="leading-relaxed" lang="ru">
+                  {hit.translator && <span className="me-2 text-xs font-medium text-muted-foreground">{hit.translator}</span>}
                   {ruWords.length ? (
                     // Plain text when its words are marked: the markup would split them.
                     highlightPlain(translationPlain(hit.translation), ruWords).map((piece, i) =>
