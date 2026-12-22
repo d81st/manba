@@ -52,7 +52,7 @@ function Move({
               </blockquote>
               {node.quote.cut && <p className="text-xs text-muted-foreground">{t.fullText}</p>}
               {node.quote.translation && (
-                <p className="mt-2 text-sm leading-relaxed" lang="ru">
+                <p className="mt-2 text-sm leading-relaxed" lang={node.quote.translationLanguage}>
                   <span className="text-muted-foreground">{t.translation}: </span>
                   <TranslationText content={node.quote.translation} />
                 </p>

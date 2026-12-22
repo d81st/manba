@@ -190,6 +190,11 @@ test.describe("reading", () => {
     await expect(page.locator("#\\31 13-1 p[lang=en]")).toHaveCount(1);
     await expect(page.locator("#\\31 13-1 p[lang=ru]")).toHaveCount(2);
     await expect(page.locator("main footer")).toContainText("QuranEnc.com");
+    // This one comes with a notice about its notes, only while it is on.
+    const notice = page.getByRole("note").filter({ hasText: "не позиция сайта" });
+    await expect(notice).toHaveCount(0);
+    await page.getByRole("button", { name: "Hilali and Khan" }).click();
+    await expect(notice).toBeVisible();
   });
 
   test("a translator note stays beside the line and opens there", async ({ page }) => {
@@ -268,6 +273,12 @@ test.describe("reading", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/assistant\?q=/);
     await expect(page.locator("main")).toContainText("2:255");
+
+    // English words are searched in the English translations.
+    await page.goto(`/assistant?q=${encodeURIComponent("what is said about Moses?")}`);
+    await expect(page.locator('main a[href^="/quran/"]').first()).toBeVisible();
+    // Without the Quran font some of its signs come out as gaps.
+    expect(await page.evaluate(() => [...document.fonts].some((f) => f.family.includes("Amiri Quran") && f.status === "loaded"))).toBe(true);
 
     await page.goto(`/assistant?q=${encodeURIComponent("الصلاة")}`);
     await expect(page.getByRole("heading", { name: "Хадисы" })).toBeVisible();

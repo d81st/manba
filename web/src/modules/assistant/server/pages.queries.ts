@@ -15,7 +15,7 @@ export async function pages(concepts: Concept[], terms: { slug: string; title: s
   for (const t of terms) add({ kind: "term", title: t.title, href: `/glossary/${t.slug}`, hint: "" }, t.index);
   await Promise.all(
     concepts.map(async (c, i) => {
-      const stems = c.ru.filter((s) => s.length >= 3);
+      const stems = c.plain.filter((s) => s.length >= 3);
       if (stems.length === 0) return;
       const patterns = stems.map(like);
       const any = (column: string, from: number) => stems.map((_, k) => `${column} ILIKE $${from + k}`).join(" OR ");

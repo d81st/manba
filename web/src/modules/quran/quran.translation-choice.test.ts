@@ -9,6 +9,7 @@ describe("the choice of translations", () => {
     expect(translationKey("quran.ru.rwwad-1-0-1")).toBe("rwwad");
     expect(translationKey("quran.ru.sablukov1894")).toBe("sablukov1894");
     expect(translationKey("quran.en.rwwad-1-0-22")).toBe("en_rwwad");
+    expect(translationKey("quran.en.hilali_khan-1-1-3")).toBe("en_hilali_khan");
   });
 
   it("puts the language of the interface first", () => {

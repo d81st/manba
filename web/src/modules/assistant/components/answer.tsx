@@ -148,11 +148,11 @@ function Sources({ title, hits }: { title: string; hits: SourceHit[] }) {
               {s.concepts.length > 1 && <span className="block">{t.matched.replace("{n}", String(s.concepts.length))}</span>}
             </Link>
             <div className="flex-1 space-y-1">
-              <p className={cn("ar leading-loose", s.address.startsWith("quran.") ? "quran text-xl" : "text-lg")} lang="ar" dir="rtl">
+              <p className={cn("ar", s.address.startsWith("quran.") ? "quran text-xl" : "text-lg", "leading-loose")} lang="ar" dir="rtl">
                 {s.text.length > 700 ? `${s.text.slice(0, 700).replace(/\s+\S*$/, "")} …` : s.text}
               </p>
               {s.translation && (
-                <p className="text-sm" lang="ru">
+                <p className="text-sm" lang={s.translationLanguage ?? undefined}>
                   <TranslationText content={s.translation} />
                 </p>
               )}

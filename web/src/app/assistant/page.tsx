@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { acquireHeavyForSession } from "@/shared/load-session";
 import { ask, recordMiss } from "@/modules/assistant/server";
@@ -59,7 +59,7 @@ async function Assistant({ searchParams }: Pick<PageProps<"/assistant">, "search
       </>
     );
   }
-  const result = await ask(q).finally(release);
+  const result = await ask(q, activeLocale()).finally(release);
   if (result.quran.length + result.hadith.length + result.pages.length === 0) await recordMiss(result.analysis);
 
   return (

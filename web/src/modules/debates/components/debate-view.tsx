@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { requireSession } from "@/shared/auth/auth";
 import { isDatabaseConfigured } from "@/shared/db";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { canSee, isParticipant, uncheckedIds } from "../debate.rules";
@@ -43,7 +43,7 @@ export async function DebateView({ id }: { id: number }) {
   await connection();
   const session = await requireSession();
   if (!isDatabaseConfigured()) return <p className="mt-6 text-destructive">{messages.quran.noDatabase}</p>;
-  const debate = await getDebate(id);
+  const debate = await getDebate(id, activeLocale());
   if (!debate || !canSee(debate, session)) notFound();
 
   const mine = isParticipant(debate, session.login);

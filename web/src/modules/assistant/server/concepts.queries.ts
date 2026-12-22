@@ -2,15 +2,15 @@ import "server-only";
 import { searchKey } from "@/shared/text/arabic";
 import { db } from "@/shared/db";
 import { plainKey } from "@/shared/text/plain-key";
-import { type Analysis, namesMatch, stemRu } from "../assistant.analysis";
+import { type Analysis, namesMatch, slugMatches, stemRu } from "../assistant.analysis";
 import type { Concept } from "../assistant.types";
 import { LOCALE } from "./assistant.sql";
 
 // The subjects of the question, widened by the glossary (Russian name or
-// transliteration -> Arabic) and the moderator's synonyms.
+// transliteration, or the term in Latin letters -> Arabic) and the moderator's synonyms.
 export async function concepts(analysis: Analysis): Promise<{ concepts: Concept[]; terms: { slug: string; title: string; index: number }[] }> {
   const list: Concept[] = analysis.words.map((w) =>
-    w.script === "ar" ? { label: w.text, ar: [w.key], ru: [], from: [] } : { label: w.text, ar: [], ru: [w.key], from: [] },
+    w.script === "ar" ? { label: w.text, ar: [w.key], plain: [], from: [] } : { label: w.text, ar: [], plain: [w.key], from: [] },
   );
   const terms: { slug: string; title: string; index: number }[] = [];
   if (analysis.words.length === 0) return { concepts: list, terms };
@@ -30,6 +30,7 @@ export async function concepts(analysis: Analysis): Promise<{ concepts: Concept[
   for (const term of termRows.rows) {
     const arKey = searchKey(term.arabic);
     let i = [term.title, term.translit].map(at).find((x) => x >= 0) ?? -1;
+    if (i < 0) i = analysis.words.findIndex((w) => slugMatches(term.slug, w));
     if (i < 0) i = analysis.words.findIndex((w) => w.script === "ar" && w.key.length >= 3 && arKey.includes(w.key));
     if (i < 0) continue;
     if (arKey.length >= 3 && !list[i].ar.includes(arKey)) list[i].ar.push(arKey);
@@ -46,7 +47,7 @@ export async function concepts(analysis: Analysis): Promise<{ concepts: Concept[
       } else {
         for (const word of plainKey(form).split(" ").filter((w) => w.length >= 3)) {
           const stem = stemRu(word);
-          if (!list[i].ru.includes(stem)) list[i].ru.push(stem);
+          if (!list[i].plain.includes(stem)) list[i].plain.push(stem);
         }
       }
     }

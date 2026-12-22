@@ -2164,6 +2164,7 @@ const QURANENC = [
   quranenc("en", 1, "english_rwwad", "rwwad", "1.0.22", "09.12.2026", "Английский перевод центра «Рувад»", "Rowwad Translation Center", "English Translation - Rowwad Translation Center"),
   quranenc("en", 100, "english_saheeh", "saheeh", "1.1.2", "24.06.2025", "Английский перевод Noor International Center", "Noor International Center", "English Translation - Noor International Center"),
   quranenc("en", 100, "english_yacob", "yacob", "1.0.2", "20.12.2026", "Английский перевод Абдуллаха Хасана Якуба", "Abdullah Hasan Yaqoub", "English Translation - Abdullah Hasan Yaqoub"),
+  quranenc("en", 100, "english_hilali_khan", "hilali_khan", "1.1.3", "04.11.2026", "Английский перевод Таки ад-Дина аль-Хилали и Мухаммада Мухсина Хана", "Hilali and Khan", "English Translation - Hilali and Khan"),
 ];
 
 async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {

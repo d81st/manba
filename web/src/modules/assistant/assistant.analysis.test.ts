@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { analyzeQuestion, missKey, namesMatch, stemRu } from "./assistant.analysis";
+import { analyzeQuestion, missKey, namesMatch, slugMatches, stemEn, stemRu } from "./assistant.analysis";
 
 describe("stemRu", () => {
   it("cuts the endings so the forms of a word meet", () => {
     expect(stemRu("джизье")).toBe(stemRu("джизья"));
     expect(stemRu("молитвах")).toBe(stemRu("молитва"));
     expect(stemRu("пост")).toBe("пост");
+  });
+});
+
+describe("stemEn", () => {
+  it("cuts the plural and leaves the rest whole", () => {
+    expect(["prayers", "charities"].map(stemEn)).toEqual(["prayer", "charit"]);
+    for (const word of ["fasting", "jesus", "this", "goodness"]) expect(stemEn(word)).toBe(word);
   });
 });
 
@@ -26,6 +33,21 @@ describe("analyzeQuestion", () => {
     const { words } = analyzeQuestion("الصَّلَاة في الكتاب");
     expect(words.map((w) => w.script)).toEqual(["ar", "ar"]);
     expect(words[0].key).not.toMatch(/[ً-ْ]/);
+  });
+
+  it("keeps the subject of an English question", () => {
+    const { refs, words } = analyzeQuestion("What is said about fasting and Shu'ayb in 2:255?");
+    expect(refs).toEqual(["quran.2.255"]);
+    expect(words).toEqual([
+      { text: "fasting", script: "en", key: "fasting" },
+      { text: "Shu'ayb", script: "en", key: "shuayb" },
+    ]);
+  });
+
+  it("finds a glossary term by its Latin letters", () => {
+    const [word] = analyzeQuestion("the jizya?").words;
+    expect(slugMatches("jizya", word)).toBe(true);
+    expect(slugMatches("jihad", word)).toBe(false);
   });
 
   it("drops repeated words", () => {

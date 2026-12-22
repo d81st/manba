@@ -1,6 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/shared/db";
+import { defaultLocale, type Locale } from "@/shared/i18n";
+import { getAyahTranslations } from "@/modules/quran/server";
 import { DEBATES_TAG } from "../debate.constants";
 import type {
   DebateDetail,
@@ -75,7 +77,7 @@ type MoveQuery = {
   checkNote: string | null;
 };
 
-export async function getDebate(id: number): Promise<DebateDetail | null> {
+export async function getDebate(id: number, locale: Locale = defaultLocale): Promise<DebateDetail | null> {
   const { rows } = await db().query<Omit<DebateDetail, "moves">>(
     `SELECT d.id::int, d.question, d.language, d.status, d.created_by AS "createdBy", d.partner,
             t.slug AS "topicSlug", d.pending_question AS "pendingQuestion",
@@ -100,7 +102,7 @@ export async function getDebate(id: number): Promise<DebateDetail | null> {
     [id],
   );
   const cited = [...new Set(moves.rows.flatMap((move) => (move.address ? [move.address] : [])))];
-  const quotes = await loadQuotes(cited);
+  const quotes = await loadQuotes(cited, locale);
   return {
     ...debate,
     status: debate.status as DebateStatus,
@@ -113,11 +115,11 @@ export async function getDebate(id: number): Promise<DebateDetail | null> {
 }
 
 // The Arabic primary text, its recorded level, and — for an ayah — the
-// approved Russian translation. Nothing is copied into the debate.
-async function loadQuotes(addresses: string[]): Promise<Map<string, DebateQuote>> {
+// first translation in the language of the interface. Nothing is copied into the debate.
+async function loadQuotes(addresses: string[], locale: Locale): Promise<Map<string, DebateQuote>> {
   const found = new Map<string, DebateQuote>();
   if (addresses.length === 0) return found;
-  const [arabic, russian] = await Promise.all([
+  const [arabic, translation] = await Promise.all([
     db().query<QuoteRow>(
       `SELECT DISTINCT ON (t.address) t.address::text AS address, left(t.content, 600) AS text,
               length(t.content) > 600 AS cut,
@@ -130,21 +132,10 @@ async function loadQuotes(addresses: string[]): Promise<Map<string, DebateQuote>
        ORDER BY t.address, v.id`,
       [addresses],
     ),
-    db().query<{ address: string; text: string }>(
-      `SELECT t.address::text AS address, t.content AS text
-       FROM texts t
-       WHERE t.address = ANY ($1::extensions.ltree[])
-         AND t.version_id = (
-           SELECT id FROM text_versions
-           WHERE work_id = 'quran' AND language = 'ru' AND kind = 'translation' AND status = 'published'
-           ORDER BY reading_order, created_at, id LIMIT 1
-         )`,
-      [addresses],
-    ),
+    getAyahTranslations(addresses.filter((address) => address.startsWith("quran.")), locale),
   ]);
-  const translation = new Map(russian.rows.map((row) => [row.address, row.text]));
   for (const row of arabic.rows) {
-    found.set(row.address, { ...row, translation: translation.get(row.address) ?? null });
+    found.set(row.address, { ...row, translation: translation.get(row.address) ?? null, translationLanguage: locale });
   }
   return found;
 }

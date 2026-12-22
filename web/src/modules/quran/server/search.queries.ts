@@ -49,6 +49,17 @@ export async function getAyahs(sura: number, from: number, to: number, language:
   return toResult(rows);
 }
 
+// The first translation of these ayahs in that language, with its markup, for
+// the other sections (the assistant, the debates).
+export async function getAyahTranslations(addresses: string[], language: Locale): Promise<Map<string, string>> {
+  if (addresses.length === 0) return new Map();
+  const { rows } = await db().query<{ address: string; content: string }>(
+    `SELECT tr.address::text AS address, tr.content FROM (${firstTranslation(language)}) tr WHERE tr.address = ANY ($1::extensions.ltree[])`,
+    [addresses],
+  );
+  return new Map(rows.map((row) => [row.address, row.content]));
+}
+
 // ============ Map ============
 
 // Addresses ("2:255") of every ayah matching a text search, without a limit.

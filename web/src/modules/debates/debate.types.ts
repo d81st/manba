@@ -26,7 +26,8 @@ export type DebateQuote = {
   title: string;
   sunni: number | null;
   shia: number | null;
-  translation: string | null;
+  translation: string | null; // of an ayah, with its markup
+  translationLanguage: string;
 };
 
 export type MoveRow = {

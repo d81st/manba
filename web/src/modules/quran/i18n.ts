@@ -27,6 +27,11 @@ export const quranRu = {
     translation: {
       choose: "Переводы",
       languages: { ru: "Русские", en: "Английские" },
+      // By the key of the translation: shown while it is on.
+      cautions: {
+        en_hilali_khan:
+          "Примечания в переводе Hilali and Khan — толкование самих переводчиков и подобранные ими хадисы, это не текст Корана и не позиция сайта. Местами они звучат как призыв (например, к 2:190 — о джихаде), сайт приводит их без сокращений, как требует издатель. Для сравнения: Abdullah Hasan Yaqoub в примечании к этому же аяту пишет, что сражаться разрешено только с теми, кто нападает.",
+      } as Record<string, string>,
       label: "Перевод",
       note: "прим. переводчика",
       noteMark: "прим.",
@@ -50,7 +55,7 @@ export const quranRu = {
       noAyah: "Такого аята нет.",
       invalid: "Такого адреса нет: в Коране 114 сур.",
       unsupported: "Можно искать по арабским словам, по русским и английским словам (в переводах) и по адресу.",
-      translationNote: "Переводы: Г. С. Саблуков (Казань, 1894), Викитека, общественное достояние; центр «Рувад» (версия 1.0.1), Абу Адель (версия 1.0.0) и английские Rowwad Translation Center (1.0.22), Noor International Center (1.1.2), Abdullah Hasan Yaqoub (1.0.2) — QuranEnc.com, без изменений. По словам перевода показан первый перевод, где они нашлись.",
+      translationNote: "Переводы: Г. С. Саблуков (Казань, 1894), Викитека, общественное достояние; центр «Рувад» (версия 1.0.1), Абу Адель (версия 1.0.0) и английские Rowwad Translation Center (1.0.22), Noor International Center (1.1.2), Abdullah Hasan Yaqoub (1.0.2), Hilali and Khan (1.1.3) — QuranEnc.com, без изменений. По словам перевода показан первый перевод, где они нашлись.",
       withDiacritics: "с учётом огласовок",
       openSura: "Открыть суру",
       sourceNote: "Текст: Tanzil Quran Text (Uthmani). Поиск также по Tanzil Quran Text (Simple) — тому же тексту в обычном письме.",
@@ -126,6 +131,10 @@ export const quranEn: typeof quranRu = {
     translation: {
       choose: "Translations",
       languages: { ru: "Russian", en: "English" },
+      cautions: {
+        en_hilali_khan:
+          "The notes in the Hilali and Khan translation are the translators’ own interpretation and the hadiths they chose; they are not the text of the Quran and not the position of this site. In places they read as a call to action (for example at 2:190, on jihad); the site shows them uncut, as the publisher requires. For comparison, Abdullah Hasan Yaqoub’s note on the same ayah says that fighting is permitted only against those who attack.",
+      },
       label: "Translation",
       note: "translator’s note",
       noteMark: "note",
@@ -149,7 +158,7 @@ export const quranEn: typeof quranRu = {
       noAyah: "There is no such ayah.",
       invalid: "There is no such address: the Quran has 114 suras.",
       unsupported: "You can search Arabic words, English and Russian words (in the translations) and an address.",
-      translationNote: "Translations: G. S. Sablukov (Kazan, 1894), Wikisource, public domain; Russian Rowwad (version 1.0.1) and Abu Adel (1.0.0), English Rowwad Translation Center (1.0.22), Noor International Center (1.1.2) and Abdullah Hasan Yaqoub (1.0.2), all from QuranEnc.com, unchanged. For words of a translation, the first translation that has them is shown.",
+      translationNote: "Translations: G. S. Sablukov (Kazan, 1894), Wikisource, public domain; Russian Rowwad (version 1.0.1) and Abu Adel (1.0.0), English Rowwad Translation Center (1.0.22), Noor International Center (1.1.2), Abdullah Hasan Yaqoub (1.0.2) and Hilali and Khan (1.1.3), all from QuranEnc.com, unchanged. For words of a translation, the first translation that has them is shown.",
       withDiacritics: "with vowel marks",
       openSura: "Open the sura",
       sourceNote: "Text: Tanzil Quran Text (Uthmani). The search also uses Tanzil Quran Text (Simple) — the same text in ordinary script.",

@@ -16,7 +16,7 @@ describe("interface language", () => {
     expect(t.locale.ru).toBe("Русский");
     expect(t.locale.en).toBe("English");
     expect(plural(5, t.quran.ayahs)).toBe("5 ayahs");
-    expect(t.assistant.exampleQueries).toEqual(["2:255", "Bukhari 1", "صوم"]);
+    expect(t.assistant.exampleQueries).toEqual(["what is said about fasting?", "jizya", "Moses", "2:255", "Bukhari 1"]);
     installLocaleReader(() => "ru");
     expect(plural(5, t.quran.ayahs)).toBe("5 аятов");
   });

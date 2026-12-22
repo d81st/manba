@@ -166,7 +166,7 @@
   font-family: var(--font-arabic);
 }
 
-/* Quran text: the Amiri Quran font is loaded on /quran pages. */
+/* Quran text: the Amiri Quran font is loaded by the layouts of the sections that show ayahs. */
 .quran {
   direction: rtl;
   unicode-bidi: isolate;

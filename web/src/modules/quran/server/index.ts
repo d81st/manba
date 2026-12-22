@@ -2,6 +2,6 @@
 import "server-only";
 
 export { getMapData } from "./map.queries";
-export { getAyahs, searchAddresses, searchText, searchTranslation } from "./search.queries";
+export { getAyahs, getAyahTranslations, searchAddresses, searchText, searchTranslation } from "./search.queries";
 export { storyThread } from "./story-thread.queries";
 export { getSura, listSuras } from "./sura.queries";

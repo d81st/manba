@@ -13,6 +13,10 @@ test("the interface switches to English and back to Russian", async ({ page }) =
   // Until the reader chooses, the translation is in the language of the interface.
   await expect(page.locator("#\\32 -255 p[lang=en]")).toHaveCount(1);
   await expect(page.locator("#\\32 -255 p[lang=ru]")).toHaveCount(0);
+  await page.goto("/assistant?q=2:255");
+  await expect(page.locator("main li p[lang=en]")).toHaveCount(1);
+  await expect(page.locator("main li p[lang=ru]")).toHaveCount(0);
+  await page.goto("/quran/2");
   await page.getByRole("button", { name: "Русский" }).click();
   await expect(page.getByLabel("Аят").filter({ visible: true })).toBeVisible();
 });

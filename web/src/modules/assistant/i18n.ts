@@ -67,7 +67,7 @@ export const assistantEn: typeof assistantRu = {
     placeholder: "For example: what is said about the jizya? · fasting · 2:255",
     submit: "Find",
     examples: "Examples",
-    exampleQueries: ["2:255", "Bukhari 1", "صوم"],
+    exampleQueries: ["what is said about fasting?", "jizya", "Moses", "2:255", "Bukhari 1"],
     words: "Searched",
     widened: "by the glossary and synonyms",
     list: "As a list",

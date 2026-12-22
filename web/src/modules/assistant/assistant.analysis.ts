@@ -3,7 +3,7 @@
 // unit-tested; the widening by the glossary and the synonyms and the search
 // are in lib/assistant.ts.
 import { searchKey } from "@/shared/text/arabic";
-import { plainKey } from "@/shared/text/plain-key";
+import { latinKey, plainKey } from "@/shared/text/plain-key";
 import { parseRefs } from "@/shared/addresses/refs";
 
 export const MAX_QUESTION = 300;
@@ -25,6 +25,17 @@ const STOP_RU = new Set(
     "ибн бин бинт абу аль ал ас ат ад ан ар аз уль"
   ).split(" "),
 );
+const STOP_EN = new Set(
+  (
+    "a an the and or but if of in on at to for from by with without about as into over under is are was were be been being " +
+    "am do does did have has had can could may might must shall should will would not no this that these those there here " +
+    "it its he him his she her they them their we us our you your i me my who whom whose what when where why how which " +
+    "say says said saying tell tells told written write writes mean means meaning show find explain know want please " +
+    "all any every each some more most less very only also just than then so such between during before after " +
+    // particles of Arabic names, as in the Russian list
+    "ibn bin bint abu al ul el"
+  ).split(" "),
+);
 const STOP_AR = new Set(["في", "من", "على", "عن", "الى", "إلى", "ما", "هل", "او", "أو", "ثم", "ان", "أن", "إن", "لا", "قال"].map((w) => searchKey(w)));
 
 // Endings of Russian words, longest first: "джизье" and "джизья" share "джиз".
@@ -43,7 +54,17 @@ export function stemRu(word: string) {
   return word;
 }
 
-export type QuestionWord = { text: string; script: "ru" | "ar" | "other"; key: string };
+// The stem of an English word (in search form): only the plural is cut. "Fasting"
+// stays whole, or it would meet "hold fast"; the search takes longer words too,
+// so "pray" finds "prayer" and "praying".
+export function stemEn(word: string) {
+  const cut = (n: number) => word.slice(0, -n);
+  if (/ies$/.test(word) && word.length >= 7) return cut(3);
+  if (/[^sui]s$/.test(word) && word.length >= 5) return cut(1);
+  return word;
+}
+
+export type QuestionWord = { text: string; script: "ru" | "ar" | "en" | "other"; key: string };
 export type Analysis = { refs: string[]; words: QuestionWord[] };
 
 // "что говорится о джизье в 9:29" -> the reference 9:29 and the word "джизье"
@@ -81,6 +102,9 @@ export function analyzeQuestion(input: string): Analysis {
     if (CYRILLIC.test(plain)) {
       if (STOP_RU.has(plain) || plain.length < 3) continue;
       words.push({ text: token, script: "ru", key: stemRu(plain) });
+    } else if (/^[a-z]+$/.test(latinKey(token))) {
+      const key = latinKey(token);
+      if (key.length >= 3 && !STOP_EN.has(key)) words.push({ text: token, script: "en", key: stemEn(key) });
     } else if (plain.length >= 3) {
       words.push({ text: token, script: "other", key: plain });
     }
@@ -102,6 +126,12 @@ export function namesMatch(name: string, words: QuestionWord[]) {
   if (nameWords.length === 0) return false;
   const keys = words.filter((w) => w.script !== "ar").map((w) => w.key);
   return nameWords.every((n) => keys.some((k) => k === n || (k.length >= 4 && n.startsWith(k)) || (n.length >= 4 && k.startsWith(n))));
+}
+
+// An English word finds a glossary term by its address on the site, which is
+// the Arabic word in Latin letters: "zakat", "jizya".
+export function slugMatches(slug: string, word: QuestionWord) {
+  return word.script === "en" && word.key === stemEn(slug);
 }
 
 // The anonymous record of a question with no answer: its words, sorted.

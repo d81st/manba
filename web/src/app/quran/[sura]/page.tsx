@@ -89,6 +89,14 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
         </p>
         <SuraMeta sura={sura} />
         {available.length > 0 && <TranslationPicker available={available} chosen={chosen} />}
+        {chosen.map(
+          (tr) =>
+            t.translation.cautions[tr.key] && (
+              <p key={tr.id} role="note" className="mt-2 max-w-prose rounded-md border bg-card p-3 text-sm">
+                {t.translation.cautions[tr.key]}
+              </p>
+            ),
+        )}
       </header>
 
       <AyahJump sura={sura.number} ayahs={sura.ayahs} />
