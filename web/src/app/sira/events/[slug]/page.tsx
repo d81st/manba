@@ -90,7 +90,7 @@ async function Event({ params, searchParams }: Pick<PageProps<"/sira/events/[slu
         )}
       </dl>
 
-      <h2 className="mt-8 mb-1 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.event.dates}</h2>
+      <h2 className="mt-8 mb-1 font-display text-xl font-semibold">{t.event.dates}</h2>
       <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{t.event.datesHint}</p>
       <ul className="space-y-3">
         {sortDates(event.dates).map((d, i) => {

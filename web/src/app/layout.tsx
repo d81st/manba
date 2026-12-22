@@ -8,8 +8,9 @@ import { LOCALE_COOKIE } from "@/shared/i18n/locale";
 import { requestLocale } from "@/shared/i18n/locale-reader.server";
 import { DocumentLang } from "@/shared/layout/document-lang";
 import { QuoteHighlight } from "@/shared/content/quote-highlight";
-// Interface font served from our own server (OFL), with Cyrillic.
+// Interface and title fonts served from our own server (OFL), with Cyrillic.
 import "@fontsource-variable/inter";
+import "@fontsource-variable/literata";
 import "./globals.css";
 
 // Runs while the browser parses the shell, before client components read the language.

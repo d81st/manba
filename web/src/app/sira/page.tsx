@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
+import { Motif, StarNumber } from "@/shared/ui/motif";
+import { TopicCards } from "@/modules/topics";
 import { Page } from "@/shared/layout/page";
 import { getMessages, plural } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
@@ -10,7 +13,6 @@ import { listPublishedTopics } from "@/modules/topics/server";
 import { SIRA_PERIODS, SIRA_WORK } from "@/modules/sira";
 import { getBookWork } from "@/modules/library/server";
 import { BookSearchForm } from "@/modules/library";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.sira;
@@ -23,28 +25,30 @@ export function generateMetadata(): Metadata {
 // events, then the life of the prophet in the order of the Sira of Ibn Hisham,
 // its sections grouped in periods (lib/sira.ts).
 const VIEWS = [
-  { href: "/sira/timeline", icon: CalendarRange, title: t.views.timeline, hint: t.views.timelineHint },
-  { href: "/sira/map", icon: MapIcon, title: t.views.map, hint: t.views.mapHint },
-  { href: "/sira/people", icon: Network, title: t.views.people, hint: t.views.peopleHint },
-];
+  { href: "/sira/timeline", icon: CalendarRange, motif: "years", title: t.views.timeline, hint: t.views.timelineHint },
+  { href: "/sira/map", icon: MapIcon, motif: "road", title: t.views.map, hint: t.views.mapHint },
+  { href: "/sira/people", icon: Network, motif: "graph", title: t.views.people, hint: t.views.peopleHint },
+] as const;
 
 const BOOKS = ["ibn_hisham", "maghazi_waqidi", "tarikh_khalifa", "tarikh_tabari"] as const;
 
 export default function SiraPage() {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <Lead className="mt-1">{t.intro}</Lead>
+      <SectionHead section="sira" title={t.title} lead={t.intro} />
       <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-        {VIEWS.map(({ href, icon: Icon, title, hint }) => (
+        {VIEWS.map(({ href, icon: Icon, motif, title, hint }) => (
           <li key={href}>
             <Link
               href={href}
-              className="flex h-full gap-3 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
+              className="group/star flex h-full flex-col overflow-hidden rounded-2xl bg-(--tint)/10 text-foreground no-underline"
             >
-              <Icon className="size-5 shrink-0 text-primary" />
-              <span>
-                <span className="block font-medium">{title}</span>
+              <Motif name={motif} className="h-28 w-full text-(--tint) transition-transform duration-500 group-hover/star:scale-105" />
+              <span className="p-4">
+                <span className="flex items-center gap-2 font-display text-lg font-semibold">
+                  <Icon className="size-5 shrink-0 text-(--tint)" />
+                  {title}
+                </span>
                 <span className="text-sm text-muted-foreground">{hint}</span>
               </span>
             </Link>
@@ -76,7 +80,7 @@ async function Cards() {
     .sort((a, b) => a.id - b.id);
   return (
     <section>
-      <h2 className="mt-8 mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">
+      <h2 className="mt-10 mb-1 font-display text-xl font-semibold">
         {t.cards}
       </h2>
       {cards.length === 0 ? (
@@ -84,21 +88,7 @@ async function Cards() {
           {t.noCards} <Link href="/admin/topics?category=sira">{t.drafts}</Link>
         </p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {cards.map((card) => (
-            <li key={card.id}>
-              <Link
-                href={`/topics/${card.slug}`}
-                className="flex h-full flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
-              >
-                <span className="font-medium">{card.title}</span>
-                <span className="text-sm text-muted-foreground">
-                  {card.question}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <TopicCards topics={cards} look="ledger" />
       )}
     </section>
   );
@@ -111,13 +101,13 @@ async function Periods() {
   if (!book) return <p className="mt-6 text-muted-foreground">{t.noBook}</p>;
   return (
     <section>
-      <h2 className="mt-8 mb-1 text-sm font-medium uppercase tracking-wide text-muted-foreground">
+      <h2 className="mt-10 mb-1 font-display text-xl font-semibold">
         {t.timeline}
       </h2>
       <p className="mb-3 max-w-3xl text-sm text-muted-foreground">
         {t.timelineHint}
       </p>
-      <ol className="space-y-3">
+      <ol className="relative before:absolute before:start-[1.375rem] before:top-6 before:bottom-10 before:border-s-2 before:border-dashed before:border-(--tint)/50">
         {SIRA_PERIODS.map((period, index) => {
           const sections = book.sections.filter(
             (s) => s.number >= period.from && s.number <= period.to,
@@ -125,15 +115,13 @@ async function Periods() {
           return (
             <li key={period.from}>
               <details
-                className="group rounded-xl border bg-card text-card-foreground shadow-sm"
+                className="group relative"
                 open={index === 1}
               >
-                <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-6 text-center font-semibold tabular-nums text-primary">
-                    {index + 1}
-                  </span>
+                <summary className="group/star flex cursor-pointer list-none items-center gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                  <StarNumber className="rounded-full bg-background">{index + 1}</StarNumber>
                   <span className="flex flex-1 flex-col">
-                    <span className="font-medium">{period.title}</span>
+                    <span className="font-display text-lg leading-snug font-semibold group-hover/star:text-(--tint)">{period.title}</span>
                     <span className="text-xs tabular-nums text-muted-foreground">
                       {plural(sections.length, t.sections)} ·{" "}
                       {sections[0]?.first}–{sections.at(-1)?.last}
@@ -141,7 +129,7 @@ async function Periods() {
                   </span>
                   <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                 </summary>
-                <ol className="border-t">
+                <ol className="ms-[3.75rem] mb-4 rounded-xl border bg-card">
                   {sections.map((section) => (
                     <li
                       key={section.number}
@@ -174,7 +162,7 @@ async function Periods() {
         })}
       </ol>
       <p className="mt-6 text-xs text-muted-foreground">{t.source}</p>
-      <h2 className="mt-8 mb-1 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.books}</h2>
+      <h2 className="mt-10 mb-1 font-display text-xl font-semibold">{t.books}</h2>
       <p className="mb-2 text-sm text-muted-foreground">{t.booksHint}</p>
       <ul className="mb-8 list-disc space-y-1 ps-5 text-sm">
         {BOOKS.map((work) => (

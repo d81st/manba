@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { getMessages, plural } from "@/shared/i18n";
@@ -24,10 +25,15 @@ export function generateMetadata(): Metadata {
 export default function HadithSearchPage({ searchParams }: PageProps<"/hadith/search">) {
   return (
     <Page>
-      <nav className="mt-6 text-sm">
-        <Link href="/hadith">← {t.title}</Link>
-      </nav>
-      <h1 className="mt-3 text-2xl font-semibold">{t.search.title}</h1>
+      <SectionHead
+        section="hadith"
+        title={t.search.title}
+        nav={
+          <nav className="mt-5 text-sm">
+            <Link href="/hadith">← {t.title}</Link>
+          </nav>
+        }
+      />
       <Suspense fallback={<HadithSearchForm />}>
         <Search searchParams={searchParams} />
       </Suspense>

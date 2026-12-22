@@ -7,7 +7,7 @@ import { RefItems } from "./ref-items";
 const t = getMessages().origins;
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h2 className="mt-8 mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{children}</h2>;
+  return <h2 className="mt-8 mb-2 font-display text-xl font-semibold">{children}</h2>;
 }
 
 // One link: both texts side by side, its kind, degree and basis, and both
@@ -31,7 +31,7 @@ export function ParallelArticle({ p }: { p: PublicParallel }) {
   return (
     <>
     <header className="mt-3 border-b pb-4">
-      <h1 className="text-2xl font-semibold">{p.title}</h1>
+      <h1 className="font-display text-3xl leading-tight font-semibold">{p.title}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
         <Badge variant="secondary">{t.traditions[p.tradition as keyof typeof t.traditions]}</Badge>
         <Badge variant="secondary">{t.kinds[p.kind as keyof typeof t.kinds]}</Badge>

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
-import { Badge } from "@/shared/ui/badge";
+import { BookOnShelf, BookShelf } from "@/shared/ui/book-cover";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { COLLECTIONS } from "@/shared/addresses/hadith-query";
@@ -20,10 +20,10 @@ export function generateMetadata(): Metadata {
 export default function HadithPage() {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-muted-foreground">{t.intro}</p>
-      <HadithSearchForm />
-      <p className="text-sm text-muted-foreground">{t.search.hint}</p>
+      <SectionHead section="hadith" title={t.title} lead={t.intro}>
+        <HadithSearchForm />
+        <p className="text-sm text-muted-foreground">{t.search.hint}</p>
+      </SectionHead>
       <Suspense fallback={<p className="mt-6 text-muted-foreground">{t.loading}</p>}>
         <Collections />
       </Suspense>
@@ -41,7 +41,7 @@ async function Collections() {
       <CollectionList collections={all.filter((c) => !quran.includes(c))} />
       {quran.length > 0 && (
         <section>
-          <h2 className="mt-8 text-sm font-medium uppercase tracking-wide text-muted-foreground">{messages.library.quranBooks}</h2>
+          <h2 className="mt-10 font-display text-xl font-semibold">{messages.library.quranBooks}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{messages.library.quranBooksHint}</p>
           <CollectionList collections={quran} />
         </section>
@@ -52,23 +52,17 @@ async function Collections() {
 
 function CollectionList({ collections }: { collections: Awaited<ReturnType<typeof listCollections>> }) {
   return (
-    <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-      {collections.map((c) => (
-        <li key={c.id}>
-          <Link
-            href={`/hadith/${c.id}`}
-            className="flex h-full items-center justify-between gap-3 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
-          >
-            <span className="flex flex-col gap-1">
-              <span className="font-medium">{c.title}</span>
-              <Badge variant="secondary">{messages.library[c.canon === "shia" ? "shia" : "sunni"]}</Badge>
-            </span>
-            <span className="ar text-2xl" lang="ar" dir="rtl">
-              {c.titleAr}
-            </span>
-          </Link>
-        </li>
+    <BookShelf className="mt-6">
+      {collections.map((c, i) => (
+        <BookOnShelf
+          key={c.id}
+          href={`/hadith/${c.id}`}
+          title={c.title}
+          titleAr={c.titleAr}
+          note={messages.library[c.canon === "shia" ? "shia" : "sunni"]}
+          place={i}
+        />
       ))}
-    </ul>
+    </BookShelf>
   );
 }

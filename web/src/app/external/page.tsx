@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { EXTERNAL_IDS } from "@/shared/addresses/external";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.external;
@@ -15,11 +15,16 @@ export function generateMetadata(): Metadata {
 export default function ExternalPage() {
   return (
     <Page>
-      <nav className="mt-6 text-sm">
-        <Link href="/origins">← {messages.origins.title}</Link>
-      </nav>
-      <h1 className="mt-3 text-2xl font-semibold">{t.title}</h1>
-      <Lead className="mt-1">{t.intro}</Lead>
+      <SectionHead
+        section="external"
+        title={t.title}
+        lead={t.intro}
+        nav={
+          <nav className="mt-5 text-sm">
+            <Link href="/origins">← {messages.origins.title}</Link>
+          </nav>
+        }
+      />
       <ul className="mt-6 mb-8 grid gap-3 sm:grid-cols-3">
         {EXTERNAL_IDS.map((work) => (
           <li key={work}>

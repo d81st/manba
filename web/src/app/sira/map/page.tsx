@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { type MapView, RegionMap } from "@/shared/content/region-map";
 import { getMessages, plural } from "@/shared/i18n";
@@ -9,7 +10,6 @@ import { isPreview } from "@/shared/auth/preview";
 import { PreviewNote } from "@/shared/layout/preview";
 import { PlaceCard, type SiraEvent, SiraNav } from "@/modules/sira";
 import { getSiraData } from "@/modules/sira/server";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.sira;
@@ -55,10 +55,8 @@ async function SiraMap({ searchParams }: Pick<PageProps<"/sira/map">, "searchPar
 
   return (
     <>
-      <SiraNav path="/sira/map" preview={preview} />
       <PreviewNote preview={preview} />
-      <h1 className="mt-4 text-2xl font-semibold">{t.mapPage.title}</h1>
-      <Lead className="mt-1">{t.mapPage.intro}</Lead>
+      <SectionHead section="sira" title={t.mapPage.title} lead={t.mapPage.intro} nav={<SiraNav path="/sira/map" preview={preview} />} />
       {events.length === 0 && <p className="mt-6 text-muted-foreground">{t.empty}</p>}
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -86,7 +84,7 @@ async function SiraMap({ searchParams }: Pick<PageProps<"/sira/map">, "searchPar
           ))}
           {undrawn.length > 0 && (
             <>
-              <h2 className="pt-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.mapPage.noCoords}</h2>
+              <h2 className="pt-2 font-display text-xl font-semibold">{t.mapPage.noCoords}</h2>
               {undrawn.map((place) => (
                 <PlaceCard key={place.slug} place={place} events={eventsAt.get(place.slug) ?? []} suffix={suffix} />
               ))}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
+import { StarNumber } from "@/shared/ui/motif";
 import { Page } from "@/shared/layout/page";
 import { type MapView, RegionMap } from "@/shared/content/region-map";
 import { Badge } from "@/shared/ui/badge";
@@ -11,7 +13,6 @@ import { listPublishedTopics, listTopicsForAdmin } from "@/modules/topics/server
 import { isPreview } from "@/shared/auth/preview";
 import { PreviewBar } from "@/shared/layout/preview";
 import { getSiraData } from "@/modules/sira/server";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.cities;
@@ -25,8 +26,7 @@ export function generateMetadata(): Metadata {
 export default function CitiesPage({ searchParams }: PageProps<"/cities">) {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <Lead className="mt-1">{t.intro}</Lead>
+      <SectionHead section="cities" title={t.title} lead={t.intro} />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">{messages.hadith.loading}</p>}>
         <Cities searchParams={searchParams} />
       </Suspense>
@@ -85,20 +85,22 @@ async function Cities({ searchParams }: Pick<PageProps<"/cities">, "searchParams
               }))}
             />
           </div>
-          <ul className="space-y-3">
-            {cities.map((city) => {
+          <ul className="border-t">
+            {cities.map((city, i) => {
               const place = city.place ? placeOf.get(city.place) : undefined;
               const count = eventsAt(city.place);
               return (
                 <li key={city.id} id={city.place ?? undefined} className="scroll-mt-4">
                   <Link
                     href={preview ? `/topics/${city.slug}?drafts=1` : `/topics/${city.slug}`}
-                    className="flex flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
+                    className="group/star flex gap-3 border-b py-4 text-foreground no-underline"
                   >
+                    <StarNumber>{i + 1}</StarNumber>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-medium">{city.title}</span>
+                      <span className="font-display text-lg font-semibold group-hover/star:text-(--tint)">{city.title}</span>
                       {place && (
-                        <span className="ar text-lg" lang="ar" dir="rtl">
+                        <span className="ar text-2xl leading-normal text-(--tint)" lang="ar" dir="rtl">
                           {place.nameAr}
                         </span>
                       )}
@@ -108,6 +110,7 @@ async function Cities({ searchParams }: Pick<PageProps<"/cities">, "searchParams
                       {!place && <span>{t.noPlace}</span>}
                       {count > 0 && <span>{plural(count, t.events)}</span>}
                       {city.status !== "published" && <Badge variant="outline">{messages.admin.statuses[city.status as keyof typeof messages.admin.statuses] ?? city.status}</Badge>}
+                    </span>
                     </span>
                   </Link>
                 </li>

@@ -103,7 +103,7 @@ export function Answer({
             <div className="mt-4 space-y-8">
               {result.pages.length > 0 && (
                 <section>
-                  <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.pages}</h2>
+                  <h2 className="mb-2 font-display text-xl font-semibold">{t.pages}</h2>
                   <ul className="grid gap-2 sm:grid-cols-2">
                     {result.pages.map((p) => (
                       <li key={p.href}>
@@ -139,7 +139,7 @@ function Sources({ id, title, hits }: { id: string; title: string; hits: SourceH
   if (hits.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>
+      <h2 className="mb-2 font-display text-xl font-semibold">{title}</h2>
       <SourceList hits={hits.slice(0, SHOWN)} />
       {hits.length > SHOWN && (
         <Reveal id={id} remember="assistant-more" title={getMessages().assistantAnswers.more} count={String(hits.length - SHOWN)} className="mt-3">

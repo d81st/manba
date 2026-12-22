@@ -39,7 +39,7 @@ export function QuizList({
         ))}
       </nav>
       <Quiz strings={STRINGS} total={questions.length}>
-        <ol className="mt-4 space-y-4">
+        <ol className="mt-6" data-tint="work">
           {questions.map((q, i) => (
             <QuestionCard key={q.id} question={q} number={i + 1} />
           ))}
@@ -75,15 +75,15 @@ function LevelBadge({ level }: { level: Question["level"] }) {
 
 function QuestionCard({ question: q, number }: { question: Question; number: number }) {
   return (
-    <li id={`q-${q.id}`} className="scroll-mt-4 rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
+    <li id={`q-${q.id}`} className="relative scroll-mt-4 border-t-2 border-(--tint) pt-5 pb-8 sm:ps-24">
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span className="tabular-nums">{number}.</span>
+        <span className="font-display text-3xl leading-none text-(--tint) tabular-nums sm:absolute sm:start-0 sm:top-4 sm:text-7xl">{number}</span>
         <LevelBadge level={q.level} />
         {q.status !== "published" && (
           <Badge variant="secondary">{messages.admin.statuses[q.status as keyof typeof messages.admin.statuses] ?? q.status}</Badge>
         )}
       </div>
-      <p className="mt-2 text-lg font-medium whitespace-pre-line">{q.prompt}</p>
+      <p className="mt-2 font-display text-2xl leading-snug font-semibold whitespace-pre-line">{q.prompt}</p>
       <QuizQuestion id={q.id} options={q.options} strings={STRINGS}>
         <div className="space-y-3">
           <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.sources}</h3>

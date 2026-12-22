@@ -56,7 +56,25 @@
   --graph-3: var(--sira-khalifa);
   --graph-4: var(--sira-tabari);
 
-  --font-ui: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Colors of the groups of sections (shared/layout/section-look.ts). */
+  --tint-sources: #1f5f4a;
+  --tint-encyclopedia: #99501f;
+  --tint-overview: #27628f;
+  --tint-work: #6a4691;
+  --tint-ink: #ffffff;
+  /* Bindings of the books on the shelves, and what is printed on them. */
+  --binding-1: #1f5f4a;
+  --binding-2: #7a3b1d;
+  --binding-3: #24507a;
+  --binding-4: #5b3a78;
+  --binding-5: #6e5a1c;
+  --binding-6: #7a2f3c;
+  --binding-ink: #f6ecd2;
+  --shelf: #cbbd9f;
+
+  /* Titles: a book serif with Cyrillic (OFL). */
+  --font-title: "Literata Variable", "Amiri Quran", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter Variable", "Amiri Quran", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* Placeholder stack for Arabic outside the Quran pages; to be vetted. */
   --font-arabic: "Amiri Quran", "Noto Naskh Arabic", "Amiri", "Scheherazade New", serif;
 }
@@ -101,6 +119,13 @@
     --sira-khalifa: #3bb88a;
     --sira-tabari: #a77de0;
     --sira-land: #2b2a25;
+
+    --tint-sources: #6fbf9f;
+    --tint-encyclopedia: #dd9a68;
+    --tint-overview: #7db4e0;
+    --tint-work: #b797dc;
+    --tint-ink: #141412;
+    --shelf: #4d4636;
     --sira-sea: #172027;
   }
 }
@@ -137,6 +162,7 @@
   --color-sira-land: var(--sira-land);
   --color-sira-sea: var(--sira-sea);
   --font-sans: var(--font-ui);
+  --font-display: var(--font-title);
 }
 
 @layer base {
@@ -171,6 +197,105 @@
   direction: rtl;
   unicode-bidi: isolate;
   font-family: "Amiri Quran", var(--font-arabic);
+}
+
+/* The color of a section for its whole page (a page is known by its header)
+   and for a part that names another one. */
+:root,
+[data-tint="sources"] {
+  --tint: var(--tint-sources);
+}
+main:has(header[data-tint="encyclopedia"]),
+[data-tint="encyclopedia"] {
+  --tint: var(--tint-encyclopedia);
+}
+main:has(header[data-tint="overview"]),
+[data-tint="overview"] {
+  --tint: var(--tint-overview);
+}
+main:has(header[data-tint="work"]),
+[data-tint="work"] {
+  --tint: var(--tint-work);
+}
+
+/* The drawing of a section fades out under the title. */
+.section-motif {
+  opacity: 0.38;
+  mask-image: linear-gradient(to left, rgb(0 0 0 / 0.35), #000 35%, transparent 90%), linear-gradient(to bottom, #000 40%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 40rem) {
+  .section-motif {
+    opacity: 0.22;
+  }
+}
+
+/* The rings on the colored panel of the home page: clear on the far side,
+   almost gone under the words. */
+.ask-hero-rings {
+  opacity: 0.5;
+  mask-image: linear-gradient(to left, #000 15%, rgb(0 0 0 / 0.25) 60%, rgb(0 0 0 / 0.1));
+}
+@media (max-width: 40rem) {
+  .ask-hero-rings {
+    opacity: 0.22;
+  }
+}
+
+/* Questions on the same panel. */
+.ask-hero-questions p {
+  color: inherit;
+  opacity: 0.85;
+}
+.ask-hero-questions a {
+  color: inherit;
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.3);
+}
+.ask-hero-questions a:hover {
+  background: rgb(255 255 255 / 0.22);
+  border-color: currentColor;
+}
+
+/* A book: the spine at its start, a frame printed on the cover. */
+.shelf-board {
+  display: block;
+  border-bottom: 0.5rem solid var(--shelf);
+}
+.book-cover {
+  position: relative;
+  display: grid;
+  aspect-ratio: 3 / 4;
+  place-items: center;
+  padding: 1rem 0.9rem 1rem 1.5rem;
+  color: var(--binding-ink);
+  background: linear-gradient(to right, rgb(0 0 0 / 0.35) 0 0.55rem, rgb(255 255 255 / 0.18) 0.55rem 0.65rem, transparent 0.65rem), var(--binding);
+  border-radius: 0.2rem 0.5rem 0 0;
+  box-shadow: 0.25rem 0 0.75rem rgb(0 0 0 / 0.18);
+  transform-origin: bottom center;
+  transition: transform 0.25s ease;
+}
+.book-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem 0.5rem 0.5rem 1.1rem;
+  border: 3px double currentColor;
+  opacity: 0.45;
+  border-radius: 0.2rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group\/book:hover .book-cover {
+    transform: translateY(-0.5rem) rotate(-1.5deg);
+  }
+  .motif-ring {
+    animation: ring 7s ease-in-out infinite;
+  }
+}
+@keyframes ring {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 /* Rows of long reading pages (ayahs of a sura, hadiths of a book): the

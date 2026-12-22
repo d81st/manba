@@ -54,7 +54,7 @@ export function GlossaryList({ terms, t }: { terms: TermSummary[]; t: Messages["
               aria-pressed={basicOnly === basic}
               onClick={() => setBasicOnly(basic)}
               className={cn(
-                "rounded-full border px-3 py-1",
+                "min-h-9 rounded-full border px-4 py-1",
                 basicOnly === basic ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
               )}
             >
@@ -69,33 +69,33 @@ export function GlossaryList({ terms, t }: { terms: TermSummary[]; t: Messages["
       ) : (
         <>
           {basicOnly && shown.length > 1 && <TermPath terms={shown} t={t} />}
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-x-8 border-t sm:grid-cols-2">
             {shown.map((term) => (
               <li key={term.id}>
                 <Link
                   href={`/glossary/${term.slug}`}
-                  className="flex h-full flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
+                  className="group/star flex h-full gap-4 border-b py-4 text-foreground no-underline"
                 >
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium">
+                  <span className="ar grid min-h-20 w-28 shrink-0 place-items-center rounded-lg bg-(--tint)/10 px-2 text-center text-2xl leading-normal text-(--tint) transition-colors group-hover/star:bg-(--tint) group-hover/star:text-(--tint-ink)" lang="ar">
+                    {term.arabic}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="font-display text-lg leading-snug font-semibold">
                       {basicOnly && term.basicOrder && (
                         <span className="me-2 text-muted-foreground tabular-nums">{term.basicOrder}.</span>
                       )}
                       {term.translation}
                     </span>
-                    <span className="ar text-xl" lang="ar">
-                      {term.arabic}
-                    </span>
-                  </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-sm text-(--tint) italic">
                     {term.transliteration}
                     {term.isBasic && !basicOnly && (
-                      <Badge variant="secondary" className="ms-2">
+                      <Badge variant="secondary" className="ms-2 not-italic">
                         {t.basicOnly}
                       </Badge>
                     )}
                   </span>
                   <span className="text-sm text-muted-foreground">{term.short}</span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -110,18 +110,17 @@ export function GlossaryList({ terms, t }: { terms: TermSummary[]; t: Messages["
 // text of each term stays in the list under the path.
 function TermPath({ terms, t }: { terms: TermSummary[]; t: Messages["glossary"] }) {
   return (
-    <nav aria-label={t.path} className="mt-5 rounded-xl border bg-card p-3">
+    <nav aria-label={t.path} className="mt-5 rounded-2xl bg-(--tint)/8 p-4">
       <p className="text-sm text-muted-foreground">{t.pathHint}</p>
       <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {terms.map((term) => (
           <li key={term.id}>
             <Link
               href={`/glossary/${term.slug}`}
-              className="flex h-full flex-col rounded-lg border border-s-4 px-2 py-2 no-underline hover:bg-accent"
-              style={{ borderInlineStartColor: "var(--graph-3)" }}
+              className="flex h-full flex-col items-center rounded-lg bg-card px-2 py-2 text-center text-foreground no-underline transition-transform hover:-translate-y-0.5"
             >
               <span className="text-xs tabular-nums text-muted-foreground">{term.basicOrder}</span>
-              <span className="ar text-2xl leading-loose" lang="ar" dir="rtl">
+              <span className="ar text-2xl leading-loose text-(--tint)" lang="ar" dir="rtl">
                 {term.arabic}
               </span>
               <span className="text-sm">{term.translation}</span>

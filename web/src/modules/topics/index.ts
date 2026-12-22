@@ -27,5 +27,6 @@ export { ReviewItemForm } from "./components/review-item-form";
 export { ReviewActionButton } from "./components/review-action-button";
 export { TopicBadge } from "./components/topic-badges";
 export { TopicForm } from "./components/topic-form/topic-form";
+export { TopicCards } from "./components/topic-cards";
 export { TopicList } from "./components/topic-list/topic-list";
 export { TopicArticle } from "./components/topic-page/topic-article";

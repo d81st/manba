@@ -14,7 +14,7 @@ export async function BooksFound({ concepts }: { concepts: Concept[] }) {
   if (books.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-1 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.books}</h2>
+      <h2 className="mb-1 font-display text-xl font-semibold">{t.books}</h2>
       <p className="mb-2 text-sm text-muted-foreground">{t.booksHint}</p>
       <ul className="flex flex-wrap gap-2 text-sm">
         {books.map((b) => (

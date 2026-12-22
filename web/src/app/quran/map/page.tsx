@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
@@ -16,9 +17,7 @@ export function generateMetadata(): Metadata {
 export default function MapPage() {
   return (
     <Page>
-      <QuranNav current="map" />
-      <h1 className="mt-3 text-2xl font-semibold">{t.map.title}</h1>
-      <p className="text-muted-foreground">{t.map.intro}</p>
+      <SectionHead section="quranMap" title={t.map.title} lead={t.map.intro} nav={<QuranNav current="map" />} />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">{t.loading}</p>}>
         <MapData />
       </Suspense>

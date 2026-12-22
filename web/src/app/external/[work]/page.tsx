@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { getMessages, plural } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { isExternal } from "@/shared/addresses/external";
 import { getExternalContents } from "@/modules/library/server";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.external;
@@ -38,8 +38,7 @@ async function Contents({ params }: Pick<PageProps<"/external/[work]">, "params"
   const books = await getExternalContents(work);
   return (
     <>
-      <h1 className="mt-3 text-2xl font-semibold">{t.works[work]}</h1>
-      <Lead className="mt-1">{t.hints[work]}</Lead>
+      <SectionHead section="external" title={t.works[work]} lead={t.hints[work]} />
       <ol className="mt-6 grid gap-3 sm:grid-cols-2">
         {books.map((book) => (
           <li key={book.n} className="rounded-xl border bg-card px-4 py-3 text-card-foreground shadow-sm">

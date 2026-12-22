@@ -3,6 +3,7 @@ import { CircleAlert, Info } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { activeLocale, getMessages, plural } from "@/shared/i18n";
@@ -23,8 +24,7 @@ export function generateMetadata(): Metadata {
 export default function SearchPage({ searchParams }: PageProps<"/quran/search">) {
   return (
     <Page>
-      <QuranNav current="search" />
-      <h1 className="mt-3 text-2xl font-semibold">{t.search.title}</h1>
+      <SectionHead section="quran" title={t.search.title} nav={<QuranNav current="search" />} />
       <Suspense fallback={<SearchForm />}>
         <Search searchParams={searchParams} />
       </Suspense>

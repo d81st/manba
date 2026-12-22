@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
+import { TopicCards } from "@/modules/topics";
 import { Page } from "@/shared/layout/page";
 import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
@@ -12,7 +14,6 @@ import { isPreview } from "@/shared/auth/preview";
 import { listParallels } from "@/modules/origins/server";
 import { TRADITIONS } from "@/modules/origins";
 import { PreviewBar } from "@/shared/layout/preview";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.origins;
@@ -26,14 +27,13 @@ export function generateMetadata(): Metadata {
 export default function OriginsPage({ searchParams }: PageProps<"/origins">) {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <Lead className="mt-1">{t.intro}</Lead>
+      <SectionHead section="origins" title={t.title} lead={t.intro} />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">{messages.hadith.loading}</p>}>
         <Links searchParams={searchParams} />
         <Testimonies searchParams={searchParams} />
       </Suspense>
       <section className="mt-10 mb-8">
-        <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.library}</h2>
+        <h2 className="font-display text-xl font-semibold">{t.library}</h2>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{t.libraryHint}</p>
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
           {EXTERNAL_IDS.map((work) => (
@@ -63,20 +63,18 @@ async function Links({ searchParams }: Pick<PageProps<"/origins">, "searchParams
       ) : (
         TRADITIONS.filter((tr) => parallels.some((p) => p.tradition === tr)).map((tradition) => (
           <section key={tradition} className="mt-6">
-            <h2 className="mb-3 text-lg font-semibold">{t.traditions[tradition]}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <h2 className="mb-3 font-display text-xl font-semibold">{t.traditions[tradition]}</h2>
+            <ul className="grid gap-x-8 sm:grid-cols-2">
               {parallels
                 .filter((p) => p.tradition === tradition)
                 .map((p) => (
                   <li key={p.id}>
                     <Link
                       href={`/origins/${p.slug}${suffix}`}
-                      className="flex h-full flex-col gap-2 rounded-xl border bg-card px-4 py-3 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
+                      className="group/star flex h-full flex-col gap-3 border-t py-4 text-foreground no-underline transition-colors hover:border-(--tint)"
                     >
-                      <span className="font-medium">{p.title}</span>
-                      <span className="text-sm tabular-nums text-muted-foreground">
-                        {p.islam} ↔ {p.external}
-                      </span>
+                      <span className="font-display text-lg leading-snug font-semibold">{p.title}</span>
+                      <Thread from={p.islam} to={p.external} />
                       <span className="flex flex-wrap gap-1.5">
                         <Badge variant="secondary">{t.kinds[p.kind as keyof typeof t.kinds]}</Badge>
                         <Badge variant="outline">{t.degrees[p.degree as keyof typeof t.degrees]}</Badge>
@@ -93,6 +91,21 @@ async function Links({ searchParams }: Pick<PageProps<"/origins">, "searchParams
   );
 }
 
+// The two texts of a link and the thread between them.
+function Thread({ from, to }: { from: string; to: string }) {
+  return (
+    <span className="flex items-center gap-1 text-sm tabular-nums">
+      <span className="max-w-[40%] rounded-lg bg-primary px-3 py-1.5 text-primary-foreground">{from}</span>
+      <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary" />
+      <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden className="h-6 min-w-10 flex-1 fill-none stroke-(--tint)">
+        <path d="M0 12C25 -8 45 30 60 12S90 4 100 12" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--tint)" />
+      <span className="max-w-[45%] rounded-lg border-2 border-(--tint) px-3 py-1 text-(--tint)">{to}</span>
+    </span>
+  );
+}
+
 // Early non-Muslim testimonies: topics of the category testimony (migration 018).
 async function Testimonies({ searchParams }: Pick<PageProps<"/origins">, "searchParams">) {
   await connection();
@@ -103,29 +116,12 @@ async function Testimonies({ searchParams }: Pick<PageProps<"/origins">, "search
     .sort((a, b) => a.id - b.id);
   return (
     <section id="testimonies" className="mt-10 scroll-mt-4">
-      <h2 className="text-lg font-semibold">{t.testimonies}</h2>
+      <h2 className="font-display text-xl font-semibold">{t.testimonies}</h2>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{t.testimoniesHint}</p>
       {topics.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{t.testimoniesEmpty}</p>
       ) : (
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {topics.map((topic) => (
-            <li key={topic.id}>
-              <Link
-                href={preview ? `/topics/${topic.slug}?drafts=1` : `/topics/${topic.slug}`}
-                className="flex h-full flex-col gap-2 rounded-xl border bg-card px-4 py-3 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
-              >
-                <span className="font-medium">{topic.title}</span>
-                <span className="text-sm text-muted-foreground">{topic.question}</span>
-                {topic.status !== "published" && (
-                  <span>
-                    <Badge variant="outline">{t.draft}</Badge>
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <TopicCards topics={topics} look="quotes" preview={preview} />
       )}
     </section>
   );

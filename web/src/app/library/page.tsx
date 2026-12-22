@@ -1,8 +1,10 @@
-import { BookOpen, BookText, ScrollText } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
+import { BookOnShelf, BookShelf } from "@/shared/ui/book-cover";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
@@ -18,26 +20,23 @@ export function generateMetadata(): Metadata {
   return { title: t.title };
 }
 
-const card =
-  "flex h-full items-center gap-3 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent";
+const shelfTitle = "mt-10 mb-4 font-display text-xl font-semibold";
 
 export default function LibraryPage() {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-muted-foreground">{t.intro}</p>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-        <li>
-          <Link href="/quran" className={card}>
-            <BookOpen className="size-5 shrink-0 text-primary" />
-            <span>
-              <span className="block font-medium">{t.quran}</span>
-              <span className="text-sm text-muted-foreground">{t.quranHint}</span>
-            </span>
-          </Link>
-        </li>
-      </ul>
-      <h2 className="mt-8 mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.hadith}</h2>
+      <SectionHead section="library" title={t.title} lead={t.intro} />
+      <Link href="/quran" className="group/star flex items-center gap-5 rounded-2xl bg-primary p-5 text-primary-foreground no-underline sm:p-7">
+        <BookOpen className="size-9 shrink-0" />
+        <span className="flex-1">
+          <span className="block font-display text-2xl font-semibold">{t.quran}</span>
+          <span className="text-sm opacity-85">{t.quranHint}</span>
+        </span>
+        <span aria-hidden className="quran hidden text-5xl leading-none sm:block" lang="ar">
+          القرآن
+        </span>
+      </Link>
+      <h2 className={shelfTitle}>{t.hadith}</h2>
       <Suspense fallback={<p className="text-muted-foreground">…</p>}>
         <Collections />
       </Suspense>
@@ -53,23 +52,19 @@ async function Collections() {
   if (!isDatabaseConfigured()) return <p className="text-destructive">{messages.quran.noDatabase}</p>;
   const all = await listCollections();
   // Early books of reports on the Quran are read like collections but listed apart.
-  const list = (collections: typeof all, hint?: string) => (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {collections.map((c) => (
-        <li key={c.id}>
-          <Link href={`/hadith/${c.id}`} className={card}>
-            <ScrollText className="size-5 shrink-0 text-primary" />
-            <span className="flex-1">
-              <span className="block font-medium">{c.title}</span>
-              <span className="text-sm text-muted-foreground">{hint ?? t[c.canon === "shia" ? "shia" : "sunni"]}</span>
-            </span>
-            <span className="ar text-xl" lang="ar" dir="rtl">
-              {c.titleAr}
-            </span>
-          </Link>
-        </li>
+  const list = (collections: typeof all) => (
+    <BookShelf>
+      {collections.map((c, i) => (
+        <BookOnShelf
+          key={c.id}
+          href={`/hadith/${c.id}`}
+          title={c.title}
+          titleAr={c.titleAr}
+          note={t[c.canon === "shia" ? "shia" : "sunni"]}
+          place={i}
+        />
       ))}
-    </ul>
+    </BookShelf>
   );
   const quran = all.filter((c) => COLLECTIONS[c.id]?.group === "quran");
   return (
@@ -77,8 +72,9 @@ async function Collections() {
       {list(all.filter((c) => !quran.includes(c)))}
       {quran.length > 0 && (
         <section>
-          <h2 className="mt-8 mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.quranBooks}</h2>
-          {list(quran, t.quranBooksHint)}
+          <h2 className={shelfTitle}>{t.quranBooks}</h2>
+          <p className="mb-4 max-w-3xl text-sm text-muted-foreground">{t.quranBooksHint}</p>
+          {list(quran)}
         </section>
       )}
     </>
@@ -94,23 +90,13 @@ async function Books() {
     if (group.length === 0) return null;
     return (
       <section key={category}>
-        <h2 className="mt-8 mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t[category]}</h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {group.map((b) => (
-            <li key={b.id}>
-              <Link href={`/library/${b.id}`} className={card}>
-                <BookText className="size-5 shrink-0 text-primary" />
-                <span className="flex-1">
-                  <span className="block font-medium">{b.title}</span>
-                  <span className="text-sm text-muted-foreground">{t[`${category}Hint`]}</span>
-                </span>
-                <span className="ar text-xl" lang="ar" dir="rtl">
-                  {b.titleAr}
-                </span>
-              </Link>
-            </li>
+        <h2 className={shelfTitle}>{t[category]}</h2>
+        <p className="mb-4 max-w-3xl text-sm text-muted-foreground">{t[`${category}Hint`]}</p>
+        <BookShelf>
+          {group.map((b, i) => (
+            <BookOnShelf key={b.id} href={`/library/${b.id}`} title={b.title} titleAr={b.titleAr} place={i + BOOK_CATEGORIES.indexOf(category)} />
           ))}
-        </ul>
+        </BookShelf>
       </section>
     );
   });

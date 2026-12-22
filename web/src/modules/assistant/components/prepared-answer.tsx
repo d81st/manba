@@ -16,12 +16,12 @@ const t = getMessages().assistantAnswers;
 // site are the labels and the notes.
 export function Prepared({ answer }: { answer: PreparedAnswer }) {
   return (
-    <section className="mt-5 rounded-2xl border bg-card p-4 text-card-foreground sm:p-6" data-answer={answer.slug}>
+    <section className="mt-5 rounded-3xl border bg-card p-4 text-card-foreground sm:p-7" data-answer={answer.slug}>
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         {t.understood}
         {answer.status !== "published" && <Badge variant="secondary">{t.review}</Badge>}
       </div>
-      <h2 className="mt-1 text-xl font-semibold text-balance">{answer.question}</h2>
+      <h2 className="mt-1 font-display text-2xl leading-snug font-semibold text-balance sm:text-3xl">{answer.question}</h2>
       <Counts counts={answer.counts} />
       {t.supportFor.includes(answer.slug) && (
         <Note icon={<HeartHandshake className="size-5 shrink-0 text-primary" />}>{t.support}</Note>
@@ -91,7 +91,7 @@ function Card({ card, around = [], labelled = true }: { card: AnswerCard; around
   const quran = first.address.startsWith("quran.");
   const canon = t.canons[first.canon];
   return (
-    <li className="rounded-xl border bg-background p-3 sm:p-4">
+    <li className={cn("p-3 sm:p-5", quran ? "rounded-xl border-4 border-double border-primary/35 bg-background" : "rounded-e-xl border-s-4 border-(--binding-2)/60 bg-background")}>
       <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <Link href={first.href} className="font-medium" title={t.open}>
           {quran ? `${t.quran} ${card.label}` : card.label}

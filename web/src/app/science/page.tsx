@@ -1,16 +1,17 @@
+import { BookText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
+import { TopicCards } from "@/modules/topics";
 import { Page } from "@/shared/layout/page";
-import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import type { TopicSummary } from "@/modules/topics";
 import { listPublishedTopics, listTopicsForAdmin } from "@/modules/topics/server";
 import { isPreview } from "@/shared/auth/preview";
 import { PreviewBar } from "@/shared/layout/preview";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.science;
@@ -38,8 +39,7 @@ const BOOKS = [
 export default function SciencePage({ searchParams }: PageProps<"/science">) {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <Lead className="mt-1">{t.intro}</Lead>
+      <SectionHead section="science" title={t.title} lead={t.intro} />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">{messages.hadith.loading}</p>}>
         <Science searchParams={searchParams} />
       </Suspense>
@@ -62,11 +62,14 @@ async function Science({ searchParams }: Pick<PageProps<"/science">, "searchPara
       <PreviewBar href="/science" preview={preview} />
       <Part title={t.history} hint={t.historyHint} topics={history} preview={preview} />
       <Part title={t.claims} hint={t.claimsHint} topics={claims} preview={preview} />
-      <h2 className="mt-10 mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.books}</h2>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <h2 className="mt-10 mb-3 font-display text-xl font-semibold">{t.books}</h2>
+      <ul className="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
         {BOOKS.map((id) => (
           <li key={id}>
-            <Link href={`/library/${id}`}>{bookTitle(id)}</Link>
+            <Link href={`/library/${id}`} className="flex min-h-10 items-center gap-2.5 text-foreground no-underline hover:text-(--tint)">
+              <BookText className="size-4 shrink-0 text-(--tint)" aria-hidden />
+              {bookTitle(id)}
+            </Link>
           </li>
         ))}
       </ul>
@@ -92,33 +95,14 @@ function Part({
 }) {
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="font-display text-xl font-semibold">{title}</h2>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{hint}</p>
       {topics.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
           {t.empty} <Link href="/admin/topics">{t.drafts}</Link>
         </p>
       ) : (
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {topics.map((topic) => (
-            <li key={topic.id}>
-              <Link
-                href={preview ? `/topics/${topic.slug}?drafts=1` : `/topics/${topic.slug}`}
-                className="flex h-full flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
-              >
-                <span className="font-medium">{topic.title}</span>
-                <span className="text-sm text-muted-foreground">{topic.question}</span>
-                {topic.status !== "published" && (
-                  <span>
-                    <Badge variant="outline">
-                      {messages.admin.statuses[topic.status as keyof typeof messages.admin.statuses] ?? topic.status}
-                    </Badge>
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <TopicCards topics={topics} look="ledger" preview={preview} />
       )}
     </section>
   );

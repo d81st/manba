@@ -5,8 +5,8 @@ import { GalaxyView } from "@/modules/galaxy";
 import { getGalaxy } from "@/modules/galaxy/server";
 import { isDatabaseConfigured } from "@/shared/db";
 import { getMessages } from "@/shared/i18n";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.galaxy;
@@ -18,8 +18,7 @@ export function generateMetadata(): Metadata {
 export default function GalaxyPage({ searchParams }: PageProps<"/galaxy">) {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <Lead className="mt-1">{t.intro}</Lead>
+      <SectionHead section="galaxy" title={t.title} lead={t.intro} />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">{t.loading}</p>}>
         <GalaxyContent searchParams={searchParams} />
       </Suspense>

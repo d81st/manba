@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
@@ -9,7 +10,6 @@ import { isPreview } from "@/shared/auth/preview";
 import { PreviewNote } from "@/shared/layout/preview";
 import { formatReading, monthsFromHijra, type SiraEvent, SiraNav, SiraTimelineChart, SiraTimelineLegend, sortDates, SourceDot, sourceLabel } from "@/modules/sira";
 import { getSiraData } from "@/modules/sira/server";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.sira;
@@ -41,16 +41,14 @@ async function Timeline({ searchParams }: Pick<PageProps<"/sira/timeline">, "sea
 
   return (
     <>
-      <SiraNav path="/sira/timeline" preview={preview} />
       <PreviewNote preview={preview} />
-      <h1 className="mt-4 text-2xl font-semibold">{t.timelinePage.title}</h1>
-      <Lead className="mt-1">{t.timelinePage.intro}</Lead>
+      <SectionHead section="sira" title={t.timelinePage.title} lead={t.timelinePage.intro} nav={<SiraNav path="/sira/timeline" preview={preview} />} />
       <SiraTimelineLegend />
       {events.length === 0 && <p className="mt-6 text-muted-foreground">{t.empty}</p>}
 
       {mecca.length > 0 && (
         <section>
-          <h2 className="mt-8 mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.timelinePage.mecca}</h2>
+          <h2 className="mt-8 mb-3 font-display text-xl font-semibold">{t.timelinePage.mecca}</h2>
           <ol className="space-y-2 border-s-2 ps-4">
             {mecca.map((event) => (
               <li key={event.id}>
@@ -75,7 +73,7 @@ async function Timeline({ searchParams }: Pick<PageProps<"/sira/timeline">, "sea
 
       {medina.length > 0 && (
         <section>
-          <h2 className="mt-8 mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.timelinePage.medina}</h2>
+          <h2 className="mt-8 mb-3 font-display text-xl font-semibold">{t.timelinePage.medina}</h2>
           <p className="mb-2 text-xs text-muted-foreground">
             {t.timelinePage.hollow} {t.timelinePage.topicMark}.
           </p>

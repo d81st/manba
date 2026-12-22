@@ -246,6 +246,19 @@ test.describe("reading", () => {
     await expect(hit.locator("p[lang=ru] mark").first()).toContainText(/намерени/i);
   });
 
+  test("a section has its own head, and a book on the shelf opens", async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto("/library");
+    await expect(page.getByRole("heading", { level: 1, name: "Библиотека" })).toBeVisible();
+    const book = page.getByRole("link", { name: /Сахих аль-Бухари/ });
+    await expect(book).toContainText("صحيح البخاري");
+    await expect(book).toContainText("суннитский сборник");
+    await book.click();
+    await expect(page).toHaveURL(/\/hadith\/bukhari$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Сахих аль-Бухари" })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("a working translation says that no specialist has checked it", async ({ page }) => {
     await page.goto("/hadith/bukhari/4991");
     const row = page.locator("li:target");

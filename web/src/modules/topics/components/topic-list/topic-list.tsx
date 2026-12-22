@@ -3,7 +3,7 @@ import { getMessages } from "@/shared/i18n";
 import { cn } from "@/shared/ui/utils";
 import type { ListFilter } from "../../topic.constants";
 import type { TopicSummary } from "../../topic.types";
-import { TopicBadge } from "../topic-badges";
+import { TopicCards } from "../topic-cards";
 
 const t = getMessages().topics;
 
@@ -48,22 +48,7 @@ export function TopicList({ topics, active }: { topics: TopicSummary[]; active: 
           )}
         </p>
       ) : (
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {topics.map((topic) => (
-            <li key={topic.id}>
-              <Link
-                href={`/topics/${topic.slug}`}
-                className="flex h-full flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:border-primary hover:bg-accent"
-              >
-                <span className="flex flex-wrap items-center gap-2 font-medium">
-                  {topic.title}
-                  <TopicBadge category={topic.category} />
-                </span>
-                <span className="text-sm text-muted-foreground">{topic.question}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <TopicCards topics={topics} look="questions" />
       )}
     </>
   );

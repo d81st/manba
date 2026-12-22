@@ -17,7 +17,7 @@ export function MainTexts({ topic }: { topic: PublicTopic }) {
           <Passage key={`${passage.sura}-${passage.from}`} passage={passage} />
         ))}
         {topic.mainHadiths.length > 0 && (
-          <div className="rounded-xl border bg-card px-4 shadow-sm">
+          <div className="rounded-e-xl border-s-4 border-(--binding-2)/60 bg-card px-4">
             <HadithRefList hadiths={topic.mainHadiths} className="border-t-0" />
           </div>
         )}
@@ -29,7 +29,7 @@ export function MainTexts({ topic }: { topic: PublicTopic }) {
 // A main passage in full; the ayahs around it open on request.
 function Passage({ passage }: { passage: MainPassage }) {
   return (
-    <div className="rounded-xl border bg-card px-4 shadow-sm">
+    <div className="rounded-xl border-4 border-double border-primary/35 bg-card px-4">
       {passage.before.length > 0 && (
         <details>
           <summary className="cursor-pointer py-2 text-sm text-muted-foreground">{t.contextBefore}</summary>

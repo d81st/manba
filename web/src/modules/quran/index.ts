@@ -13,7 +13,7 @@ export { AyahList } from "./components/ayah-list";
 export { QuranNav } from "./components/nav";
 export { QuranMap } from "./components/quran-map/quran-map";
 export { SearchForm } from "./components/search-form";
-export { SuraMeta } from "./components/sura-meta";
+export { SuraLength, SuraMeta } from "./components/sura-meta";
 export { SuraStrip } from "./components/sura-strip";
 export { TranslationPicker } from "./components/translation-picker";
 export { TranslationText } from "./components/translation-text";

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LinkedParagraphs, LinkedText } from "@/shared/content/linked-text";
 import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
+import { SectionHead } from "@/shared/layout/section-head";
 import type { PublicTerm } from "../../term.types";
 import { AyahList } from "@/modules/quran";
 import { HadithRefList } from "@/modules/hadith";
@@ -57,33 +58,25 @@ function ExampleBoard({ term }: { term: PublicTerm }) {
 export function TermArticle({ term }: { term: PublicTerm }) {
   return (
   <article className="mt-3 space-y-8">
-    <header className="flex flex-col gap-1 border-b pb-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{term.translation}</h1>
-        <span className="ar text-4xl leading-loose" lang="ar">
-          {term.arabic}
-        </span>
-      </div>
-      <p className="text-muted-foreground">{term.transliteration}</p>
-    </header>
+    <SectionHead section="glossary" title={term.translation} word={term.arabic} lead={<i>{term.transliteration}</i>} />
 
     <section>
-      <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.short}</h2>
-      <p className="text-lg">
+      <h2 className="mb-2 font-display text-xl font-semibold">{t.short}</h2>
+      <p className="border-s-4 border-(--tint-encyclopedia) ps-4 font-display text-xl leading-relaxed">
         <LinkedText text={term.short} />
       </p>
     </section>
 
     {term.detail && (
       <section>
-        <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.detail}</h2>
+        <h2 className="mb-2 font-display text-xl font-semibold">{t.detail}</h2>
         <LinkedParagraphs text={term.detail} />
       </section>
     )}
 
     {(term.refs.length > 0 || term.hadiths.length > 0) && (
       <section>
-        <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.examples}</h2>
+        <h2 className="mb-2 font-display text-xl font-semibold">{t.examples}</h2>
         <ExampleBoard term={term} />
         {term.refs.length > 0 && <AyahList ayahs={term.refs} itemId={exampleId} />}
         {term.hadiths.length > 0 && <HadithRefList hadiths={term.hadiths} itemId={exampleId} className="mt-3" />}
@@ -92,7 +85,7 @@ export function TermArticle({ term }: { term: PublicTerm }) {
 
     {term.definitions.length > 0 && (
       <section>
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.definitions}</h2>
+        <h2 className="mb-3 font-display text-xl font-semibold">{t.definitions}</h2>
         <ul className="space-y-4">
           {term.definitions.map((definition, i) => (
             <li key={i} className="rounded-xl border bg-card p-4 shadow-sm">
@@ -120,7 +113,7 @@ export function TermArticle({ term }: { term: PublicTerm }) {
 
     {term.related.length > 0 && (
       <section>
-        <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{t.related}</h2>
+        <h2 className="mb-2 font-display text-xl font-semibold">{t.related}</h2>
         <ul className="flex flex-wrap gap-2">
           {term.related.map((related) => (
             <li key={related.slug}>

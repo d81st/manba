@@ -6,11 +6,11 @@ import { listDebates } from "@/modules/debates/server";
 import { requireSession } from "@/shared/auth/auth";
 import { isDatabaseConfigured } from "@/shared/db";
 import { getMessages } from "@/shared/i18n";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import type { DebateListItem } from "@/modules/debates";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.debates;
@@ -22,13 +22,16 @@ export function generateMetadata(): Metadata {
 export default function DebatesPage() {
   return (
     <Page>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t.title}</h1>
-        <Button asChild>
-          <Link href="/debates/new">{t.new}</Link>
-        </Button>
-      </div>
-      <Lead className="mt-2">{t.intro}</Lead>
+      <SectionHead
+        section="debates"
+        title={t.title}
+        lead={t.intro}
+        action={
+          <Button asChild>
+            <Link href="/debates/new">{t.new}</Link>
+          </Button>
+        }
+      />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">…</p>}>
         <Lists />
       </Suspense>
@@ -62,15 +65,15 @@ async function Lists() {
   return (
     <div className="mt-6 space-y-6">
       <section>
-        <h2 className="text-lg font-semibold">{t.invitations}</h2>
+        <h2 className="font-display text-xl font-semibold">{t.invitations}</h2>
         <DebateLinks items={invitations} empty={t.empty} />
       </section>
       <section>
-        <h2 className="text-lg font-semibold">{t.mine}</h2>
+        <h2 className="font-display text-xl font-semibold">{t.mine}</h2>
         <DebateLinks items={mine} empty={t.empty} />
       </section>
       <section>
-        <h2 className="text-lg font-semibold">{t.published}</h2>
+        <h2 className="font-display text-xl font-semibold">{t.published}</h2>
         <DebateLinks items={published} empty={t.noPublished} />
       </section>
     </div>

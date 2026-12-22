@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { starPath } from "@/shared/ui/motif";
 import { getMessages } from "@/shared/i18n";
 import { requireSession } from "@/shared/auth/auth";
 import { LanguageSwitch } from "@/shared/layout/language-switch";
@@ -15,9 +16,17 @@ export function SiteHeader({ menu }: { menu?: React.ReactNode } = {}) {
     <header className="overflow-x-clip border-b bg-card">
       <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3">
         {menu}
-        <Link href="/" className="flex flex-col text-foreground no-underline">
-          <span className="text-lg font-semibold leading-tight">{t.appName}</span>
-          <span className="hidden text-sm text-muted-foreground sm:block">{t.appTagline}</span>
+        <Link href="/" className="group/star flex items-center gap-2.5 text-foreground no-underline">
+          {/* A spring: rings on the water around a star. */}
+          <svg viewBox="0 0 44 44" aria-hidden className="size-9 shrink-0 fill-none stroke-primary">
+            <circle cx="22" cy="22" r="20.5" opacity="0.35" />
+            <circle cx="22" cy="22" r="15.5" opacity="0.65" />
+            <path d={starPath(22, 22, 9.5)} className="fill-primary transition-transform duration-500 origin-center group-hover/star:rotate-45" />
+          </svg>
+          <span className="flex flex-col">
+            <span className="font-display text-xl leading-tight font-semibold">{t.appName}</span>
+            <span className="hidden text-sm text-muted-foreground sm:block">{t.appTagline}</span>
+          </span>
         </Link>
         {/* One search for the whole site: the assistant finds the word or the
             address in the Quran, the hadiths, the books, the topics and the glossary. */}

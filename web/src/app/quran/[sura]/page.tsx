@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Fragment, Suspense } from "react";
+import { Motif, StarNumber } from "@/shared/ui/motif";
 import { Page } from "@/shared/layout/page";
 import { activeLocale, getMessages } from "@/shared/i18n";
 import { bookPath } from "@/shared/addresses/book-query";
@@ -80,14 +81,19 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
   return (
     <>
       <QuranNav current="sura" />
-      <header className="flex flex-col gap-1 border-b pt-3 pb-4">
-        <h1 className="text-2xl font-semibold">
-          {t.sura} {sura.number} · {sura.names.translit}
-        </h1>
-        <p className="quran text-start text-4xl leading-loose" lang="ar" dir="rtl">
-          {sura.names.ar}
-        </p>
-        <SuraMeta sura={sura} />
+      <header className="mt-4 flex flex-col gap-1">
+        {/* The headpiece of a sura, as at its start in a mushaf. */}
+        <div className="relative isolate mb-3 overflow-hidden rounded-xl border-4 border-double border-primary/50 bg-primary/8 px-4 py-6 text-center">
+          <Motif name="khatam" className="absolute inset-y-0 start-0 -z-10 h-full w-1/3 text-primary opacity-35 mask-r-from-10%" />
+          <Motif name="khatam" className="absolute inset-y-0 end-0 -z-10 h-full w-1/3 text-primary opacity-35 mask-l-from-10%" />
+          <p className="quran text-5xl leading-normal text-primary sm:text-6xl" lang="ar" dir="rtl">
+            {sura.names.ar}
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-semibold">
+            {t.sura} {sura.number} · {sura.names.translit}
+          </h1>
+          <SuraMeta sura={sura} />
+        </div>
         {available.length > 0 && <TranslationPicker available={available} chosen={chosen} />}
         {chosen.map(
           (tr) =>
@@ -128,13 +134,16 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
             <li
               key={segment.address}
               id={`${sura.number}-${segment.number}`}
-              className="long-row flex scroll-mt-14 flex-col gap-1 border-b py-4 target:bg-highlight sm:flex-row sm:items-baseline sm:gap-4"
+              className="long-row flex scroll-mt-14 flex-col gap-1 border-b py-4 target:bg-highlight sm:flex-row sm:items-start sm:gap-5"
             >
-              <span className="flex min-w-16 shrink-0 gap-3 text-xs sm:flex-col sm:gap-1">
+              <span className="flex min-w-16 shrink-0 items-center gap-3 text-xs sm:flex-col sm:gap-1">
                 <a
                   href={`#${sura.number}-${segment.number}`}
-                  className="tabular-nums text-muted-foreground no-underline"
+                  className="group/star flex items-center gap-3 tabular-nums text-muted-foreground no-underline sm:flex-col sm:gap-0.5"
                 >
+                  <span aria-hidden>
+                    <StarNumber>{segment.number}</StarNumber>
+                  </span>
                   {sura.number}:{segment.number}
                 </a>
                 <Link href={bookPath(TAFSIR, [sura.number, segment.number])} title={t.tafsirHint}>

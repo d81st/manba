@@ -28,10 +28,12 @@ import { ContinueReading } from "@/modules/bookmarks";
 import { WholeDownload } from "@/modules/exports";
 import { WholePdfLink } from "@/modules/exports/server";
 import { Page } from "@/shared/layout/page";
+import { LOOKS, type SectionName } from "@/shared/layout/section-look";
 import { SiteShell } from "@/shared/layout/site-shell";
 import { Badge } from "@/shared/ui/badge";
 import { isDatabaseConfigured } from "@/shared/db";
 import { activeLocale, getMessages, type Messages } from "@/shared/i18n";
+import { Motif } from "@/shared/ui/motif";
 import { cn } from "@/shared/ui/utils";
 
 const t = getMessages();
@@ -81,7 +83,27 @@ const LINKS: Partial<Record<SectionKey, string>> = {
   debates: "/debates",
 };
 
-// The sections to look at and to play with: shown first, as larger cards.
+// Sections whose look (shared/layout/section-look.ts) has another name.
+const LOOK_OF: Partial<Record<SectionKey, SectionName>> = {
+  knowledgeMap: "knowledge",
+  galaxy: "galaxy",
+  library: "library",
+  quranMap: "quranMap",
+  glossary: "glossary",
+  sira: "sira",
+  cities: "cities",
+  quranText: "quranText",
+  origins: "origins",
+  science: "science",
+  timeline: "history",
+  tests: "tests",
+  assistant: "assistant",
+  notFound: "notFound",
+  bookmarks: "bookmarks",
+  debates: "debates",
+};
+
+// The sections to look at and to play with: shown first, with their pictures.
 const EXPLORE: SectionKey[] = ["quranMap", "tests", "origins", "galaxy"];
 
 export default function Home() {
@@ -98,21 +120,21 @@ export default function Home() {
           </Suspense>
         </AskHero>
         <ContinueReading />
-        <h2 className="mt-8 mb-4 text-xl font-semibold">{t.home.exploreTitle}</h2>
+        <h2 className="mt-10 mb-4 font-display text-2xl font-semibold">{t.home.exploreTitle}</h2>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {EXPLORE.map((key) => (
-            <SectionCard key={key} section={key} name={names[key]} large />
+            <ExploreCard key={key} section={key} name={names[key]} />
           ))}
         </ul>
-        <h2 className="mt-8 text-xl font-semibold">{t.home.sectionsTitle}</h2>
+        <h2 className="mt-12 font-display text-2xl font-semibold">{t.home.sectionsTitle}</h2>
         <p className="mt-1 mb-4 max-w-3xl text-muted-foreground">{t.home.start}</p>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-x-8 border-t sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((key) => (
             <SectionCard key={key} section={key} name={names[key]} />
           ))}
         </ul>
-        <section id="download" className="mt-8 scroll-mt-20">
-          <h2 className="text-xl font-semibold">{t.home.downloadTitle}</h2>
+        <section id="download" className="mt-12 scroll-mt-20">
+          <h2 className="font-display text-2xl font-semibold">{t.home.downloadTitle}</h2>
           <WholeDownload
             pdf={
               <Suspense fallback={null}>
@@ -135,32 +157,47 @@ async function Offered() {
   return <QuestionChips title={t.assistantAnswers.offered} questions={questions} />;
 }
 
-function SectionCard({ section, name, large = false }: { section: SectionKey; name: string; large?: boolean }) {
+// A picture of the section above its name.
+function ExploreCard({ section, name }: { section: SectionKey; name: string }) {
+  const look = LOOKS[LOOK_OF[section] ?? "topics"];
+  return (
+    <li data-tint={look.tint}>
+      <Link href={LINKS[section] ?? "/"} className="group/star flex h-full overflow-hidden rounded-2xl bg-(--tint)/10 text-foreground no-underline sm:flex-col">
+        <Motif name={look.motif} className="w-32 shrink-0 text-(--tint) transition-transform duration-500 group-hover/star:scale-105 sm:h-32 sm:w-full" />
+        <span className="flex flex-col gap-1 p-4">
+          <span className="font-display text-lg leading-snug font-semibold group-hover/star:text-(--tint)">{name}</span>
+          <span className="text-sm text-muted-foreground">{t.home.hints[section]}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function SectionCard({ section, name }: { section: SectionKey; name: string }) {
   const Icon = ICONS[section];
   const href = LINKS[section];
   const body = (
     <>
-      <Icon className={cn("shrink-0", large ? "size-8" : "size-5", href ? "text-primary" : "text-muted-foreground")} />
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-(--tint)/12 text-(--tint) transition-colors group-hover/star:bg-(--tint) group-hover/star:text-(--tint-ink)">
+        <Icon className="size-5" />
+      </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn(large && "text-lg font-medium")}>{name}</span>
+        <span className="font-medium group-hover/star:text-(--tint)">{name}</span>
         <span className="text-sm text-muted-foreground">{t.home.hints[section]}</span>
       </span>
-      {/* The card itself is the link; only a section to come says so. */}
+      {/* The row itself is the link; only a section to come says so. */}
       {!href && <Badge variant="secondary">{t.home.soon}</Badge>}
     </>
   );
-  const box = cn(
-    "flex h-full gap-3 rounded-xl border bg-card text-card-foreground shadow-sm",
-    large ? "items-center p-5 sm:flex-col sm:items-start" : "items-center p-4",
-  );
+  const row = "group/star flex h-full items-center gap-4 border-b py-4";
   return (
-    <li>
+    <li data-tint={LOOKS[LOOK_OF[section] ?? "topics"].tint}>
       {href ? (
-        <Link href={href} className={cn(box, "no-underline transition-colors hover:border-primary hover:bg-accent")}>
+        <Link href={href} className={cn(row, "text-foreground no-underline")}>
           {body}
         </Link>
       ) : (
-        <div className={cn(box, "text-muted-foreground")}>{body}</div>
+        <div className={cn(row, "text-muted-foreground")}>{body}</div>
       )}
     </li>
   );

@@ -8,9 +8,9 @@ import { requireSession } from "@/shared/auth/auth";
 import { safeNext } from "@/shared/auth/safe-next";
 import { isDatabaseConfigured } from "@/shared/db";
 import { getMessages } from "@/shared/i18n";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { Button } from "@/shared/ui/button";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.bookmarks;
@@ -23,8 +23,7 @@ export function generateMetadata(): Metadata {
 export default function BookmarksPage() {
   return (
     <Page>
-      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
-      <Lead className="mt-1">{t.intro}</Lead>
+      <SectionHead section="bookmarks" title={t.title} lead={t.intro} />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">…</p>}>
         <Bookmarks />
       </Suspense>

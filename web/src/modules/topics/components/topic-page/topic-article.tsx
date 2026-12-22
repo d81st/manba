@@ -1,5 +1,7 @@
 import { getMessages, plural } from "@/shared/i18n";
 import { Reveal } from "@/shared/ui/reveal";
+import { SectionHead } from "@/shared/layout/section-head";
+import type { SectionName } from "@/shared/layout/section-look";
 import type { GraphData } from "@/shared/graph/graph.types";
 import type { PublicTopic, TopicPlace } from "../../topic.types";
 import { TopicBadge } from "../topic-badges";
@@ -18,6 +20,16 @@ import { TopicTimeline } from "@/modules/sira";
 
 const t = getMessages().topics;
 const videosTitle = getMessages().videos.title;
+
+// A topic of a section has the look of that section.
+const LOOK_OF: Record<string, SectionName> = {
+  quran_text: "quranText",
+  sira: "sira",
+  cities: "cities",
+  testimony: "origins",
+  science: "science",
+  science_claims: "science",
+};
 
 // A published topic: the texts in full, their circumstances, the positions of
 // all sides, related places, videos and links. Data comes from the page.
@@ -48,15 +60,11 @@ export function TopicArticle({
       </div>
       <article id="top" className="min-w-0 scroll-mt-4 space-y-8">
         {notice}
-        <header className="space-y-2 border-b pb-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{topic.title}</h1>
-            <TopicBadge category={topic.category} linked />
-          </div>
-          <p className="text-lg text-muted-foreground">{topic.question}</p>
-          <p className="text-sm text-muted-foreground">{t.reading}</p>
-          {download && <div className="flex flex-wrap gap-2 pt-1">{download}</div>}
-        </header>
+        <SectionHead section={LOOK_OF[topic.category] ?? "topics"} title={topic.title} nav={<TopicBadge category={topic.category} linked />}>
+          <p className="mt-3 max-w-3xl font-display text-xl leading-relaxed">{topic.question}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t.reading}</p>
+          {download && <div className="flex flex-wrap gap-2 pt-3">{download}</div>}
+        </SectionHead>
         <SupportSection support={topic.support} />
         {schema && <TopicSchema data={schema} />}
         {place && <PlaceSection place={place} />}

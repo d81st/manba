@@ -19,6 +19,10 @@ export function Quiz({ children, strings, total }: { children: React.ReactNode; 
       {answered > 0 && (
         <p className="sticky top-0 z-10 mt-4 rounded-lg border bg-card px-3 py-2 text-sm shadow-sm" aria-live="polite">
           {strings.score.replace("{right}", String(right)).replace("{total}", String(total))}
+          <span aria-hidden className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-muted">
+            <span className="bg-primary transition-[width] duration-500" style={{ width: `${(right / total) * 100}%` }} />
+            <span className="bg-destructive/60 transition-[width] duration-500" style={{ width: `${((answered - right) / total) * 100}%` }} />
+          </span>
         </p>
       )}
       {children}
@@ -57,16 +61,17 @@ export function QuizQuestion({
             <label
               key={o.id}
               className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2",
-                !answered && picked && "border-primary bg-accent",
-                answered && o.correct && "border-primary bg-accent",
+                "flex min-h-12 cursor-pointer items-center gap-3 rounded-full border-2 bg-card px-4 py-2 transition-colors",
+                !answered && "hover:border-(--tint) hover:bg-(--tint)/8",
+                !answered && picked && "border-(--tint) bg-(--tint)/12",
+                answered && o.correct && "border-primary bg-primary/12 font-medium",
                 answered && picked && !o.correct && "border-destructive",
               )}
             >
               <input
                 type={many ? "checkbox" : "radio"}
                 name={`q-${id}`}
-                className="accent-primary"
+                className="size-5 shrink-0 accent-(--tint)"
                 checked={picked}
                 onChange={() => toggle(o.id)}
               />

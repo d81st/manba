@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
@@ -8,7 +9,6 @@ import { isPreview } from "@/shared/auth/preview";
 import { forceLayout, pageOf, PeopleGraph, SiraNav } from "@/modules/sira";
 import { PreviewNote } from "@/shared/layout/preview";
 import { getCoMentions, getSiraData } from "@/modules/sira/server";
-import { Lead } from "@/shared/ui/lead";
 
 const messages = getMessages();
 const t = messages.sira;
@@ -50,10 +50,8 @@ async function People({ searchParams }: Pick<PageProps<"/sira/people">, "searchP
 
   return (
     <>
-      <SiraNav path="/sira/people" preview={preview} />
       <PreviewNote preview={preview} />
-      <h1 className="mt-4 text-2xl font-semibold">{t.peoplePage.title}</h1>
-      <Lead className="mt-1">{t.peoplePage.intro}</Lead>
+      <SectionHead section="sira" title={t.peoplePage.title} lead={t.peoplePage.intro} nav={<SiraNav path="/sira/people" preview={preview} />} />
       {people.length === 0 ? (
         <p className="mt-6 text-muted-foreground">{t.empty}</p>
       ) : (

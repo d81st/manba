@@ -67,7 +67,7 @@ export function VideoList({
   }
   return (
     <section className={cn("rounded-xl border border-dashed p-4", className)}>
-      <h2 className="mb-1 flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">
+      <h2 className="mb-1 flex items-center gap-2 font-display text-xl font-semibold">
         <Video className="size-4" />
         {t.title}
       </h2>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
 import { bookPath, formatBookRef } from "@/shared/addresses/book-query";
+import { starPath } from "@/shared/ui/motif";
 import { cn } from "@/shared/ui/utils";
 import { groupByPeriod, SCALES, type Scale } from "../history.periods";
 import { historyDateLabel } from "../history.ribbon-data";
@@ -56,12 +57,14 @@ export function HistoryTimeline({
         {t.empty} <Link href="/admin/history">{t.drafts}</Link>
       </p>
     ) : (
-      <ol className="mt-6 border-s-2 border-border ps-4 sm:ps-6">
+      <ol className="mt-6 border-s-2 border-(--tint)/40 ps-6 sm:ps-8" data-tint="encyclopedia">
         {groups.map((group) => (
           <li key={group.key} className="relative pb-6">
-            <span className="absolute -start-[1.4rem] top-1.5 size-3 rounded-full border-2 border-primary bg-background sm:-start-[1.9rem]" />
-            <h2 className="text-lg font-semibold tabular-nums">{group.label}</h2>
-            <ul className="mt-2 space-y-3">
+            <svg viewBox="0 0 28 28" aria-hidden className="absolute -start-[2.4rem] top-1 size-7 fill-background stroke-(--tint) sm:-start-[2.9rem]">
+              <path d={starPath(14, 14, 12.5)} strokeWidth="1.5" />
+            </svg>
+            <h2 className="font-display text-3xl font-semibold text-(--tint) tabular-nums">{group.label}</h2>
+            <ul className="mt-2 divide-y">
               {group.items.map(({ event }) => (
                 <EventCard key={event.id} event={event} preview={preview} />
               ))}
@@ -102,9 +105,9 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
 
 function EventCard({ event, preview }: { event: HistoryEvent; preview: boolean }) {
   return (
-    <li id={event.slug} className="scroll-mt-4 rounded-xl border bg-card p-4 text-card-foreground shadow-sm target:border-primary">
+    <li id={event.slug} className="scroll-mt-4 py-4 target:bg-highlight">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{event.title}</span>
+        <span className="font-display text-lg leading-snug font-semibold">{event.title}</span>
         <Badge variant="outline">{t.layers[event.layer as HistoryLayer] ?? event.layer}</Badge>
         {event.status !== "published" && (
           <Badge variant="secondary">{messages.admin.statuses[event.status as keyof typeof messages.admin.statuses] ?? event.status}</Badge>

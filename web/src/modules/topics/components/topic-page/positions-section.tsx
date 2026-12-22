@@ -78,9 +78,9 @@ function SideBoard({ sides }: { sides: PublicTopic["sides"] }) {
 
 function PositionCard({ id, position }: { id: string; position: PublicPosition }) {
   return (
-    <li id={id} className="scroll-mt-4 rounded-xl border bg-card p-4 shadow-sm target:border-primary target:ring-2 target:ring-ring/40">
+    <li id={id} className="scroll-mt-4 rounded-3xl rounded-ss-none border-2 bg-background p-4 target:border-primary target:ring-2 target:ring-ring/40 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{position.holder}</span>
+        <span className="font-display text-lg font-semibold">{position.holder}</span>
         <Badge variant={position.recognition === "minority" ? "outline" : "secondary"}>
           {recognitions[position.recognition as keyof typeof recognitions]}
         </Badge>
