@@ -40,9 +40,9 @@ describe("printHtml", () => {
       meta,
       "ru",
     );
-    expect(html).toContain('<p class="muted ar" lang="ar" dir="rtl">صدر\u2003\u2003عجز</p>');
-    expect(html.match(/lang="ar"/g)).toHaveLength(2);
-    expect(html).toContain('<p class="he" lang="he" dir="rtl">מלה</p>\n<p class="muted">слово</p>');
+    expect(html).toContain('<p class="muted ar" lang="ar" xml:lang="ar" dir="rtl">صدر\u2003\u2003عجز</p>');
+    expect(html.match(/ lang="ar"/g)).toHaveLength(2);
+    expect(html).toContain('<p class="he" lang="he" xml:lang="he" dir="rtl">מלה</p>\n<p class="muted">слово</p>');
     expect(html).toContain('<p class="other" dir="ltr">λόγος</p>');
   });
 });

@@ -64,6 +64,7 @@ async function Topic({ params, searchParams }: Pick<PageProps<"/topics/[slug]">,
           <>
             <DownloadLink href={`/topics/${slug}/word`} label={x.word} hint={x.wordHint} />
             {pdf && <PdfLink href={`/topics/${slug}/pdf`} label={x.pdf} file={pdf} />}
+            <DownloadLink href={`/topics/${slug}/epub`} label={x.epub} hint={x.epubHint} />
           </>
         )
       }

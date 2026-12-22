@@ -10,6 +10,7 @@ import { printHtml } from "../print.html";
 import { topicBlocks } from "../topic.blocks";
 import { renderDocx } from "./docx.render";
 import { getEncyclopedia } from "./encyclopedia.data";
+import { renderEpub } from "./epub.render";
 import { citedWorks } from "./export.queries";
 
 export { getPdfInfo, pdfResponse } from "./pdf.store";
@@ -32,9 +33,10 @@ export function fileResponse(file: ExportFile): Response {
 }
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const EPUB = "application/epub+zip";
 
 type Messages = ReturnType<typeof messagesFor>;
-// What one file is made of; the renderers below turn it into Word or a page for printing.
+// What one file is made of; the renderers below turn it into Word, an e-book or a page for printing.
 type Drawing = {
   name: string; // without the extension
   title: string;
@@ -54,6 +56,12 @@ async function drawn({ title, draft, works, blocks }: Drawing) {
 async function wordFile(drawing: Drawing): Promise<ExportFile> {
   const { blocks, meta, m } = await drawn(drawing);
   return { name: `${drawing.name}.docx`, type: DOCX, body: await renderDocx(blocks, meta, m.exports) };
+}
+
+async function epubFile(drawing: Drawing): Promise<ExportFile> {
+  const { blocks, meta, m, locale } = await drawn(drawing);
+  const labels = { contents: m.exports.contents, rights: m.exports.sourcesHint };
+  return { name: `${drawing.name}.epub`, type: EPUB, body: await renderEpub(drawing.name, blocks, meta, locale, labels) };
 }
 
 async function printPage(drawing: Drawing): Promise<string> {
@@ -97,6 +105,12 @@ export async function topicWordFile(slug: string, drafts: boolean): Promise<Expo
   return drawing && wordFile(drawing);
 }
 
+// A published topic as an e-book.
+export async function topicEpubFile(slug: string): Promise<ExportFile | null> {
+  const drawing = await topicDrawing(slug, false);
+  return drawing && epubFile(drawing);
+}
+
 // The page a PDF is printed from (scripts/print-pdf.mjs): published topics only.
 export async function topicPrintPage(slug: string): Promise<string | null> {
   const drawing = await topicDrawing(slug, false);
@@ -107,19 +121,26 @@ export async function encyclopediaPrintPage(): Promise<string> {
   return printPage(await encyclopediaDrawing());
 }
 
-// Readers who ask at the same moment share one build: the book is the
-// heaviest thing the site makes, and its server is small.
-let building: { locale: string; file: Promise<ExportFile> } | null = null;
+// The whole encyclopedia is the heaviest thing the site makes, and its server
+// is small: readers who ask for the same file at one moment share one build,
+// and builds of different files go one after another.
+const building = new Map<string, Promise<ExportFile>>();
+let last: Promise<unknown> = Promise.resolve();
 
-// «Энциклопедия целиком»: everything published, in one Word file.
-export async function encyclopediaWordFile(): Promise<ExportFile> {
-  const locale = activeLocale();
-  if (building?.locale === locale) return building.file;
-  const current = { locale, file: encyclopediaDrawing().then(wordFile) };
-  building = current;
-  try {
-    return await current.file;
-  } finally {
-    if (building === current) building = null;
-  }
+function shared(key: string, build: () => Promise<ExportFile>): Promise<ExportFile> {
+  const running = building.get(key);
+  if (running) return running;
+  const file = last.then(build).finally(() => building.delete(key));
+  building.set(key, file);
+  last = file.catch(() => undefined);
+  return file;
+}
+
+// «Энциклопедия целиком»: everything published, in one file.
+export function encyclopediaWordFile(): Promise<ExportFile> {
+  return shared(`word:${activeLocale()}`, async () => wordFile(await encyclopediaDrawing()));
+}
+
+export function encyclopediaEpubFile(): Promise<ExportFile> {
+  return shared(`epub:${activeLocale()}`, async () => epubFile(await encyclopediaDrawing()));
 }

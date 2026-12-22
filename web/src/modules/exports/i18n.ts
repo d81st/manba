@@ -4,6 +4,9 @@
 const exportsRuBody = {
   word: "Скачать Word",
   wordHint: "Файл Word с этой темой: тексты источников с адресами, обстоятельства и позиции сторон.",
+  epub: "Скачать EPUB",
+  epubHint: "Электронная книга с тем же содержанием — для телефона, планшета и читалки.",
+  wholeEpub: "Энциклопедия целиком (EPUB)",
   pdf: "Скачать PDF",
   pdfHint: "Готовый файл PDF с тем же содержанием. Собран",
   megabytes: "МБ",
@@ -28,7 +31,7 @@ const exportsRuBody = {
   wholeTitle: "Манба: энциклопедия ислама по первоисточникам",
   whole: "Энциклопедия целиком (Word)",
   wholeHint: "Всё опубликованное одним файлом Word: темы, жизнеописание, города, история, истоки и связи, наука и словарь.",
-  wholeWait: "Все опубликованные темы, жизнеописание, города, история, истоки и связи, наука и словарь. Word собирается до минуты: нажмите один раз и подождите.",
+  wholeWait: "Все опубликованные темы, жизнеописание, города, история, истоки и связи, наука и словарь. EPUB — электронная книга для телефона и читалки. Word и EPUB собираются до минуты: нажмите один раз и подождите.",
   wholePrinciple:
     "Файл повторяет опубликованные страницы сайта: тексты источников в оригинале с адресами фрагментов, обстоятельства и позиции разных сторон со степенью признания. Сайт не выносит вердикта: какая сторона права, решает читатель.",
   wholeScope:
@@ -42,6 +45,9 @@ export const exportsEn: typeof exportsRu = {
   exports: {
     word: "Download Word",
     wordHint: "A Word file of this topic: the texts of the sources with their addresses, the circumstances and the positions of the sides.",
+    epub: "Download EPUB",
+    epubHint: "An e-book with the same contents, for a phone, a tablet or an e-reader.",
+    wholeEpub: "The whole encyclopedia (EPUB)",
     pdf: "Download PDF",
     pdfHint: "A ready PDF file with the same contents, in Russian. Printed",
     megabytes: "MB",
@@ -66,7 +72,7 @@ export const exportsEn: typeof exportsRu = {
     wholeTitle: "Manba: an encyclopedia of Islam from the primary sources",
     whole: "The whole encyclopedia (Word)",
     wholeHint: "Everything published in one Word file: topics, the Prophet's life, cities, history, origins and links, science and the glossary.",
-    wholeWait: "All published topics, the Prophet's life, cities, history, origins and links, science and the glossary. The Word file takes up to a minute to build: press once and wait.",
+    wholeWait: "All published topics, the Prophet's life, cities, history, origins and links, science and the glossary. EPUB is an e-book for a phone or an e-reader. Word and EPUB take up to a minute to build: press once and wait.",
     wholePrinciple:
       "The file repeats the published pages of the site: the texts of the sources in the original with the addresses of the fragments, the circumstances and the positions of different sides with their degree of recognition. The site gives no verdict: which side is right is for the reader to decide.",
     wholeScope:

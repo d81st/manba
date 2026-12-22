@@ -1,5 +1,5 @@
-import { paragraphs } from "./export.inline";
-import type { Block, DocumentMeta, Inline } from "./export.types";
+import type { Block, DocumentMeta } from "./export.types";
+import { bodyHtml, classes, htmlText } from "./html.blocks";
 
 // The blocks as one self-contained page for printing: Chromium turns it into
 // a PDF (scripts/print-pdf.mjs, run by GitHub Actions). Its headings become
@@ -27,32 +27,6 @@ nav a { color: inherit; text-decoration: none; display: block; padding: .12em 0;
 nav .l1 { font-weight: 700; margin-top: .5em; } nav .l2 { padding-inline-start: 1.4em; }
 `;
 
-export function htmlText(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-// "%~%" separates the halves of a line of poetry in the OpenITI texts: a gap, as on the site.
-const verseGaps = (text: string) => text.replace(/\s*%~%\s*/g, "\u2003\u2003");
-
-function inline(piece: Inline): string {
-  let html = htmlText(piece.text);
-  if (piece.arabic) html = `<bdi class="ar" lang="ar" dir="rtl">${html}</bdi>`;
-  if (piece.bold) html = `<b>${html}</b>`;
-  if (piece.italic) html = `<i>${html}</i>`;
-  return html;
-}
-
-const FRAGMENT = {
-  arabic: 'class="ar" lang="ar" dir="rtl"',
-  hebrew: 'class="he" lang="he" dir="rtl"',
-  ltr: 'class="other" dir="ltr"',
-} as const;
-
-function classes(...names: (string | false | undefined)[]): string {
-  const list = names.filter(Boolean).join(" ");
-  return list && ` class="${list}"`;
-}
-
 export function printHtml(blocks: Block[], meta: DocumentMeta, locale: string): string {
   const entries = blocks.flatMap((b) => (b.kind === "heading" && b.level <= CONTENTS_LEVELS ? [b] : []));
   const out: string[] = [];
@@ -79,16 +53,9 @@ export function printHtml(blocks: Block[], meta: DocumentMeta, locale: string): 
         break;
       }
       case "para":
-        out.push(`<p${classes(page, block.small && "small", block.muted && "muted")}>${block.runs.map(inline).join("")}</p>`);
+      case "fragment":
+        out.push(bodyHtml(block, page));
         break;
-      case "fragment": {
-        const look = FRAGMENT[block.script ?? "arabic"];
-        out.push(`<p${classes("ref", page)}>${htmlText(block.ref)}</p>`);
-        for (const text of paragraphs(verseGaps(block.text)))
-          out.push(`<p ${block.muted ? look.replace('class="', 'class="muted ') : look}>${htmlText(text)}</p>`);
-        if (block.translation) out.push(`<p class="muted">${htmlText(block.translation)}</p>`);
-        break;
-      }
       case "pageBreak":
         newPage = true;
     }

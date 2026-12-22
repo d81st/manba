@@ -26,8 +26,8 @@ export function PdfLink({ href, label, file }: { href: string; label: string; fi
   return <DownloadLink href={href} label={`${label} · ${size} ${t.megabytes}`} hint={`${t.pdfHint} ${built}.`} />;
 }
 
-// «Энциклопедия целиком», with a word on the wait: the first Word build after
-// a change takes a while, and the page does not change meanwhile. "pdf" is
+// «Энциклопедия целиком», with a word on the wait: the first build of
+// Word or EPUB after a change takes a while, and the page does not change meanwhile. "pdf" is
 // the link to the ready PDF, when there is one.
 export function WholeDownload({ pdf }: { pdf?: React.ReactNode }) {
   const t = getMessages().exports;
@@ -36,6 +36,7 @@ export function WholeDownload({ pdf }: { pdf?: React.ReactNode }) {
       <div className="flex flex-wrap gap-2">
         <DownloadLink href="/encyclopedia/word" label={t.whole} hint={t.wholeHint} />
         {pdf}
+        <DownloadLink href="/encyclopedia/epub" label={t.wholeEpub} hint={t.epubHint} />
       </div>
       <p className="max-w-3xl text-xs text-muted-foreground">{t.wholeWait}</p>
     </div>

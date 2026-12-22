@@ -62,6 +62,27 @@ test("the whole encyclopedia downloads as one Word file, without drafts", async 
     expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(307);
 });
 
+// The same book for a phone or an e-reader: the archive opens, the contents
+// are in it, drafts are not, and it needs a session.
+test("the whole encyclopedia downloads as an e-book, without drafts", async ({ page, request }) => {
+  await signIn(page);
+  await page.goto("/");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Энциклопедия целиком (EPUB)" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("manba-encyclopedia.epub");
+  const path = await download.path();
+  // "unzip -t" checks the sum of every file in the archive.
+  expect(execFileSync("unzip", ["-t", path], { encoding: "utf8" })).toContain("No errors detected");
+  const text = execFileSync("unzip", ["-p", path, "*.xhtml", "*.opf"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  expect(text).toContain("<dc:title>Манба: энциклопедия ислама по первоисточникам</dc:title>");
+  expect(text).toContain('epub:type="toc"');
+  expect(text).not.toContain("Райхана");
+
+  expect((await page.request.get("/topics/rayhana/epub")).status()).toBe(404);
+  expect((await request.get("/encyclopedia/epub", { maxRedirects: 0 })).status()).toBe(307);
+});
+
 // A ready PDF is given out piece by piece and only while everything it shows
 // is published. The file here is fictional, in place of a printed one.
 test("a ready PDF downloads whole, and disappears when a part of it is not published", async ({ page }) => {
