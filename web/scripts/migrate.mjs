@@ -34,6 +34,9 @@ async function main() {
   }
 
   const client = new pg.Client({
+    // A connection that hangs must fail, not keep the deploy waiting.
+    connectionTimeoutMillis: 30_000,
+    keepAlive: true,
     connectionString,
     // Supabase requires TLS; its certificate is not in the default CA store.
     ssl:

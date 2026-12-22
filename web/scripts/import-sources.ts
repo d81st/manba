@@ -2416,7 +2416,7 @@ const DRAFTS_AFTER_IMPORT = [
   "096_topic_sira_events.sql",
   "097_topic_places.sql",
   "098_gharaniq_draft.sql",
-  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql",
+  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql",
 ];
 
 async function applyDraftsAfterImport(client: pg.Client) {
@@ -2432,6 +2432,9 @@ async function main() {
     return;
   }
   const client = new pg.Client({
+    // A connection that hangs must fail, not keep the deploy waiting.
+    connectionTimeoutMillis: 30_000,
+    keepAlive: true,
     connectionString: process.env.DATABASE_URL,
     ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
   });
