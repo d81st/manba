@@ -27,9 +27,11 @@ export function xmlText(text: string): string {
 // "%~%" separates the halves of a line of poetry in the OpenITI texts: a gap, as on the site.
 const verseGaps = (text: string) => text.replace(/\s*%~%\s*/g, "\u2003\u2003");
 
-function run(piece: Inline, size = BODY, muted = false): string {
+function run(piece: Inline, size = BODY, muted = false, hebrew = false): string {
   const complex = piece.arabic && size !== FRAGMENT ? size + 4 : size;
   const props = [
+    // The Arabic font of the styles has no Hebrew letters.
+    hebrew ? '<w:rFonts w:cs="Times New Roman"/>' : "",
     piece.bold ? "<w:b/><w:bCs/>" : "",
     piece.italic ? "<w:i/><w:iCs/>" : "",
     muted ? `<w:color w:val="${MUTED}"/>` : "",
@@ -102,10 +104,16 @@ export function docxBody(blocks: Block[]): string {
       case "fragment":
         // The address above, the Arabic text right to left under it.
         out.push(p(`<w:keepNext/>${start}${spacing(120, 0)}`, run({ text: block.ref }, REF, true)));
-        for (const text of paragraphs(verseGaps(block.text)))
+        for (const text of paragraphs(verseGaps(block.text))) {
+          if (block.script === "ltr") {
+            out.push(p(spacing(0, 120), run({ text }, 28, block.muted)));
+            continue;
+          }
           out.push(
-            p('<w:bidi/><w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/>', run({ text, arabic: true }, FRAGMENT, block.muted)),
+            p('<w:bidi/><w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/>', run({ text, arabic: true }, FRAGMENT, block.muted, block.script === "hebrew")),
           );
+        }
+        if (block.translation) out.push(p(spacing(0, 120), run({ text: block.translation }, BODY, true)));
         break;
       case "pageBreak":
         newPage = true;

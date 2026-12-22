@@ -1,6 +1,7 @@
 import "server-only";
 import { getPublishedTerm, listPublishedTerms } from "@/modules/glossary/server";
 import { getHistoryEvents } from "@/modules/history/server";
+import { getParallel, listParallels } from "@/modules/origins/server";
 import { getSiraData } from "@/modules/sira/server";
 import { getPublishedTopic, listPublishedTopics } from "@/modules/topics/server";
 import type { EncyclopediaData } from "../encyclopedia.blocks";
@@ -24,5 +25,6 @@ export async function getEncyclopedia(): Promise<EncyclopediaData> {
     terms: await each(terms.map((t) => t.slug), getPublishedTerm),
     sira: await getSiraData(false),
     history: await getHistoryEvents(false),
+    parallels: await each((await listParallels(false)).map((p) => p.slug), (slug) => getParallel(slug, false)),
   };
 }

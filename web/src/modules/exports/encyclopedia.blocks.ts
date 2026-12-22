@@ -1,10 +1,12 @@
 import type { PublicTerm } from "@/modules/glossary";
 import type { HistoryEvent } from "@/modules/history";
+import type { PublicParallel } from "@/modules/origins";
 import type { SiraData } from "@/modules/sira";
 import type { PublicTopic } from "@/modules/topics";
 import type { Messages } from "@/shared/i18n";
 import { note, para, sourceBlocks } from "./common.blocks";
 import type { Block, CitedWork, DocumentMeta } from "./export.types";
+import { parallelBody } from "./parallel.blocks";
 import { termBody } from "./term.blocks";
 import { historyBody, siraBody } from "./timeline.blocks";
 import { topicBody } from "./topic.blocks";
@@ -14,6 +16,7 @@ export type EncyclopediaData = {
   terms: PublicTerm[];
   sira: SiraData;
   history: HistoryEvent[];
+  parallels: PublicParallel[];
 };
 
 // A part of the book: its name, the introduction of the section of the site,
@@ -40,6 +43,11 @@ function partsOf(data: EncyclopediaData, m: Messages): Part[] {
     { title: m.sira.title, intro: "", body: [...topics("sira"), ...siraBody(data.sira, m, 1)] },
     { title: m.cities.title, intro: m.cities.intro, body: topics("cities") },
     { title: m.history.title, intro: m.history.intro, body: historyBody(data.history, m, 1) },
+    {
+      title: m.origins.title,
+      intro: m.origins.intro,
+      body: data.parallels.flatMap((p): Block[] => [{ kind: "heading", level: 2, text: p.title }, ...parallelBody(p, m, 2)]),
+    },
     { title: m.origins.testimonies, intro: m.origins.testimoniesHint, body: topics("testimony") },
     // The historical contribution and the disputed claims are never mixed.
     { title: `${m.science.title}: ${m.science.history}`, intro: m.science.historyHint, body: topics("science") },

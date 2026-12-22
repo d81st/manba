@@ -50,6 +50,12 @@ test("the whole encyclopedia downloads as one Word file, without drafts", async 
   expect(xml).not.toContain("Райхана");
   expect(xml).not.toContain("manba-body");
 
-  const anonymous = await request.get("/encyclopedia/word", { maxRedirects: 0 });
-  expect(anonymous.status()).toBe(307);
+  // The page the PDF is printed from: the same book, without drafts either.
+  const print = await page.request.get("/encyclopedia/print");
+  expect(print.status()).toBe(200);
+  expect(await print.text()).not.toContain("Райхана");
+  expect((await page.request.get("/topics/rayhana/print")).status()).toBe(404);
+
+  for (const path of ["/encyclopedia/word", "/encyclopedia/print"])
+    expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(307);
 });

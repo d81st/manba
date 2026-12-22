@@ -14,7 +14,8 @@ export type Block =
   | { kind: "heading"; level: HeadingLevel; text: string }
   | { kind: "para"; runs: Inline[]; small?: boolean; muted?: boolean }
   // A fragment of a source in its own words: the Arabic text under its address.
-  | { kind: "fragment"; ref: string; text: string; muted?: boolean }
+  // A text of another religion may be in Hebrew or Greek, with a translation under it.
+  | { kind: "fragment"; ref: string; text: string; muted?: boolean; script?: "ltr" | "hebrew"; translation?: string }
   | { kind: "pageBreak" };
 
 // What the file says about itself: on the first page and in the page header.

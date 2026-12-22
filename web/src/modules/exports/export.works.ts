@@ -1,5 +1,6 @@
 import type { PublicTerm } from "@/modules/glossary";
 import type { HistoryEvent } from "@/modules/history";
+import type { PublicParallel, RefItem } from "@/modules/origins";
 import type { SiraData } from "@/modules/sira";
 import type { PublicTopic } from "@/modules/topics";
 
@@ -23,6 +24,12 @@ export function worksOfTopic(topic: PublicTopic): string[] {
 
 export function worksOfTerm(term: PublicTerm): string[] {
   return [...term.refs, ...term.hadiths, ...term.definitions.flatMap((d) => [...d.refs, ...d.hadiths])].map(work);
+}
+
+export function worksOfParallel(p: PublicParallel): string[] {
+  const addressed = (item: RefItem): Addressed[] =>
+    item.kind === "external" ? item.verses : [item.kind === "hadith" ? item.ref : item];
+  return [p.islamItems, p.externalItems, p.basisItems, p.traditionItems, p.researchItems].flat().flatMap(addressed).map(work);
 }
 
 export function worksOfDates(sira: SiraData, history: HistoryEvent[]): string[] {

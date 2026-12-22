@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { messagesFor } from "@/shared/i18n";
 import type { PublicTopic } from "@/modules/topics";
 import { encyclopediaBlocks, type EncyclopediaData } from "./encyclopedia.blocks";
-import { worksOfDates, worksOfTerm, worksOfTopic } from "./export.works";
+import { worksOfDates, worksOfParallel, worksOfTerm, worksOfTopic } from "./export.works";
 import type { Block } from "./export.types";
 
 // Fictional test data: no real topic, term, event, quotation or source.
@@ -99,6 +99,39 @@ const data: EncyclopediaData = {
       dates: [{ ...date, address: "tarikh_tabari.1.5", yearAh: 100, yearCe: null }],
     },
   ],
+  parallels: [
+    {
+      id: 1,
+      slug: "p",
+      title: "Вымышленная связь",
+      tradition: "judaism",
+      kind: "motif",
+      degree: "parallel",
+      basis: "text",
+      status: "published",
+      islam: "1:1",
+      external: "",
+      basisNote: "",
+      traditionReading: "Трактовка.",
+      traditionNote: "",
+      researchReading: "",
+      researchNote: "",
+      islamItems: [{ kind: "ayah", address: "quran.1.1", label: "1:1 Test", href: "/", text: "نص" }],
+      externalItems: [
+        {
+          kind: "external",
+          label: "Место 1:1",
+          href: "/",
+          dir: "rtl",
+          language: "he",
+          verses: [{ address: "tanakh.gen.1.1", n: 1, original: "מלה", translation: "" }],
+        },
+      ],
+      basisItems: [],
+      traditionItems: [],
+      researchItems: [],
+    },
+  ],
 };
 
 const m = messagesFor("ru");
@@ -118,6 +151,7 @@ describe("encyclopediaBlocks", () => {
       "Темы",
       "Жизнеописание пророка",
       "Историческая линия",
+      "Истоки и связи",
       "Ислам и наука: Учёные и их сочинения",
       "Ислам и наука: Утверждения о научных открытиях в текстах",
       "Словарь терминов",
@@ -143,8 +177,14 @@ describe("encyclopediaBlocks", () => {
     expect(texts).toContain("Сборник 1: ещё 3 — на сайте");
   });
 
+  it("shows both readings of a link and the other text with its translation", () => {
+    expect(headings(4)).toEqual(expect.arrayContaining([m.origins.tradition, m.origins.research]));
+    expect(texts).toContain(m.origins.notWritten);
+    expect(blocks).toContainEqual({ kind: "fragment", ref: "Место 1:1", text: "מלה", script: "hebrew", translation: m.external.noTranslation });
+  });
+
   it("knows every work whose text it quotes", () => {
-    const works = [...data.topics.flatMap(worksOfTopic), ...data.terms.flatMap(worksOfTerm), ...worksOfDates(data.sira, data.history)];
-    expect([...new Set(works)].sort()).toEqual(["bukhari", "ibn_hisham", "quran", "tarikh_khalifa", "tarikh_tabari"]);
+    const works = [...data.topics.flatMap(worksOfTopic), ...data.terms.flatMap(worksOfTerm), ...data.parallels.flatMap(worksOfParallel), ...worksOfDates(data.sira, data.history)];
+    expect([...new Set(works)].sort()).toEqual(["bukhari", "ibn_hisham", "quran", "tanakh", "tarikh_khalifa", "tarikh_tabari"]);
   });
 });

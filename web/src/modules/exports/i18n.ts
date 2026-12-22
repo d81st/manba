@@ -23,8 +23,8 @@ const exportsRuBody = {
   moreTexts: "ещё {count} — на сайте",
   wholeTitle: "Манба: энциклопедия ислама по первоисточникам",
   whole: "Энциклопедия целиком (Word)",
-  wholeHint: "Всё опубликованное одним файлом Word: темы, жизнеописание, города, история, наука и словарь.",
-  wholeWait: "Все опубликованные темы, жизнеописание, города, история, наука и словарь. Файл собирается до минуты: нажмите один раз и подождите.",
+  wholeHint: "Всё опубликованное одним файлом Word: темы, жизнеописание, города, история, истоки и связи, наука и словарь.",
+  wholeWait: "Все опубликованные темы, жизнеописание, города, история, истоки и связи, наука и словарь. Файл собирается до минуты: нажмите один раз и подождите.",
   wholePrinciple:
     "Файл повторяет опубликованные страницы сайта: тексты источников в оригинале с адресами фрагментов, обстоятельства и позиции разных сторон со степенью признания. Сайт не выносит вердикта: какая сторона права, решает читатель.",
   wholeScope:
@@ -57,8 +57,8 @@ export const exportsEn: typeof exportsRu = {
     moreTexts: "{count} more on the site",
     wholeTitle: "Manba: an encyclopedia of Islam from the primary sources",
     whole: "The whole encyclopedia (Word)",
-    wholeHint: "Everything published in one Word file: topics, the Prophet's life, cities, history, science and the glossary.",
-    wholeWait: "All published topics, the Prophet's life, cities, history, science and the glossary. The file takes up to a minute to build: press once and wait.",
+    wholeHint: "Everything published in one Word file: topics, the Prophet's life, cities, history, origins and links, science and the glossary.",
+    wholeWait: "All published topics, the Prophet's life, cities, history, origins and links, science and the glossary. The file takes up to a minute to build: press once and wait.",
     wholePrinciple:
       "The file repeats the published pages of the site: the texts of the sources in the original with the addresses of the fragments, the circumstances and the positions of different sides with their degree of recognition. The site gives no verdict: which side is right is for the reader to decide.",
     wholeScope:
