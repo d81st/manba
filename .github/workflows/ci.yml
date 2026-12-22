@@ -68,6 +68,9 @@ jobs:
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts t JOIN text_matches m USING (address, version_id) WHERE version_id LIKE '%.ru.hadeethenc-2-25-0'")" = 1539
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-1'")" = 104
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-2'")" = 13
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-3'")" = 2
+          # Every step of a path points at texts of the library.
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM path_steps s, unnest(s.addresses) AS u(a) WHERE NOT EXISTS (SELECT 1 FROM texts t WHERE t.address = u.a)")" = 0
           # Every phrase of the game stands word for word in a translation of its address.
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM phrases p WHERE NOT EXISTS (
             SELECT 1 FROM texts t JOIN text_versions v ON v.id = t.version_id AND v.language = 'ru' AND v.status = 'published'

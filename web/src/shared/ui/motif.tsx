@@ -20,6 +20,7 @@ export type MotifName =
   | "talk"
   | "scales"
   | "pages"
+  | "stairs"
   | "sieve"
   | "ribbons";
 
@@ -303,6 +304,18 @@ const DRAWINGS: Record<MotifName, () => React.ReactNode> = {
           {range(5).map((i) => (
             <path key={i} d={`M-44 ${-24 + i * 11}C-32 ${-29 + i * 11} -18 ${-29 + i * 11} -9 ${-22 + i * 11}M44 ${-24 + i * 11}C32 ${-29 + i * 11} 18 ${-29 + i * 11} 9 ${-22 + i * 11}`} />
           ))}
+        </g>
+      ))}
+    </>
+  ),
+  // Steps up to a star, a mark on each.
+  stairs: () => (
+    <>
+      <path d={`M10 210${range(7).map((i) => `V${184 - i * 24}H${58 + i * 46}`).join("")}V210Z`} />
+      {range(7).map((i) => (
+        <g key={i}>
+          <path d={`M${10 + i * 46} ${192 - i * 24}H${58 + i * 46}`} strokeDasharray="3 4" />
+          <path d={starPath(33 + i * 46, 168 - i * 24, i === 6 ? 15 : 6)} fill="currentColor" fillOpacity={i === 6 ? 0.4 : 0.15} />
         </g>
       ))}
     </>

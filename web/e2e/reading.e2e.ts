@@ -24,8 +24,8 @@ test.describe("reading", () => {
     ],
     "the encyclopedia and the admin panel": [
       "/topics", "/glossary", "/sira", "/sira/timeline", "/sira/people", "/history", "/origins",
-      "/science", "/claims", "/phrases", "/tests", "/assistant", "/knowledge", "/galaxy", "/bookmarks", "/debates", "/not-found-in-sources", "/admin",
-      "/admin/reports", "/admin/errors", "/admin/topics", "/admin/debates", "/admin/claims", "/admin/phrases",
+      "/science", "/paths", "/claims", "/phrases", "/tests", "/assistant", "/knowledge", "/galaxy", "/bookmarks", "/debates", "/not-found-in-sources", "/admin",
+      "/admin/reports", "/admin/errors", "/admin/topics", "/admin/debates", "/admin/paths", "/admin/claims", "/admin/phrases",
     ],
   };
   for (const [name, paths] of Object.entries(pages)) {

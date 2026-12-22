@@ -1,0 +1,138 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { StatusBadge } from "@/app/admin/status-badge";
+import { ANSWER_STATUSES } from "@/modules/assistant";
+import { pathHref, type PathRecord } from "@/modules/paths";
+import { listPathRecords, publishPathsAction, savePathAction } from "@/modules/paths/server";
+import { requireAdmin } from "@/shared/auth/auth";
+import { getMessages } from "@/shared/i18n";
+import { Page } from "@/shared/layout/page";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Lead } from "@/shared/ui/lead";
+import { Textarea } from "@/shared/ui/textarea";
+
+const messages = getMessages();
+const t = messages.admin.paths;
+
+export function generateMetadata(): Metadata {
+  return { title: t.title };
+}
+
+// The paths of «Путь за 5 минут» (migration 123): look at each as the reader
+// will, correct it, publish it.
+export default function PathsPage({ searchParams }: PageProps<"/admin/paths">) {
+  return (
+    <Page>
+      <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
+      <Lead className="mt-1">{t.intro}</Lead>
+      <Suspense fallback={<p className="mt-6 text-muted-foreground">…</p>}>
+        <Paths searchParams={searchParams} />
+      </Suspense>
+    </Page>
+  );
+}
+
+async function Paths({ searchParams }: Pick<PageProps<"/admin/paths">, "searchParams">) {
+  await connection();
+  await requireAdmin();
+  const params = await searchParams;
+  const paths = await listPathRecords();
+  const waiting = paths.filter((a) => a.status === "review").length;
+  const error = typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
+  return (
+    <>
+      {error && (
+        <Alert variant="destructive" className="mt-4">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      {params.saved === "1" && !error && (
+        <Alert className="mt-4">
+          <AlertDescription>{t.saved}</AlertDescription>
+        </Alert>
+      )}
+      {waiting > 0 && (
+        <form action={publishPathsAction} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+          <input type="hidden" name="all" value="1" />
+          <span>{t.waiting.replace("{n}", String(waiting))}</span>
+          <Button type="submit">{t.publishAll}</Button>
+        </form>
+      )}
+      <ul className="mt-6 divide-y rounded-xl border bg-card">
+        {paths.map((a) => (
+          <li key={a.id} id={a.slug} className="scroll-mt-20 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-medium">{a.title}</span>
+              <span className="text-sm text-muted-foreground">{messages.paths.minutes.replace("{n}", String(a.minutes))}</span>
+              <StatusBadge status={a.status} />
+              {/* Opened from here the path looks as the reader will see it. */}
+              <Link href={pathHref(a.slug)} className="text-sm">
+                {t.look}
+              </Link>
+              {a.status === "review" && (
+                <form action={publishPathsAction} className="ms-auto">
+                  <input type="hidden" name="id" value={a.id} />
+                  <Button type="submit" variant="outline" size="sm">
+                    {t.publish}
+                  </Button>
+                </form>
+              )}
+            </div>
+            <details className="mt-2">
+              <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
+              <PathForm path={a} />
+            </details>
+          </li>
+        ))}
+      </ul>
+      <section className="mt-6 rounded-xl border bg-card p-4">
+        <h2 className="text-lg font-semibold">{t.add}</h2>
+        <PathForm />
+      </section>
+    </>
+  );
+}
+
+function PathForm({ path }: { path?: PathRecord }) {
+  const id = (name: string) => `${name}-${path?.id ?? "new"}`;
+  const text = (name: keyof typeof t.fields, value: string, rows?: number) => (
+    <div className="space-y-1">
+      <Label htmlFor={id(name)}>{t.fields[name]}</Label>
+      {rows ? (
+        <Textarea id={id(name)} name={name} rows={rows} defaultValue={value} />
+      ) : (
+        <Input id={id(name)} name={name} defaultValue={value} />
+      )}
+      {t.hints[name as keyof typeof t.hints] && <p className="text-xs text-muted-foreground">{t.hints[name as keyof typeof t.hints]}</p>}
+    </div>
+  );
+  return (
+    <form action={savePathAction} className="mt-3 space-y-3">
+      {path && <input type="hidden" name="id" value={path.id} />}
+      {text("title", path?.title ?? "")}
+      {text("titleEn", path?.titleEn ?? "")}
+      {text("slug", path?.slug ?? "")}
+      {text("steps", path?.steps ?? "", 9)}
+      {text("answers", path?.answers ?? "")}
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="hard" defaultChecked={path?.hard} />
+        {t.hard}
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <select name="status" defaultValue={path?.status ?? "draft"} aria-label={t.status} className="h-9 rounded-md border bg-background px-2 text-sm">
+          {ANSWER_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {messages.admin.statuses[s]}
+            </option>
+          ))}
+        </select>
+        <Button type="submit">{t.save}</Button>
+      </div>
+    </form>
+  );
+}

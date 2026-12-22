@@ -107,6 +107,13 @@ export async function publishedQuestions(locale: Locale) {
   return (await bank(false)).map((r) => link(r, locale));
 }
 
+// These questions in this order, those a reader may open.
+export async function questionsBySlug(slugs: string[], locale: Locale, admin: boolean): Promise<QuestionLink[]> {
+  if (slugs.length === 0) return [];
+  const rows = await bank(admin);
+  return slugs.flatMap((slug) => rows.filter((r) => r.slug === slug)).map((r) => link(r, locale));
+}
+
 // ============ Admin ============
 
 export async function listAnswers(): Promise<AnswerRecord[]> {

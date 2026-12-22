@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { getMessages } from "@/shared/i18n";
 import { cn } from "@/shared/ui/utils";
-import { addGuess, type Game, GAMES, guessStores, readGuesses, scoreOf } from "./guess-store";
+import { addGuess, type Game, guessStores, readGuesses, scoreOf } from "./guess-store";
 
 const t = getMessages().guess;
 
@@ -92,12 +92,6 @@ function GuessScore({ game, slugs }: { game: Game; slugs: string[] }) {
       </span>
     </div>
   );
-}
-
-// On the login page: signing out leaves no trace of what was read here.
-export function ForgetGuesses() {
-  useEffect(() => GAMES.forEach((game) => guessStores[game].write(null)), []);
-  return null;
 }
 
 // Remembers the guess the page was opened with.

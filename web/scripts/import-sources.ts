@@ -2332,6 +2332,7 @@ async function importHadeethenc(client: pg.Client) {
 const WORKING = [
   { part: 1, name: "hadith.tsv", title: "первая часть", reason: "Рабочие переводы хадисов из подборок ассистента, с пометкой (решение автора 22.12.2026)" },
   { part: 2, name: "hadith-2.tsv", title: "вторая часть", reason: "Рабочие переводы хадисов раздела «Правда ли, что…», с пометкой (решение автора 22.12.2026)" },
+  { part: 3, name: "hadith-3.tsv", title: "третья часть", reason: "Рабочие переводы хадисов раздела «Путь за 5 минут», с пометкой (решение автора 22.12.2026)" },
 ].map(({ part, name, title, reason }) => ({
   key: `working:ru:hadith-${part}`,
   name,

@@ -31,6 +31,7 @@ export function adminNav(): NavGroup[] {
         { href: "/admin/debates", label: s.debates },
         { href: "/admin/links", label: s.links },
         { href: "/admin/assistant", label: s.assistant },
+        { href: "/admin/paths", label: s.paths },
         { href: "/admin/claims", label: s.claims },
         { href: "/admin/phrases", label: s.phrases },
         { href: "/admin/errors", label: s.errors },

@@ -4,6 +4,7 @@ import {
   Bookmark,
   BookOpen,
   FlaskConical,
+  Footprints,
   History,
   Landmark,
   Library,
@@ -60,6 +61,7 @@ const ICONS: Record<SectionKey, LucideIcon> = {
   timeline: History,
   tests: ListChecks,
   claims: BadgeHelp,
+  paths: Footprints,
   phrases: Quote,
   assistant: MessageCircleQuestion,
   notFound: SearchX,
@@ -84,6 +86,7 @@ const LINKS: Partial<Record<SectionKey, string>> = {
   timeline: "/history",
   tests: "/tests",
   claims: "/claims",
+  paths: "/paths",
   phrases: "/phrases",
   assistant: "/assistant",
   notFound: "/not-found-in-sources",
@@ -106,6 +109,7 @@ const LOOK_OF: Partial<Record<SectionKey, SectionName>> = {
   timeline: "history",
   tests: "tests",
   claims: "claims",
+  paths: "paths",
   phrases: "phrases",
   assistant: "assistant",
   notFound: "notFound",
@@ -114,7 +118,7 @@ const LOOK_OF: Partial<Record<SectionKey, SectionName>> = {
 };
 
 // The sections to look at and to play with: shown first, with their pictures.
-const EXPLORE: SectionKey[] = ["claims", "phrases", "quranMap", "tests"];
+const EXPLORE: SectionKey[] = ["paths", "claims", "phrases", "quranMap"];
 
 export default function Home() {
   const names = t.home.sections;

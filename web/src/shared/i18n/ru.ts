@@ -8,6 +8,7 @@ import { originsAdminRu, originsRu } from "@/modules/origins/i18n";
 import { siraAdminRu, siraRu } from "@/modules/sira/i18n";
 import { assistantAdminRu, assistantRu } from "@/modules/assistant/i18n";
 import { claimsAdminRu, claimsRu } from "@/modules/claims/i18n";
+import { pathsAdminRu, pathsRu } from "@/modules/paths/i18n";
 import { phrasesAdminRu, phrasesRu } from "@/modules/phrases/i18n";
 import { quranRu } from "@/modules/quran/i18n";
 import { hadithAdminRu, hadithRu } from "@/modules/hadith/i18n";
@@ -54,6 +55,7 @@ export const ru = {
   ...assistantRu,
   ...claimsRu,
   ...phrasesRu,
+  ...pathsRu,
   guess: {
     score: "Угадано {right} из {answered}",
     scoreHint: "Счёт хранится только в этом браузере.",
@@ -113,6 +115,7 @@ export const ru = {
     ...assistantAdminRu,
     ...claimsAdminRu,
     ...phrasesAdminRu,
+    ...pathsAdminRu,
     ...siraAdminRu,
     ...originsAdminRu,
     ...historyAdminRu,
@@ -147,6 +150,8 @@ export const ru = {
       reviewHint: "Черновики тем с пунктами для специалиста: что проверено, что изменено после проверки, замечания и цитаты, не найденные в источниках.",
       findings: "Новые находки",
       findingsHint: "Наводки извне (пост, видео) с текстом, который приписывают источнику: проверить по первоисточнику — подтверждено или не найдено.",
+      paths: "Путь за 5 минут",
+      pathsHint: "Короткие пути по темам: шаги с адресами текстов, просмотр, публикация.",
       claims: "Правда ли, что…",
       claimsHint: "Утверждения об исламе и вывод, где они стоят: в Коране, в хадисах или нигде.",
       phrases: "Откуда эта фраза?",
@@ -248,6 +253,7 @@ export const ru = {
       origins: "Место Корана или хадиса рядом с текстом другой религии.",
       science: "Учёные по биографиям и спорные «научные аяты» — отдельно.",
       timeline: "События по годам. Дата — слова источника.",
+      paths: "Одна тема короткими шагами: на каждом — сам текст.",
       claims: "Угадайте, где это сказано, и увидите сами тексты.",
       phrases: "Коран, хадис или Библия? Угадайте и прочитайте место целиком.",
       tests: "Вопрос по фрагменту. После ответа видны сами тексты.",
@@ -270,6 +276,7 @@ export const ru = {
       origins: "Истоки и связи",
       science: "Ислам и наука",
       timeline: "Историческая линия",
+      paths: "Путь за 5 минут",
       claims: "Правда ли, что…",
       phrases: "Откуда эта фраза?",
       tests: "Тесты",

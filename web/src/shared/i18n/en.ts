@@ -8,6 +8,7 @@ import { originsAdminEn, originsEn } from "@/modules/origins/i18n";
 import { siraAdminEn, siraEn } from "@/modules/sira/i18n";
 import { assistantAdminEn, assistantEn } from "@/modules/assistant/i18n";
 import { claimsAdminEn, claimsEn } from "@/modules/claims/i18n";
+import { pathsAdminEn, pathsEn } from "@/modules/paths/i18n";
 import { phrasesAdminEn, phrasesEn } from "@/modules/phrases/i18n";
 import { quranEn } from "@/modules/quran/i18n";
 import { hadithAdminEn, hadithEn } from "@/modules/hadith/i18n";
@@ -54,6 +55,7 @@ export const en: Messages = {
   ...assistantEn,
   ...claimsEn,
   ...phrasesEn,
+  ...pathsEn,
   guess: {
     score: "Guessed {right} of {answered}",
     scoreHint: "The score is kept only in this browser.",
@@ -113,6 +115,7 @@ export const en: Messages = {
     ...assistantAdminEn,
     ...claimsAdminEn,
     ...phrasesAdminEn,
+    ...pathsAdminEn,
     ...siraAdminEn,
     ...originsAdminEn,
     ...historyAdminEn,
@@ -147,6 +150,8 @@ export const en: Messages = {
       reviewHint: "Draft topics with items for the specialist: what is checked, what changed after the check, remarks and quotations not found in the sources.",
       findings: "New leads",
       findingsHint: "Leads from outside (a post, a video) with a text attributed to a source: check it against the primary source — confirmed or not found.",
+      paths: "A path in 5 minutes",
+      pathsHint: "Short paths through subjects: steps with addresses, view, publish.",
       claims: "Is it true that…",
       claimsHint: "Claims about Islam and where they stand: in the Quran, in the hadith or nowhere.",
       phrases: "Where is this phrase from?",
@@ -248,6 +253,7 @@ export const en: Messages = {
       origins: "A place of the Quran or a hadith beside a text of another religion.",
       science: "Scholars from the biographies, and disputed “scientific ayahs” — kept apart.",
       timeline: "Events by year. A date is the words of a source.",
+      paths: "One subject in short steps, each a text itself.",
       claims: "Guess where it is said and see the texts themselves.",
       phrases: "The Quran, a hadith or the Bible? Guess, then read the whole passage.",
       tests: "A question on a passage. After the answer, the texts themselves are shown.",
@@ -270,6 +276,7 @@ export const en: Messages = {
       origins: "Origins and links",
       science: "Islam and science",
       timeline: "Timeline",
+      paths: "A path in 5 minutes",
       claims: "Is it true that…",
       phrases: "Where is this phrase from?",
       tests: "Tests",
