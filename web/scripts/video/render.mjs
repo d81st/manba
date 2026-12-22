@@ -51,7 +51,8 @@ async function load() {
       [item.address],
     );
     if (!rows[0]?.content.includes(item.quote)) throw new Error(`Not in ${item.address}: ${item.quote}`);
-    for (const [ar] of item.names ?? []) if (!item.quote.includes(ar)) throw new Error(`Not in the quote: ${ar}`);
+    for (const [ar, ru] of item.names ?? [])
+      if (!item.quote.includes(ar) || !item.ru.includes(ru)) throw new Error(`Not in the quote or its translation: ${ar} — ${ru}`);
     const levels = item.address.split(".").slice(1);
     item.work = rows[0].short;
     item.number = levels.length === 2 ? levels.join(":") : levels.join(".");
@@ -66,6 +67,7 @@ async function load() {
     question: topics[0].question,
     positions: positions.map((p) => ({ ...p, recognition: RECOGNITIONS[p.recognition] })),
     sources: [...works.values()],
+    translationMark: "Перевод рабочий, специалистом не проверен",
     license: "Арабские тексты: корпус OpenITI, лицензия CC BY-NC-SA 4.0",
   };
 }
