@@ -42,7 +42,7 @@ jobs:
           npm run db:migrate
           npm run db:migrate | grep -q "up to date"
           # Source tables live in the schema "library" (migration 049).
-          test "$(psql "$DATABASE_URL" -tA -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'library'")" = 13
+          test "$(psql "$DATABASE_URL" -tA -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'library'")" = 14
       - name: Journal is append-only and closed to public roles
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c \
