@@ -12,7 +12,8 @@ import { TopicArticle, topicGraph } from "@/modules/topics";
 import { getPublishedTopic, getTopicPlace } from "@/modules/topics/server";
 import { videosForTopic } from "@/modules/videos/server";
 import { PreviewNote } from "@/shared/layout/preview";
-import { DownloadLink } from "@/modules/exports";
+import { DownloadLink, PdfLink } from "@/modules/exports";
+import { getPdfInfo, topicPdfName } from "@/modules/exports/server";
 
 const t = getMessages().topics;
 const x = getMessages().exports;
@@ -44,7 +45,11 @@ async function Topic({ params, searchParams }: Pick<PageProps<"/topics/[slug]">,
   if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isDatabaseConfigured()) notFound();
   const topic = await getPublishedTopic(slug, preview);
   if (!topic) notFound();
-  const [place, videos] = await Promise.all([topic.place ? getTopicPlace(topic.place) : null, videosForTopic(slug)]);
+  const [place, videos, pdf] = await Promise.all([
+    topic.place ? getTopicPlace(topic.place) : null,
+    videosForTopic(slug),
+    getPdfInfo(topicPdfName(slug)),
+  ]);
   return (
     <TopicArticle
       topic={topic}
@@ -56,7 +61,10 @@ async function Topic({ params, searchParams }: Pick<PageProps<"/topics/[slug]">,
         preview && topic.status !== "published" ? (
           <DownloadLink href={`/topics/${slug}/word?drafts=1`} label={x.wordDraft} hint={x.wordDraftHint} />
         ) : (
-          <DownloadLink href={`/topics/${slug}/word`} label={x.word} hint={x.wordHint} />
+          <>
+            <DownloadLink href={`/topics/${slug}/word`} label={x.word} hint={x.wordHint} />
+            {pdf && <PdfLink href={`/topics/${slug}/pdf`} label={x.pdf} file={pdf} />}
+          </>
         )
       }
       preview={preview}

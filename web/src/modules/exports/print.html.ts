@@ -94,6 +94,6 @@ export function printHtml(blocks: Block[], meta: DocumentMeta, locale: string): 
     }
   }
   return `<!doctype html>
-<html lang="${locale}"><head><meta charset="utf-8"><title>${htmlText(meta.title)}</title><style>${STYLE}</style></head>
+<html lang="${locale}"><head><meta charset="utf-8"><meta name="built" content="${htmlText(meta.builtAt)}"><title>${htmlText(meta.title)}</title><style>${STYLE}</style></head>
 <body>${out.join("\n")}</body></html>`;
 }

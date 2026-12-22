@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import pg from "pg";
 import { signIn } from "./helpers";
 
 // The text of a Word file (word/document.xml inside the zip).
@@ -58,4 +60,38 @@ test("the whole encyclopedia downloads as one Word file, without drafts", async 
 
   for (const path of ["/encyclopedia/word", "/encyclopedia/print"])
     expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(307);
+});
+
+// A ready PDF is given out piece by piece and only while everything it shows
+// is published. The file here is fictional, in place of a printed one.
+test("a ready PDF downloads whole, and disappears when a part of it is not published", async ({ page }) => {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  const name = "manba-encyclopedia.pdf";
+  const content = Buffer.alloc(2_500_000, "%PDF fictional test file ");
+  const put = (parts: string[]) =>
+    client.query(
+      `INSERT INTO files.pdf (name, parts, content, size, stamp) VALUES ($1, $2, $3, $4, 'e2e')
+       ON CONFLICT (name) DO UPDATE SET parts = excluded.parts, content = excluded.content, size = excluded.size, stamp = 'e2e'`,
+      [name, parts, content, content.length],
+    );
+  try {
+    await put([]);
+    await signIn(page);
+    await page.goto("/");
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("link", { name: /Энциклопедия целиком \(PDF\) · 2,4 МБ/ }).click();
+    const download = await downloading;
+    expect(download.suggestedFilename()).toBe(name);
+    expect(readFileSync(await download.path()).equals(content)).toBe(true);
+
+    await put(["topic:rayhana"]); // a draft
+    expect((await page.request.get("/encyclopedia/pdf")).status()).toBe(404);
+    await page.goto("/topics");
+    await expect(page.getByRole("link", { name: "Энциклопедия целиком (Word)" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Энциклопедия целиком \(PDF\)/ })).toHaveCount(0);
+  } finally {
+    await client.query("DELETE FROM files.pdf WHERE name = $1", [name]);
+    await client.end();
+  }
 });

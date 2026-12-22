@@ -12,6 +12,11 @@ import { renderDocx } from "./docx.render";
 import { getEncyclopedia } from "./encyclopedia.data";
 import { citedWorks } from "./export.queries";
 
+export { getPdfInfo, pdfResponse } from "./pdf.store";
+
+export { ENCYCLOPEDIA_PDF, topicPdfName } from "../pdf.names";
+export { WholePdfLink } from "./whole-pdf";
+
 export type ExportFile = { name: string; type: string; body: Buffer };
 
 // The answer that saves the file. A Latin name: browsers differ on non-Latin

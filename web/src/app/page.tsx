@@ -20,8 +20,10 @@ import {
   Waypoints,
 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ContinueReading } from "@/modules/bookmarks";
 import { WholeDownload } from "@/modules/exports";
+import { WholePdfLink } from "@/modules/exports/server";
 import { Page } from "@/shared/layout/page";
 import { SiteShell } from "@/shared/layout/site-shell";
 import { Badge } from "@/shared/ui/badge";
@@ -83,7 +85,13 @@ export default function Home() {
       <Page>
         <ContinueReading />
         <p className="mt-8 max-w-3xl text-muted-foreground">{t.home.start}</p>
-        <WholeDownload />
+        <WholeDownload
+          pdf={
+            <Suspense fallback={null}>
+              <WholePdfLink />
+            </Suspense>
+          }
+        />
         <h1 className="mt-6 mb-4 text-xl font-semibold">{t.home.sectionsTitle}</h1>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map(([key, name]) => {

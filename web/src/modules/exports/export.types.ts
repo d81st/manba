@@ -25,5 +25,8 @@ export type DocumentMeta = {
   builtAt: string; // date of the build, already formatted
 };
 
+// A ready PDF file: printed beforehand, so it carries the day of its printing.
+export type PdfInfo = { name: string; size: number; stamp: string; builtAt: Date };
+
 // A work cited in a document and the license of its text.
 export type CitedWork = { title: string; source: string; license: string };
