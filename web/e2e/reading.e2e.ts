@@ -294,7 +294,12 @@ test.describe("reading", () => {
   test("the home explains the sections, and an empty section points back to all topics", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("Сначала текст источника")).toBeVisible();
-    await expect(page.getByText("Находит фрагменты по словам вопроса")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Спросите источники" })).toBeVisible();
+    // The question box of the page leads to the assistant.
+    await page.locator("main input[name=q]").fill("2:255");
+    await page.getByRole("button", { name: "Спросить" }).click();
+    await expect(page).toHaveURL(/\/assistant\?q=2%3A255/);
+    await expect(page.locator("main")).toContainText("2:255");
     await page.goto("/topics?category=hard");
     const empty = page.locator("p", { hasText: "В этом разделе опубликованных тем пока нет" });
     await expect(empty).toBeVisible();

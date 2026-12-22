@@ -1,10 +1,13 @@
 // Russian strings of the assistant module; i18n/ru.ts puts them in place.
 
+import { answersAdminEn, answersAdminRu, answersEn, answersRu } from "./answers.i18n";
+
 // Top-level groups of messages.
 export const assistantRu = {
+  ...answersRu,
   assistant: {
     title: "Ассистент по источникам",
-    intro: "Задайте вопрос обычными словами — ассистент найдёт, что говорят об этом источники и энциклопедия сайта. Он ничего не пишет сам: показывает только фрагменты первоисточников и страницы сайта, сначала самые авторитетные (Коран, затем «Сахихи» и «аль-Кафи» и так далее).",
+    intro: "Задайте вопрос обычными словами — ассистент найдёт, что говорят об этом источники и энциклопедия сайта. Он ничего не пишет сам: показывает только фрагменты первоисточников и страницы сайта, с адресом каждого текста.",
     placeholder: "Например: что говорится о джизье? · пост · 2:255",
     submit: "Найти",
     examples: "Примеры",
@@ -26,7 +29,7 @@ export const assistantRu = {
     matched: "совпало слов: {n}",
     nothing: "Ничего не найдено. Попробуйте другие слова или арабское написание; модератор видит такие вопросы (только слова, без имени) и пополняет словарь.",
     empty: "Задайте вопрос — например, о термине, событии или аяте.",
-    note: "Ассистент первой фазы работает без языковой модели: он ищет слова вопроса и их соответствия из словаря терминов. Вопросы не сохраняются; если ничего не нашлось, сайт обезличенно считает только слова вопроса.",
+    note: "Ассистент работает без языковой модели и ничего не отправляет наружу: он узнаёт вопрос среди подготовленных, а если такого нет — ищет его слова в библиотеке. Вопросы не сохраняются; если готового ответа не нашлось, сайт обезличенно считает только слова вопроса.",
     more: "Ещё {n} — в поиске по разделу",
     legendWords: "слова вопроса",
     graphLabel: "Граф найденного: слова вопроса, термины и темы, фрагменты источников",
@@ -36,8 +39,9 @@ export const assistantRu = {
 
 // Groups of messages.admin.
 export const assistantAdminRu = {
+  ...answersAdminRu,
   assistant: {
-    title: "Ассистент: синонимы",
+    title: "Ассистент: синонимы и вопросы без ответа",
     intro: "Ассистент ищет слова вопроса в источниках. Сам он знает только словарь терминов (русское название ↔ арабское слово). Здесь можно добавить другие соответствия: слово или выражение, как его пишут в вопросах, и что искать вместо него — арабские слова (ищутся в Коране и хадисах) и русские (в переводе Корана и энциклопедии).",
     phrase: "Слово или выражение",
     phraseHint: "Как его пишут в вопросе: «пост», «молитва», «паломничество».",
@@ -61,9 +65,10 @@ export const assistantAdminRu = {
 };
 
 export const assistantEn: typeof assistantRu = {
+  ...answersEn,
   assistant: {
     title: "Source assistant",
-    intro: "Ask in ordinary words — the assistant finds what the sources and the encyclopedia of the site say about it. It writes nothing of its own: it shows only passages of primary sources and pages of the site, the most authoritative first (the Quran, then the Sahihs and al-Kafi, and so on).",
+    intro: "Ask in ordinary words — the assistant finds what the sources and the encyclopedia of the site say about it. It writes nothing of its own: it shows only passages of primary sources and pages of the site, with the address of every text.",
     placeholder: "For example: what is said about the jizya? · fasting · 2:255",
     submit: "Find",
     examples: "Examples",
@@ -85,7 +90,7 @@ export const assistantEn: typeof assistantRu = {
     matched: "words matched: {n}",
     nothing: "Nothing found. Try other words or the Arabic spelling. A moderator sees such questions (the words only, without a name) and adds to the glossary.",
     empty: "Ask a question — for example about a term, an event or an ayah.",
-    note: "The assistant of the first phase works without a language model: it searches the words of the question and their matches from the glossary. Questions are not stored. If nothing was found, the site counts only the words of the question, with no name attached.",
+    note: "The assistant works without a language model and sends nothing outside: it recognises a question among the prepared ones, and if there is none it searches its words in the library. Questions are not stored. If there was no prepared answer, the site counts only the words of the question, with no name attached.",
     more: "{n} more — in the search of that section",
     legendWords: "words of the question",
     graphLabel: "Graph of what was found: words of the question, terms and topics, source passages",
@@ -94,8 +99,9 @@ export const assistantEn: typeof assistantRu = {
 };
 
 export const assistantAdminEn: typeof assistantAdminRu = {
+  ...answersAdminEn,
   assistant: {
-    title: "Assistant: synonyms",
+    title: "Assistant: synonyms and unanswered questions",
     intro: "The assistant searches the words of a question in the sources. By itself it knows only the glossary (a Russian name ↔ an Arabic word). Here you can add other matches: a word or a phrase as people write it in a question, and what to search instead — Arabic words (searched in the Quran and the hadith) and Russian words (in the Quran translation and the encyclopedia).",
     phrase: "Word or phrase",
     phraseHint: "As it is written in a question: “fasting”, “prayer”, “pilgrimage”.",

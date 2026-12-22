@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Badge } from "@/shared/ui/badge";
+import { Reveal } from "@/shared/ui/reveal";
 import { getMessages } from "@/shared/i18n";
 import { cn } from "@/shared/ui/utils";
 import type { AssistantResult, SourceHit } from "../assistant.types";
@@ -121,8 +122,8 @@ export function Answer({
                   </ul>
                 </section>
               )}
-              <Sources title={t.quran} hits={result.quran} />
-              <Sources title={t.hadith} hits={result.hadith} />
+              <Sources id="found-quran" title={t.quran} hits={result.quran} />
+              <Sources id="found-hadith" title={t.hadith} hits={result.hadith} />
               {books}
             </div>
           )}
@@ -132,35 +133,48 @@ export function Answer({
   );
 }
 
-function Sources({ title, hits }: { title: string; hits: SourceHit[] }) {
+const SHOWN = 6;
+
+function Sources({ id, title, hits }: { id: string; title: string; hits: SourceHit[] }) {
   if (hits.length === 0) return null;
   return (
     <section>
       <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>
-      <ol className="border-t">
-        {hits.map((s) => (
-          <li key={s.address} className="flex flex-col gap-1 border-b py-3 sm:flex-row sm:items-baseline sm:gap-4">
-            <Link href={s.href} className="min-w-28 shrink-0 text-xs tabular-nums text-muted-foreground no-underline">
-              {s.label}
-              {/* "Абу Дауд 253" already names the book: the title is not repeated under it. */}
-              {!s.label.startsWith(s.title) && <span className="block">{s.title}</span>}
-              {s.level !== null && <span className="block">{t.level.replace("{n}", String(s.level))}</span>}
-              {s.concepts.length > 1 && <span className="block">{t.matched.replace("{n}", String(s.concepts.length))}</span>}
-            </Link>
-            <div className="flex-1 space-y-1">
-              <p className={cn("ar", s.address.startsWith("quran.") ? "quran text-xl" : "text-lg", "leading-loose")} lang="ar" dir="rtl">
-                {s.text.length > 700 ? `${s.text.slice(0, 700).replace(/\s+\S*$/, "")} …` : s.text}
-              </p>
-              {s.translation && (
-                <p className="text-sm" lang={s.translationLanguage ?? undefined}>
-                  <TranslationText content={s.translation} />
-                </p>
-              )}
-              {s.hadithTranslation && <HadithTranslation translation={s.hadithTranslation} className="text-sm" />}
-            </div>
-          </li>
-        ))}
-      </ol>
+      <SourceList hits={hits.slice(0, SHOWN)} />
+      {hits.length > SHOWN && (
+        <Reveal id={id} remember="assistant-more" title={getMessages().assistantAnswers.more} count={String(hits.length - SHOWN)} className="mt-3">
+          <SourceList hits={hits.slice(SHOWN)} />
+        </Reveal>
+      )}
     </section>
+  );
+}
+
+function SourceList({ hits }: { hits: SourceHit[] }) {
+  return (
+    <ol className="border-t">
+      {hits.map((s) => (
+        <li key={s.address} className="flex flex-col gap-1 border-b py-3 sm:flex-row sm:items-baseline sm:gap-4">
+          <Link href={s.href} className="min-w-28 shrink-0 text-xs tabular-nums text-muted-foreground no-underline">
+            {s.label}
+            {/* "Абу Дауд 253" already names the book: the title is not repeated under it. */}
+            {!s.label.startsWith(s.title) && <span className="block">{s.title}</span>}
+            {s.level !== null && <span className="block">{t.level.replace("{n}", String(s.level))}</span>}
+            {s.concepts.length > 1 && <span className="block">{t.matched.replace("{n}", String(s.concepts.length))}</span>}
+          </Link>
+          <div className="flex-1 space-y-1">
+            <p className={cn("ar", s.address.startsWith("quran.") ? "quran text-xl" : "text-lg", "leading-loose")} lang="ar" dir="rtl">
+              {s.text.length > 700 ? `${s.text.slice(0, 700).replace(/\s+\S*$/, "")} …` : s.text}
+            </p>
+            {s.translation && (
+              <p className="text-sm" lang={s.translationLanguage ?? undefined}>
+                <TranslationText content={s.translation} />
+              </p>
+            )}
+            {s.hadithTranslation && <HadithTranslation translation={s.hadithTranslation} className="text-sm" />}
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

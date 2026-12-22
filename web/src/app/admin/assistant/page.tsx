@@ -30,6 +30,11 @@ export default function AdminAssistantPage({ searchParams }: PageProps<"/admin/a
       </nav>
       <h1 className="mt-3 text-2xl font-semibold">{t.title}</h1>
       <Lead className="mt-1">{t.intro}</Lead>
+      <p className="mt-3">
+        <Link href="/admin/assistant/answers" className="font-medium">
+          {messages.admin.assistantAnswers.open} →
+        </Link>
+      </p>
       <Suspense fallback={<p className="mt-6 text-muted-foreground">…</p>}>
         <Synonyms searchParams={searchParams} />
       </Suspense>

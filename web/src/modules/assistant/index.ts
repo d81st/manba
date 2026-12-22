@@ -1,9 +1,14 @@
 // Public entry of the assistant module («Ассистент по источникам», first phase):
-// finds fragments and pages for a question and writes no text of its own.
+// recognises a question among the prepared ones, or finds fragments and pages
+// for its words, and writes no text of its own.
 // Database access is in "@/modules/assistant/server".
 export * from "./assistant.analysis";
+export { ANSWER_SECTIONS, ANSWER_STATUSES } from "./assistant.types";
 export type * from "./assistant.types";
 
 export { Answer } from "./components/answer";
 export { AnswerGraph } from "./components/answer-graph";
-export { AskForm, Examples } from "./components/ask-form";
+export { AskHero } from "./components/ask-hero";
+export { AskForm, Examples, FollowUpForm } from "./components/ask-form";
+export { Prepared, SiteReply } from "./components/prepared-answer";
+export { askPath, QuestionChips } from "./components/question-chips";

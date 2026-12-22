@@ -1,5 +1,6 @@
 import type { HadithTranslationText } from "@/modules/hadith";
 import type { Analysis } from "./assistant.analysis";
+
 // One subject of the question: its words to search for in Arabic, and the stems
 // of its Russian or English words ("plain") for the translations and the pages.
 export type Concept = { label: string; ar: string[]; plain: string[]; from: string[] };
@@ -14,6 +15,7 @@ export type SourceHit = {
   translationLanguage: string | null;
   hadithTranslation: HadithTranslationText | null;
   level: number | null; // authority: 1 — the Quran
+  canon: string; // common, sunni, shia, external: whose collection it is
   concepts: number[]; // indexes of the concepts it matches
 };
 
@@ -35,3 +37,45 @@ export type AssistantResult = {
 };
 
 export type Synonym = { id: number; phrase: string; forms: string[]; note: string };
+
+// ============ Prepared answers (migration 118) ============
+
+export const ANSWER_SECTIONS = ["direct", "limits", "context"] as const;
+export type AnswerSection = (typeof ANSWER_SECTIONS)[number];
+export const ANSWER_STATUSES = ["draft", "review", "published", "retired"] as const;
+export type AnswerStatus = (typeof ANSWER_STATUSES)[number];
+
+// One source of an answer, or several ayahs in a row.
+export type AnswerCard = { section: AnswerSection; label: string; hits: SourceHit[] };
+export type AnswerCounts = { quran: number; hadith: number; sunni: number; shia: number };
+export type AroundAyah = { address: string; label: string; text: string; inside: boolean };
+export type QuestionLink = { slug: string; question: string };
+
+export type PreparedAnswer = QuestionLink & {
+  hard: boolean;
+  status: AnswerStatus;
+  topic: { title: string; href: string } | null;
+  counts: AnswerCounts;
+  leads: (AnswerCard & { around: AroundAyah[] })[];
+  more: AnswerCard[];
+  focused: boolean; // the cards with the added words of the question go first
+  related: QuestionLink[];
+};
+
+// What the assistant understood: prepared answers, words about the site
+// itself (indexes in the messages), or near questions to choose from.
+export type Reply = { answers: PreparedAnswer[]; site: number[]; maybe: QuestionLink[] };
+
+// For the admin panel.
+export type AnswerRecord = {
+  id: number;
+  slug: string;
+  question: string;
+  questionEn: string;
+  phrasings: string[];
+  related: string[];
+  topic: string;
+  hard: boolean;
+  status: AnswerStatus;
+  refs: Record<AnswerSection, string[]>;
+};
