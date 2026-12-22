@@ -196,6 +196,13 @@ for book in BOOKS["tanakh"]:
             if got:
                 pairs.update(got)
                 rescued.append(c)
+    if code == "PSA":
+        # Psalm 90 has 17 verses on both sides, but not the same ones: Synodal
+        # 89:1-2 are Hebrew 90:1, and Synodal 89:6 is Hebrew 90:5-6. Every other
+        # chapter with equal counts agrees with the mappings (checked 22.12.2026).
+        psalm = chapters[88]
+        pairs.update({(90, 1): f"{psalm[0]} {psalm[1]}", (90, 2): psalm[2], (90, 3): psalm[3], (90, 4): psalm[4], (90, 5): psalm[5]})
+        del pairs[(90, 6)]
     if rescued:
         mapped[book["ru"]] = rescued
     skipped = [c for c in skipped if c not in rescued]
@@ -236,6 +243,7 @@ for address, words in [
     ("tanakh.35.3.24", "изумился"),  # Dan 3:24 = Synodal 3:91 (3:24-90 are the Greek additions)
     ("tanakh.37.7.68", "верблюдов четыреста тридцать пять"),  # Neh 7:68 = Synodal 7:69
     ("tanakh.30.1.2", "Да лобзает он меня"),  # Song 1:2 = Synodal 1:1
+    ("tanakh.27.90.4", "тысяча лет"),  # Ps 90:4 = Synodal 89:5
     ("tanakh.12.64.1", "плавящего огня"),  # Isaiah 64:1 = Synodal 64:2
 ]:
     assert words in ru.get(address, ""), (address, ru.get(address))

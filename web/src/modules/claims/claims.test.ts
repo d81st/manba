@@ -24,16 +24,19 @@ describe("checkClaimInput", () => {
   });
 });
 
-// The list of migration 121: every verdict must stand on something.
-describe("the first claims", () => {
-  const sql = readFileSync(join(process.cwd(), "../db/migrations/121_claims.sql"), "utf8");
+// The lists of the migrations: every verdict must stand on something.
+describe.each([
+  ["121_claims.sql", 56],
+  ["128_more_claims.sql", 7],
+])("the claims of %s", (file, count) => {
+  const sql = readFileSync(join(process.cwd(), "../db/migrations", file), "utf8");
   const claims = [...sql.matchAll(/^ {2}\('([a-z0-9-]+)', '([a-z]+)', '((?:[^']|'')+)', '/gm)].map(([, slug, verdict, claim]) => ({ slug, verdict, claim }));
   const refs = [...sql.matchAll(/\('([a-z0-9-]+)', \d+, '(direct|limits|context)', '([a-z_.0-9]+)'\)/g)].map(([, slug, section, address]) => ({ slug, section, address }));
   const direct = (slug: string) => refs.filter((r) => r.slug === slug && r.section === "direct").map((r) => r.address.startsWith("quran."));
 
   it("reads the whole list", () => {
-    expect(claims).toHaveLength(56);
-    for (const verdict of VERDICTS) expect(claims.some((c) => c.verdict === verdict)).toBe(true);
+    expect(claims).toHaveLength(count);
+    if (count > 50) for (const verdict of VERDICTS) expect(claims.some((c) => c.verdict === verdict)).toBe(true);
     for (const { claim } of claims) expect(claim).not.toMatch(/[?.]$/);
   });
 

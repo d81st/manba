@@ -198,7 +198,8 @@ test.describe("reading", () => {
   });
 
   test("a translator note stays beside the line and opens there", async ({ page }) => {
-    await page.goto("/quran/2#2-2");
+    // The longest sura: its buttons work once the whole page has loaded.
+    await page.goto("/quran/2#2-2", { waitUntil: "networkidle" });
     const ayah = page.locator("#\\32 -2");
     const gloss = ayah.getByRole("note");
     await expect(gloss).toHaveClass(/sr-only/);
