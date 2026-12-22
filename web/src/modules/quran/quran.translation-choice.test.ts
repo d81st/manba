@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chosenTranslations, isTranslationsChoice, toggledTranslations, translationKey } from "./quran.translation-choice";
+import { chosenTranslations, forLocale, isTranslationsChoice, toggledTranslations, translationKey } from "./quran.translation-choice";
 
 const all = [{ key: "a" }, { key: "b" }, { key: "c" }];
 const keys = (list: { key: string }[]) => list.map((tr) => tr.key).join("");
@@ -8,6 +8,13 @@ describe("the choice of translations", () => {
   it("keeps one key for every version of a translation", () => {
     expect(translationKey("quran.ru.rwwad-1-0-1")).toBe("rwwad");
     expect(translationKey("quran.ru.sablukov1894")).toBe("sablukov1894");
+    expect(translationKey("quran.en.rwwad-1-0-22")).toBe("en_rwwad");
+  });
+
+  it("puts the language of the interface first", () => {
+    const both = [{ key: "a", language: "ru" }, { key: "b", language: "ru" }, { key: "en_a", language: "en" }];
+    expect(forLocale(both, "ru").map((tr) => tr.key)).toEqual(["a", "b", "en_a"]);
+    expect(forLocale(both, "en").map((tr) => tr.key)).toEqual(["en_a", "a", "b"]);
   });
 
   it("shows the first one until the reader chooses, and none when asked", () => {

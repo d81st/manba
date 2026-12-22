@@ -184,6 +184,11 @@ test.describe("reading", () => {
     await expect(page.getByRole("button", { name: "Центр «Рувад»" })).toHaveAttribute("aria-pressed", "false");
     await page.goto("/quran/113");
     await expect(page.locator("#\\31 13-1 p[lang=ru]")).toHaveCount(2);
+    // The English ones stand in their own group, beside the Russian ones.
+    await expect(page.locator("#\\31 13-1 p[lang=en]")).toHaveCount(0);
+    await page.getByRole("button", { name: "Noor International Center" }).click();
+    await expect(page.locator("#\\31 13-1 p[lang=en]")).toHaveCount(1);
+    await expect(page.locator("#\\31 13-1 p[lang=ru]")).toHaveCount(2);
     await expect(page.locator("main footer")).toContainText("QuranEnc.com");
   });
 
@@ -205,6 +210,9 @@ test.describe("reading", () => {
     await page.goto(`/quran/search?q=${encodeURIComponent("موسى")}`);
     await expect(page.locator("main li.long-row").first()).toBeVisible();
     expect(await page.locator("main li.long-row").count()).toBeGreaterThan(20);
+    // English words are searched in the English translations, however ayn is written.
+    await page.goto(`/quran/search?q=${encodeURIComponent("Shu'ayb")}`);
+    await expect(page.locator("main li.long-row p[lang=en] mark").first()).toContainText(/Shu.ayb/);
     await page.goto(`/quran/search?q=${encodeURIComponent("2:255")}`);
     await expect(page.locator("main")).toContainText("2:255");
   });

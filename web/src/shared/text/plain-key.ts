@@ -10,3 +10,9 @@ export function plainKey(text: string) {
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
+
+// The same for an English text, which writes ayn, hamza and the apostrophe in
+// several ways: "Shuʿayb", "Shu‘ayb" and "Shu'ayb" are one word.
+export function latinKey(text: string) {
+  return plainKey(text.replace(/[ʿʾʼ‘’'`]/g, ""));
+}

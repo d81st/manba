@@ -5,10 +5,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
-import { getMessages, plural } from "@/shared/i18n";
+import { activeLocale, getMessages, plural } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { acquireHeavyForSession } from "@/shared/load-session";
 import { highlight, highlightPlain, likePatterns, parseQuery } from "@/shared/addresses/quran-query";
+import { latinKey, plainKey } from "@/shared/text/plain-key";
 import { QuranNav, SEARCH_LIMIT, SearchForm, type SearchResult, translationPlain, TranslationText } from "@/modules/quran";
 import { getAyahs, searchText, searchTranslation } from "@/modules/quran/server";
 
@@ -68,20 +69,20 @@ async function Results({ parsed }: { parsed: ReturnType<typeof parseQuery> }) {
 
   let result: SearchResult;
   let words: string[] = [];
-  let ruWords: string[] = [];
+  let translationWords: string[] = [];
   let diacritics = false;
   if (parsed.kind === "ayahs") {
-    result = await getAyahs(parsed.sura, parsed.from, parsed.to);
+    result = await getAyahs(parsed.sura, parsed.from, parsed.to, activeLocale());
     if (result.total === 0) return <Notice kind="info">{t.search.noAyah}</Notice>;
   } else if (parsed.kind === "translation") {
-    ruWords = parsed.words;
-    const found = await searchWhileFree(() => searchTranslation(likePatterns(ruWords)));
+    translationWords = parsed.words;
+    const found = await searchWhileFree(() => searchTranslation(likePatterns(translationWords), parsed.language));
     if (!found) return <Notice kind="info">{messages.load.busy}</Notice>;
     result = found;
     if (result.total === 0) return <Notice kind="info">{t.search.nothing}</Notice>;
   } else {
     ({ words, diacritics } = parsed);
-    const found = await searchWhileFree(() => searchText(likePatterns(words), diacritics));
+    const found = await searchWhileFree(() => searchText(likePatterns(words), diacritics, activeLocale()));
     if (!found) return <Notice kind="info">{messages.load.busy}</Notice>;
     result = found;
     if (result.total === 0) return <Notice kind="info">{t.search.nothing}</Notice>;
@@ -119,11 +120,15 @@ async function Results({ parsed }: { parsed: ReturnType<typeof parseQuery> }) {
                 )}
               </p>
               {hit.translation && (
-                <p className="leading-relaxed" lang="ru">
+                <p className="leading-relaxed" lang={hit.translationLanguage ?? undefined}>
                   {hit.translator && <span className="me-2 text-xs font-medium text-muted-foreground">{hit.translator}</span>}
-                  {ruWords.length ? (
+                  {translationWords.length ? (
                     // Plain text when its words are marked: the markup would split them.
-                    highlightPlain(translationPlain(hit.translation), ruWords).map((piece, i) =>
+                    highlightPlain(
+                      translationPlain(hit.translation),
+                      translationWords,
+                      hit.translationLanguage === "en" ? latinKey : plainKey,
+                    ).map((piece, i) =>
                       piece.match ? (
                         <mark key={i} className="rounded bg-highlight text-inherit">
                           {piece.text}

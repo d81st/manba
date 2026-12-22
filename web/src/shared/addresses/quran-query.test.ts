@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { highlight, highlightPlain, likePatterns, parseQuery } from "@/shared/addresses/quran-query";
+import { latinKey } from "@/shared/text/plain-key";
 
 // Arabic test words are ordinary dictionary words, not source text.
 
@@ -43,9 +44,17 @@ describe("parseQuery: words", () => {
   });
 
   it("searches Russian words in the translation", () => {
-    expect(parseQuery("милость")).toEqual({ kind: "translation", words: ["милость"] });
-    expect(parseQuery("Ёлка  ЁЛКА, милость")).toEqual({ kind: "translation", words: ["елка", "милость"] });
-    expect(parseQuery("hello")).toEqual({ kind: "unsupported" });
+    expect(parseQuery("милость")).toEqual({ kind: "translation", language: "ru", words: ["милость"] });
+    expect(parseQuery("Ёлка  ЁЛКА, милость")).toEqual({ kind: "translation", language: "ru", words: ["елка", "милость"] });
+  });
+
+  it("searches English words in the English translations", () => {
+    expect(parseQuery("Mercy  mercy, Lord")).toEqual({ kind: "translation", language: "en", words: ["mercy", "lord"] });
+    for (const q of ["Shu'ayb", "Shuʿayb", "Shu‘ayb"]) {
+      expect(parseQuery(q)).toEqual({ kind: "translation", language: "en", words: ["shuayb"] });
+    }
+    expect(highlightPlain("to Shu‘ayb, and", ["shuayb"], latinKey).filter((p) => p.match)).toEqual([{ text: "Shu‘ayb,", match: true }]);
+    expect(parseQuery("!?")).toEqual({ kind: "unsupported" });
     expect(parseQuery("   ")).toEqual({ kind: "empty" });
   });
 });

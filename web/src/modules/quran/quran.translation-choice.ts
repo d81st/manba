@@ -1,11 +1,21 @@
-// Which Russian translations the reader wants under the ayahs. The cookie holds
+import type { Locale } from "@/shared/i18n/locale";
+
+// Which translations the reader wants under the ayahs. The cookie holds
 // their keys joined by commas, or "none".
 export const TRANSLATIONS_COOKIE = "quran_translations";
 export const NO_TRANSLATIONS = "none";
 
-// "quran.ru.rwwad-1-0-1" -> "rwwad": the choice outlives an update of the version.
+// "quran.ru.rwwad-1-0-1" -> "rwwad", "quran.en.rwwad-1-0-22" -> "en_rwwad": the
+// choice outlives an update of the version.
 export function translationKey(versionId: string) {
-  return versionId.split(".")[2].split("-")[0];
+  const [, language, version] = versionId.split(".");
+  const name = version.split("-")[0];
+  return language === "ru" ? name : `${language}_${name}`;
+}
+
+// The translations in the language of the interface go first, the rest keep their order.
+export function forLocale<T extends { language: string }>(available: T[], locale: Locale): T[] {
+  return [...available.filter((tr) => tr.language === locale), ...available.filter((tr) => tr.language !== locale)];
 }
 
 // The chosen ones in the order of "available"; without a choice, the first.

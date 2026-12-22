@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Fragment, Suspense } from "react";
 import { Page } from "@/shared/layout/page";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { bookPath } from "@/shared/addresses/book-query";
 import { isDatabaseConfigured } from "@/shared/db";
 import { PlaceRail } from "@/shared/layout/place-rail";
@@ -19,6 +19,7 @@ import { getSura, listSuras } from "@/modules/quran/server";
 import {
   AyahJump,
   chosenTranslations,
+  forLocale,
   QuranNav,
   type Segment,
   SuraMeta,
@@ -54,7 +55,7 @@ function Translations({ segment, chosen, className }: { segment: Segment; chosen
     const content = segment.translations[tr.id];
     if (!content) return null;
     return (
-      <p key={tr.id} className={className} lang="ru">
+      <p key={tr.id} className={className} lang={tr.language}>
         {chosen.length > 1 && <span className="me-2 text-xs font-medium text-muted-foreground">{tr.name}</span>}
         <TranslationText content={content} />
       </p>
@@ -71,7 +72,8 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
 
   const [sura, suras] = await Promise.all([getSura(number), listSuras()]);
   if (!sura) notFound();
-  const chosen = chosenTranslations(sura.translations, (await cookies()).get(TRANSLATIONS_COOKIE)?.value);
+  const available = forLocale(sura.translations, activeLocale());
+  const chosen = chosenTranslations(available, (await cookies()).get(TRANSLATIONS_COOKIE)?.value);
   const addresses = sura.segments.filter((s) => s.level !== "basmala").map((s) => s.address);
   const [videos, debates] = await Promise.all([videosForAddresses(addresses), debatesForAddresses(addresses)]);
 
@@ -86,7 +88,7 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
           {sura.names.ar}
         </p>
         <SuraMeta sura={sura} />
-        {sura.translations.length > 0 && <TranslationPicker available={sura.translations} chosen={chosen} />}
+        {available.length > 0 && <TranslationPicker available={available} chosen={chosen} />}
       </header>
 
       <AyahJump sura={sura.number} ayahs={sura.ayahs} />

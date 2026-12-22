@@ -1,7 +1,7 @@
 // Parsing of Quran search queries and highlighting of matches. No database
 // access here, so everything is unit-tested.
 import { hasDiacritics, searchKey } from "../text/arabic.ts";
-import { plainKey } from "../text/plain-key.ts";
+import { latinKey, plainKey } from "../text/plain-key.ts";
 
 export const MAX_QUERY_LENGTH = 200;
 const MAX_WORDS = 10;
@@ -12,12 +12,13 @@ export type ParsedQuery =
   | { kind: "sura"; sura: number }
   | { kind: "ayahs"; sura: number; from: number; to: number }
   | { kind: "text"; words: string[]; diacritics: boolean }
-  | { kind: "translation"; words: string[] } // Russian words: searched in the translation
+  | { kind: "translation"; language: "ru" | "en"; words: string[] } // searched in the translations of that language
   | { kind: "unsupported" }
   | { kind: "invalid" };
 
 const ARABIC_LETTER = /[ء-يٱ-ۓۺ-ۿ]/;
 const CYRILLIC_LETTER = /[а-яё]/i;
+const LATIN_LETTER = /[a-z]/;
 const ADDRESS_WORDS = /^(?:коран|quran|qur'?an|сура|sura|surah)(?=[\s.\d]|$)\.?\s*/iu;
 
 function toAsciiDigits(text: string) {
@@ -48,9 +49,12 @@ export function parseQuery(input: string): ParsedQuery {
   // Russian words: the translation (its search form, plain-key.ts).
   if (!ARABIC_LETTER.test(query) && CYRILLIC_LETTER.test(query)) {
     const words = [...new Set(plainKey(query).split(" ").filter((word) => CYRILLIC_LETTER.test(word)))].slice(0, MAX_WORDS);
-    return words.length ? { kind: "translation", words } : { kind: "unsupported" };
+    return words.length ? { kind: "translation", language: "ru", words } : { kind: "unsupported" };
   }
-  if (!ARABIC_LETTER.test(query)) return { kind: "unsupported" };
+  if (!ARABIC_LETTER.test(query)) {
+    const words = [...new Set(latinKey(query).split(" ").filter((word) => LATIN_LETTER.test(word)))].slice(0, MAX_WORDS);
+    return words.length ? { kind: "translation", language: "en", words } : { kind: "unsupported" };
+  }
   const diacritics = hasDiacritics(query);
   const words = [
     ...new Set(
@@ -114,9 +118,10 @@ export function highlight(
 }
 
 // Pieces of a translation's plain text with the words that contain a query
-// word marked (words are compared through plainKey, like the database).
-export function highlightPlain(text: string, words: string[]): Piece[] {
+// word marked (words are compared through "key", like the database: plainKey,
+// or latinKey for an English translation).
+export function highlightPlain(text: string, words: string[], key: (text: string) => string = plainKey): Piece[] {
   return text
     .split(/(\s+)/)
-    .map((token) => ({ text: token, match: words.some((word) => plainKey(token).includes(word)) && /\S/.test(token) }));
+    .map((token) => ({ text: token, match: words.some((word) => key(token).includes(word)) && /\S/.test(token) }));
 }

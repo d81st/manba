@@ -17,8 +17,8 @@ import { parseOpenitiRunning } from "../src/shared/import/openiti-running.ts";
 import { mustadrakToNumbered } from "../src/shared/import/openiti-mustadrak.ts";
 import { fixBrokenLinks, stripTags } from "../src/shared/import/openiti-html.ts";
 import { parseTanzil } from "../src/shared/import/tanzil.ts";
-import { plainKey } from "../src/shared/text/plain-key.ts";
-import { markTranslation } from "../src/modules/quran/quran.translation-markup.ts";
+import { latinKey, plainKey } from "../src/shared/text/plain-key.ts";
+import { markTranslation, translationWords } from "../src/modules/quran/quran.translation-markup.ts";
 
 const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "sources");
 const ACTOR = "import:tanzil";
@@ -2081,14 +2081,15 @@ async function importExternalAdditions(client: pg.Client, src: (typeof EXTERNAL_
   }
 }
 
-// Russian translations of the Quran, in the Hafs ayah numbering. None is the
+// Translations of the Quran, in the Hafs ayah numbering. None is the
 // primary version: the primary text of the Quran is Hafs in Arabic.
 type QuranTranslation = {
   key: string;
   actor: string;
   file: string;
+  language: "ru" | "en";
   versionId: string;
-  readingOrder: number; // the first is shown until the reader chooses
+  readingOrder: number; // the first of a language is shown until the reader chooses
   title: string;
   translator: string;
   reason: string;
@@ -2102,6 +2103,7 @@ const SABLUKOV: QuranTranslation = {
   key: "wikisource:sablukov-1894:v1",
   actor: "import:wikisource",
   file: join(DATA_DIR, "sablukov", "sablukov-ru.tsv"),
+  language: "ru",
   versionId: "quran.ru.sablukov1894",
   readingOrder: 100,
   title: "Перевод Г. С. Саблукова (Казань, 1894, 2-е изд.)",
@@ -2129,16 +2131,17 @@ const SABLUKOV: QuranTranslation = {
 const QURANENC_NOTICE =
   "Contents of the translations can be downloaded and re-published, with the following terms and conditions: No modification, addition, or deletion of the content. Clearly referring to the publisher and the source (QuranEnc.com). Mentioning the version number when re-publishing the translation. Notifying the source (QuranEnc.com) of any note on the translation. Updating the translation according to the latest version issued from the source (QuranEnc.com). Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran.";
 
-function quranenc(readingOrder: number, name: string, slug: string, version: string, date: string, title: string, translator: string, original: string): QuranTranslation {
+function quranenc(language: "ru" | "en", readingOrder: number, name: string, slug: string, version: string, date: string, title: string, translator: string, original: string): QuranTranslation {
   return {
     key: `quranenc:${name}:${version}`,
     actor: "import:quranenc",
     file: join(DATA_DIR, "quranenc", `${name}.tsv`),
-    versionId: `quran.ru.${slug}-${version.replaceAll(".", "-")}`,
+    language,
+    versionId: `quran.${language}.${slug}-${version.replaceAll(".", "-")}`,
     readingOrder,
     title: `${title}, версия ${version}`,
     translator,
-    reason: `Загрузка русского перевода Корана с QuranEnc.com: ${translator}, версия ${version}`,
+    reason: `Загрузка ${language === "ru" ? "русского" : "английского"} перевода Корана с QuranEnc.com: ${translator}, версия ${version}`,
     retrievedAt: "2026-12-22",
     source: {
       id: `quranenc.${name.replace("_", "-")}`,
@@ -2156,8 +2159,11 @@ function quranenc(readingOrder: number, name: string, slug: string, version: str
 }
 
 const QURANENC = [
-  quranenc(1, "russian_rwwad", "rwwad", "1.0.1", "29.03.2026", "Перевод центра «Рувад»", "Центр «Рувад»", "Russian Translation - Rowwad Translation Center"),
-  quranenc(100, "russian_aboadel", "aboadel", "1.0.0", "14.02.2026", "Перевод Абу Аделя", "Абу Адель", "Russian Translation - Abu Adel"),
+  quranenc("ru", 1, "russian_rwwad", "rwwad", "1.0.1", "29.03.2026", "Перевод центра «Рувад»", "Центр «Рувад»", "Russian Translation - Rowwad Translation Center"),
+  quranenc("ru", 100, "russian_aboadel", "aboadel", "1.0.0", "14.02.2026", "Перевод Абу Аделя", "Абу Адель", "Russian Translation - Abu Adel"),
+  quranenc("en", 1, "english_rwwad", "rwwad", "1.0.22", "09.12.2026", "Английский перевод центра «Рувад»", "Rowwad Translation Center", "English Translation - Rowwad Translation Center"),
+  quranenc("en", 100, "english_saheeh", "saheeh", "1.1.2", "24.06.2025", "Английский перевод Noor International Center", "Noor International Center", "English Translation - Noor International Center"),
+  quranenc("en", 100, "english_yacob", "yacob", "1.0.2", "20.12.2026", "Английский перевод Абдуллаха Хасана Якуба", "Abdullah Hasan Yaqoub", "English Translation - Abdullah Hasan Yaqoub"),
 ];
 
 async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
@@ -2185,6 +2191,8 @@ async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
     });
   const ayahs = new Set(rows.map((r) => r.address).filter((a) => !a.endsWith(".0"))).size;
   if (ayahs !== 6236) throw new Error(`${name}: ${ayahs} ayahs, expected 6236`);
+  // The English notes are long: only the words of the translation itself are searched.
+  const searchForm = (text: string) => (tr.language === "en" ? latinKey(translationWords(text)) : plainKey(text));
 
   await client.query("BEGIN");
   try {
@@ -2208,13 +2216,13 @@ async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
     await client.query(
       `INSERT INTO text_versions
          (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id, reading_order)
-       VALUES ($1, 'quran', 'ru', 'translation', $2, $3, $4, 'unverified', false, 'draft', $5, $6)`,
-      [tr.versionId, tr.title, tr.translator, src.id, batchId, tr.readingOrder],
+       VALUES ($1, 'quran', $7, 'translation', $2, $3, $4, 'unverified', false, 'draft', $5, $6)`,
+      [tr.versionId, tr.title, tr.translator, src.id, batchId, tr.readingOrder, tr.language],
     );
     await client.query(
       `INSERT INTO texts (address, version_id, content, search_plain, batch_id)
        SELECT a::extensions.ltree, $4, c, p, $5 FROM unnest($1::text[], $2::text[], $3::text[]) AS t(a, c, p)`,
-      [rows.map((r) => r.address), rows.map((r) => r.text), rows.map((r) => plainKey(r.text)), tr.versionId, batchId],
+      [rows.map((r) => r.address), rows.map((r) => r.text), rows.map((r) => searchForm(r.text)), tr.versionId, batchId],
     );
     await client.query("UPDATE text_versions SET status = 'published' WHERE id = $1", [tr.versionId]);
     await client.query(

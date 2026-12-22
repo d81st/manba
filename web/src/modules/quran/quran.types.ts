@@ -10,7 +10,7 @@ export type Segment = {
   level: "ayah" | "basmala";
   number: number;
   text: string;
-  translations: Record<string, string>; // version id -> the Russian translation, with its markup
+  translations: Record<string, string>; // version id -> the translation, with its markup
 };
 
 export type Attribution = { title: string; url: string; license: string; version: string };
@@ -18,6 +18,7 @@ export type Attribution = { title: string; url: string; license: string; version
 export type TranslationInfo = Attribution & {
   id: string;
   key: string; // the same for every version of this translation
+  language: string;
   name: string; // the translator
   versionTitle: string;
   verification: string;
@@ -36,7 +37,8 @@ export type SearchHit = {
   suraName: string;
   text: string; // primary version (Uthmani)
   alt: string | null; // the same ayah in standard spelling, if loaded
-  translation: string | null; // a Russian translation, with its markup
+  translation: string | null; // with its markup
+  translationLanguage: string | null;
   translator: string | null;
 };
 

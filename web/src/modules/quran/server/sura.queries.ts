@@ -23,7 +23,7 @@ export async function getSura(number: number): Promise<Sura | null> {
 
   // The primary published Arabic version: Hafs, Uthmani script.
   const translations = await db().query<
-    Attribution & { id: string; version_title: string; translator: string | null; verification: string }
+    Attribution & { id: string; language: string; version_title: string; translator: string | null; verification: string }
   >(TRANSLATIONS);
   const segments = await db().query<{ address: string; level: Segment["level"]; text: string; translations: Record<string, string> | null }>(
     `SELECT a.address::text AS address, a.level, t.content AS text, r.translations

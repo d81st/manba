@@ -1,13 +1,14 @@
 // Shared pieces of the Quran queries (internal to the module's server side).
 import "server-only";
+import type { Locale } from "@/shared/i18n/locale";
 import type { SearchResult, SuraSummary } from "../quran.types";
 
-// The published Russian translations in their reading order.
+// The published translations: Russian, then English, each in their reading order.
 export const TRANSLATIONS = `
-  SELECT v.id, v.title AS version_title, v.translator, v.verification, s.title, s.url, s.license, s.version
+  SELECT v.id, v.language, v.title AS version_title, v.translator, v.verification, s.title, s.url, s.license, s.version
   FROM text_versions v JOIN sources s ON s.id = v.source_id
-  WHERE v.work_id = 'quran' AND v.language = 'ru' AND v.kind = 'translation' AND v.status = 'published'
-  ORDER BY v.reading_order, v.created_at, v.id`;
+  WHERE v.work_id = 'quran' AND v.language IN ('ru', 'en') AND v.kind = 'translation' AND v.status = 'published'
+  ORDER BY v.language = 'ru' DESC, v.reading_order, v.created_at, v.id`;
 
 export const SURA_SUMMARY = `
   SELECT split_part(a.address::text, '.', 2)::int AS number,
@@ -26,18 +27,18 @@ export function toSummary(row: SummaryRow): SuraSummary {
   return { number: row.number, names: row.names, ayahs: row.ayahs, revelationPlace: row.revelation_place };
 }
 
-// One translation for each ayah: the first in the reading order.
-export const FIRST_TRANSLATION = `
-  SELECT m.address, m.content, mv.translator FROM texts m JOIN text_versions mv ON mv.id = m.version_id
+// One translation for each ayah: the first of that language in the reading order.
+export const firstTranslation = (language: Locale) => `
+  SELECT m.address, m.content, mv.translator, mv.language FROM texts m JOIN text_versions mv ON mv.id = m.version_id
   WHERE mv.id = (SELECT id FROM text_versions
-    WHERE work_id = 'quran' AND language = 'ru' AND kind = 'translation' AND status = 'published'
+    WHERE work_id = 'quran' AND language = '${language}' AND kind = 'translation' AND status = 'published'
     ORDER BY reading_order, created_at, id LIMIT 1)`;
 
 // Ayahs of the primary published Arabic version, with the sura name, the
 // standard-spelling text (another published original version) and the
-// translation beside them ("translations": address, content, translator).
+// translation beside them ("translations": address, content, translator, language).
 export const hits = (translations: string) => `
-  SELECT a.address::text AS address, t.content AS text, alt.content AS alt, tr.content AS translation, tr.translator,
+  SELECT a.address::text AS address, t.content AS text, alt.content AS alt, tr.content AS translation, tr.translator, tr.language,
          s.names->>'translit' AS sura_name, count(*) OVER () AS total
   FROM texts t
   JOIN addresses a ON a.address = t.address
@@ -58,6 +59,7 @@ export type HitRow = {
   alt: string | null;
   translation: string | null;
   translator: string | null;
+  language: string | null;
   sura_name: string;
   total: string;
 };
@@ -75,6 +77,7 @@ export function toResult(rows: HitRow[]): SearchResult {
         text: row.text,
         alt: row.alt,
         translation: row.translation,
+        translationLanguage: row.language,
         translator: row.translator,
       };
     }),

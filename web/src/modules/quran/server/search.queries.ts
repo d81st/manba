@@ -2,16 +2,17 @@ import "server-only";
 import { db } from "@/shared/db";
 import { matchConditions } from "@/shared/text/search-sql";
 import { SEARCH_LIMIT } from "../quran.constants";
+import type { Locale } from "@/shared/i18n/locale";
 import type { SearchResult } from "../quran.types";
-import { FIRST_TRANSLATION, type HitRow, hits, toResult } from "./quran.sql";
+import { firstTranslation, type HitRow, hits, toResult } from "./quran.sql";
 
 // An ayah matches when every pattern is found in any published original
 // Arabic version (Uthmani or standard spelling). "diacritics" picks the
-// vocalized search column.
-export async function searchText(patterns: string[], diacritics: boolean): Promise<SearchResult> {
+// vocalized search column, "language" the translation beside the ayah.
+export async function searchText(patterns: string[], diacritics: boolean, language: Locale): Promise<SearchResult> {
   const match = matchConditions("m", patterns, diacritics, 1, true);
   const { rows } = await db().query<HitRow>(
-    `${hits(FIRST_TRANSLATION)} AND a.address IN (
+    `${hits(firstTranslation(language))} AND a.address IN (
        SELECT m.address FROM texts m JOIN text_versions mv ON mv.id = m.version_id
        WHERE mv.work_id = 'quran' AND mv.language = 'ar' AND mv.kind = 'original'
          AND mv.status = 'published' AND ${match.sql})
@@ -21,15 +22,15 @@ export async function searchText(patterns: string[], diacritics: boolean): Promi
   return toResult(rows);
 }
 
-// Ayahs with a Russian translation that has every pattern (its search form,
+// Ayahs with a translation in that language that has every pattern (its search form,
 // plain-key.ts), each beside the first translation where they were found.
-export async function searchTranslation(patterns: string[]): Promise<SearchResult> {
+export async function searchTranslation(patterns: string[], language: Locale): Promise<SearchResult> {
   const match = matchConditions("m", patterns, false, 1, true);
   const { rows } = await db().query<HitRow>(
     `${hits(`
-       SELECT DISTINCT ON (m.address) m.address, m.content, mv.translator
+       SELECT DISTINCT ON (m.address) m.address, m.content, mv.translator, mv.language
        FROM texts m JOIN text_versions mv ON mv.id = m.version_id
-       WHERE mv.work_id = 'quran' AND mv.language = 'ru' AND mv.kind = 'translation'
+       WHERE mv.work_id = 'quran' AND mv.language = '${language}' AND mv.kind = 'translation'
          AND mv.status = 'published' AND ${match.sql}
        ORDER BY m.address, mv.reading_order, mv.created_at, mv.id`)} AND tr.address IS NOT NULL
      ORDER BY a.ordinal LIMIT ${SEARCH_LIMIT}`,
@@ -38,9 +39,9 @@ export async function searchTranslation(patterns: string[]): Promise<SearchResul
   return toResult(rows);
 }
 
-export async function getAyahs(sura: number, from: number, to: number): Promise<SearchResult> {
+export async function getAyahs(sura: number, from: number, to: number, language: Locale): Promise<SearchResult> {
   const { rows } = await db().query<HitRow>(
-    `${hits(FIRST_TRANSLATION)} AND a.address <@ $1::ltree
+    `${hits(firstTranslation(language))} AND a.address <@ $1::ltree
        AND split_part(a.address::text, '.', 3)::int BETWEEN $2 AND $3
      ORDER BY a.ordinal`,
     [`quran.${sura}`, from, to],

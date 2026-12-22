@@ -44,6 +44,13 @@ describe("markTranslation", () => {
     expect(translationWords(marked)).toBe(text);
   });
 
+  it("keeps a bracket at the end of a note", () => {
+    const text = "Абв[1] [где[2]] эж";
+    const marked = markTranslation(text, "[1] Пример [тут: 1]\n[2] Другой [там]");
+    expect(parseTranslation(marked).filter((p) => p.kind === "note").map((p) => p.text)).toEqual(["[1] Пример [тут: 1]", "[2] Другой [там]"]);
+    expect(translationWords(marked)).toBe(text);
+  });
+
   it("keeps curly brackets of the text and pairs of unlike brackets", () => {
     for (const text of ["Абв {где} эж", "Абв (где] эж"]) expect(translationWords(markTranslation(text, ""))).toBe(text);
   });

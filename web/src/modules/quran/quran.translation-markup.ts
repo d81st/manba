@@ -37,8 +37,10 @@ export function parseTranslation(content: string): TranslationPiece[] {
   let i = 0;
   while (i < content.length) {
     if (content.startsWith("[[", i)) {
-      const end = content.indexOf("]]", i + 2);
+      let end = content.indexOf("]]", i + 2);
       if (end > 0) {
+        // The note itself may end with a bracket: "[[… [Пример: 1]]]".
+        while (content[end + 2] === "]") end++;
         const mark = takeMark();
         pieces.push({ kind: "note", text: content.slice(i + 2, end).trim(), ...(mark && { mark }) });
         i = end + 2;
