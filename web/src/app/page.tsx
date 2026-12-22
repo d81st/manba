@@ -14,6 +14,7 @@ import {
   Network,
   Orbit,
   Scale,
+  Quote,
   ScrollText,
   MessagesSquare,
   SearchX,
@@ -59,6 +60,7 @@ const ICONS: Record<SectionKey, LucideIcon> = {
   timeline: History,
   tests: ListChecks,
   claims: BadgeHelp,
+  phrases: Quote,
   assistant: MessageCircleQuestion,
   notFound: SearchX,
   bookmarks: Bookmark,
@@ -82,6 +84,7 @@ const LINKS: Partial<Record<SectionKey, string>> = {
   timeline: "/history",
   tests: "/tests",
   claims: "/claims",
+  phrases: "/phrases",
   assistant: "/assistant",
   notFound: "/not-found-in-sources",
   bookmarks: "/bookmarks",
@@ -103,6 +106,7 @@ const LOOK_OF: Partial<Record<SectionKey, SectionName>> = {
   timeline: "history",
   tests: "tests",
   claims: "claims",
+  phrases: "phrases",
   assistant: "assistant",
   notFound: "notFound",
   bookmarks: "bookmarks",
@@ -110,7 +114,7 @@ const LOOK_OF: Partial<Record<SectionKey, SectionName>> = {
 };
 
 // The sections to look at and to play with: shown first, with their pictures.
-const EXPLORE: SectionKey[] = ["claims", "quranMap", "tests", "origins"];
+const EXPLORE: SectionKey[] = ["claims", "phrases", "quranMap", "tests"];
 
 export default function Home() {
   const names = t.home.sections;

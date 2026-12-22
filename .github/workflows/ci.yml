@@ -68,6 +68,10 @@ jobs:
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts t JOIN text_matches m USING (address, version_id) WHERE version_id LIKE '%.ru.hadeethenc-2-25-0'")" = 1539
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-1'")" = 104
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-2'")" = 13
+          # Every phrase of the game stands word for word in a translation of its address.
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM phrases p WHERE NOT EXISTS (
+            SELECT 1 FROM texts t JOIN text_versions v ON v.id = t.version_id AND v.language = 'ru' AND v.status = 'published'
+            WHERE t.address = p.address AND position(p.excerpt IN regexp_replace(replace(replace(t.content, '{[', ''), ']}', ''), '\s+', ' ', 'g')) > 0)")" = 0
           ! psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "$Q UPDATE texts SET content = 'x' WHERE address = 'quran.1.1'"
           ! psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "$Q DELETE FROM addresses WHERE address = 'quran.1.1'"
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id = 'bukhari.ar.tawq-najat'")" = 7401

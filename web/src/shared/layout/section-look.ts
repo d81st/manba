@@ -23,6 +23,7 @@ export const LOOKS = {
   galaxy: { motif: "orbits", tint: "overview", word: "المجرة" },
   assistant: { motif: "spring", tint: "work", word: "السؤال" },
   claims: { motif: "scales", tint: "work", word: "هل قيل؟" },
+  phrases: { motif: "pages", tint: "work", word: "من أين؟" },
   tests: { motif: "answers", tint: "work", word: "الاختبار" },
   debates: { motif: "talk", tint: "work", word: "المناظرة" },
   bookmarks: { motif: "ribbons", tint: "work", word: "العلامات" },

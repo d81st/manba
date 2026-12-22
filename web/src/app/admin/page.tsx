@@ -1,4 +1,4 @@
-import { BookA, Bug, CalendarRange, ClipboardCheck, Flag, Gavel, History, Link2, ListChecks, MessageCircleQuestion, Network, Scale, SearchX, UserCog, Users, Video } from "lucide-react";
+import { BookA, Bug, CalendarRange, ClipboardCheck, Flag, Gavel, History, Link2, ListChecks, MessageCircleQuestion, Network, Quote, Scale, SearchX, UserCog, Users, Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/shared/layout/page";
@@ -24,6 +24,7 @@ function sections() {
     { href: "/admin/findings", icon: SearchX, title: t.sections.findings, hint: t.sections.findingsHint },
     { href: "/admin/assistant", icon: MessageCircleQuestion, title: t.sections.assistant, hint: t.sections.assistantHint },
     { href: "/admin/claims", icon: Scale, title: t.sections.claims, hint: t.sections.claimsHint },
+    { href: "/admin/phrases", icon: Quote, title: t.sections.phrases, hint: t.sections.phrasesHint },
     { href: "/admin/sides", icon: Users, title: t.sections.sides, hint: t.sections.sidesHint },
     { href: "/admin/links", icon: Link2, title: t.sections.links, hint: t.sections.linksHint },
     { href: "/admin/videos", icon: Video, title: t.sections.videos, hint: t.sections.videosHint },

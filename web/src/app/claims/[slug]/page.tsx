@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ClaimAnswer, ClaimQuestion, RememberGuess, VERDICTS } from "@/modules/claims";
+import { ClaimAnswer, ClaimQuestion, VERDICTS } from "@/modules/claims";
 import { getClaim } from "@/modules/claims/server";
 import { getSession } from "@/shared/auth/auth";
 import { isDatabaseConfigured } from "@/shared/db";
+import { RememberGuess } from "@/shared/guess/guess-deck";
 import { activeLocale, getMessages } from "@/shared/i18n";
 import { Page } from "@/shared/layout/page";
 
@@ -48,7 +49,7 @@ async function OneClaim({ params, searchParams }: Pick<PageProps<"/claims/[slug]
   const chosen = VERDICTS.find((v) => v === guess) ?? null;
   return (
     <>
-      {chosen && <RememberGuess slug={claim.slug} right={chosen === claim.verdict} />}
+      {chosen && <RememberGuess game="claims" slug={claim.slug} right={chosen === claim.verdict} />}
       <ClaimAnswer claim={claim} guess={chosen} />
     </>
   );

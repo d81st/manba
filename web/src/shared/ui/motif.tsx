@@ -19,6 +19,7 @@ export type MotifName =
   | "voices"
   | "talk"
   | "scales"
+  | "pages"
   | "sieve"
   | "ribbons";
 
@@ -284,6 +285,23 @@ const DRAWINGS: Record<MotifName, () => React.ReactNode> = {
           <path d={`M${x - 42} ${y + 66}h84c-4 26 -20 34 -42 34s-38 -8 -42 -34z`} />
           {[0, 9, 18].map((d) => (
             <path key={d} d={`M${x - 24 + d / 2} ${y + 56 - d}h${48 - d}`} />
+          ))}
+        </g>
+      ))}
+    </>
+  ),
+  // Three open books: one of them has the phrase.
+  pages: () => (
+    <>
+      {[
+        [66, 150, -8],
+        [184, 74, 5],
+        [296, 156, -3],
+      ].map(([x, y, turn]) => (
+        <g key={x} transform={`translate(${x} ${y}) rotate(${turn})`}>
+          <path d="M0 -34C-14 -46 -38 -46 -54 -38V34C-38 26 -14 26 0 38C14 26 38 26 54 34V-38C38 -46 14 -46 0 -34ZM0 -34V38" />
+          {range(5).map((i) => (
+            <path key={i} d={`M-44 ${-24 + i * 11}C-32 ${-29 + i * 11} -18 ${-29 + i * 11} -9 ${-22 + i * 11}M44 ${-24 + i * 11}C32 ${-29 + i * 11} 18 ${-29 + i * 11} 9 ${-22 + i * 11}`} />
           ))}
         </g>
       ))}

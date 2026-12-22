@@ -8,6 +8,7 @@ import { originsAdminEn, originsEn } from "@/modules/origins/i18n";
 import { siraAdminEn, siraEn } from "@/modules/sira/i18n";
 import { assistantAdminEn, assistantEn } from "@/modules/assistant/i18n";
 import { claimsAdminEn, claimsEn } from "@/modules/claims/i18n";
+import { phrasesAdminEn, phrasesEn } from "@/modules/phrases/i18n";
 import { quranEn } from "@/modules/quran/i18n";
 import { hadithAdminEn, hadithEn } from "@/modules/hadith/i18n";
 import { libraryEn } from "@/modules/library/i18n";
@@ -52,6 +53,15 @@ export const en: Messages = {
   ...quranEn,
   ...assistantEn,
   ...claimsEn,
+  ...phrasesEn,
+  guess: {
+    score: "Guessed {right} of {answered}",
+    scoreHint: "The score is kept only in this browser.",
+    restart: "Start again",
+    finished: "You have answered everything.",
+    guessed: "guessed",
+    missed: "not guessed",
+  },
   ...siraEn,
   ...originsEn,
   ...historyEn,
@@ -102,6 +112,7 @@ export const en: Messages = {
     ...hadithAdminEn,
     ...assistantAdminEn,
     ...claimsAdminEn,
+    ...phrasesAdminEn,
     ...siraAdminEn,
     ...originsAdminEn,
     ...historyAdminEn,
@@ -138,6 +149,8 @@ export const en: Messages = {
       findingsHint: "Leads from outside (a post, a video) with a text attributed to a source: check it against the primary source — confirmed or not found.",
       claims: "Is it true that…",
       claimsHint: "Claims about Islam and where they stand: in the Quran, in the hadith or nowhere.",
+      phrases: "Where is this phrase from?",
+      phrasesHint: "Phrases from the Quran, the hadith and the Bible word for word: view, edit, publish.",
       assistant: "Assistant",
       assistantHint: "Prepared answers to common questions, synonyms, and questions with no answer yet.",
       videos: "Videos",
@@ -236,6 +249,7 @@ export const en: Messages = {
       science: "Scholars from the biographies, and disputed “scientific ayahs” — kept apart.",
       timeline: "Events by year. A date is the words of a source.",
       claims: "Guess where it is said and see the texts themselves.",
+      phrases: "The Quran, a hadith or the Bible? Guess, then read the whole passage.",
       tests: "A question on a passage. After the answer, the texts themselves are shown.",
       assistant: "Recognises a question and shows what the sources say.",
       notFound: "Leads that were checked against a source and were not found there.",
@@ -257,6 +271,7 @@ export const en: Messages = {
       science: "Islam and science",
       timeline: "Timeline",
       claims: "Is it true that…",
+      phrases: "Where is this phrase from?",
       tests: "Tests",
       assistant: "Source assistant",
       notFound: "Not found in the sources",

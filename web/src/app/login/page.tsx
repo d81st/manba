@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { getMessages } from "@/shared/i18n";
 import { LanguageSwitch } from "@/shared/layout/language-switch";
 import { LoginForm } from "@/modules/accounts";
-import { ForgetGuesses } from "@/modules/claims";
+import { ForgetGuesses } from "@/shared/guess/guess-deck";
 
 const t = getMessages();
 

@@ -6,4 +6,4 @@ export type * from "./claims.types";
 
 export { ClaimAnswer } from "./components/claim-answer";
 export { claimPath, ClaimQuestion } from "./components/claim-question";
-export { ClaimsDeck, ClaimScore, ForgetGuesses, RememberGuess } from "./components/claims-deck";
+export { ClaimsDeck } from "./components/claims-deck";

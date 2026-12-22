@@ -8,6 +8,7 @@ import { originsAdminRu, originsRu } from "@/modules/origins/i18n";
 import { siraAdminRu, siraRu } from "@/modules/sira/i18n";
 import { assistantAdminRu, assistantRu } from "@/modules/assistant/i18n";
 import { claimsAdminRu, claimsRu } from "@/modules/claims/i18n";
+import { phrasesAdminRu, phrasesRu } from "@/modules/phrases/i18n";
 import { quranRu } from "@/modules/quran/i18n";
 import { hadithAdminRu, hadithRu } from "@/modules/hadith/i18n";
 import { libraryRu } from "@/modules/library/i18n";
@@ -52,6 +53,15 @@ export const ru = {
   ...quranRu,
   ...assistantRu,
   ...claimsRu,
+  ...phrasesRu,
+  guess: {
+    score: "Угадано {right} из {answered}",
+    scoreHint: "Счёт хранится только в этом браузере.",
+    restart: "Начать заново",
+    finished: "Вы ответили на всё.",
+    guessed: "угадано",
+    missed: "не угадано",
+  },
   ...siraRu,
   ...originsRu,
   ...historyRu,
@@ -102,6 +112,7 @@ export const ru = {
     ...hadithAdminRu,
     ...assistantAdminRu,
     ...claimsAdminRu,
+    ...phrasesAdminRu,
     ...siraAdminRu,
     ...originsAdminRu,
     ...historyAdminRu,
@@ -138,6 +149,8 @@ export const ru = {
       findingsHint: "Наводки извне (пост, видео) с текстом, который приписывают источнику: проверить по первоисточнику — подтверждено или не найдено.",
       claims: "Правда ли, что…",
       claimsHint: "Утверждения об исламе и вывод, где они стоят: в Коране, в хадисах или нигде.",
+      phrases: "Откуда эта фраза?",
+      phrasesHint: "Фразы из Корана, хадисов и Библии слово в слово: просмотр, правка, публикация.",
       assistant: "Ассистент",
       assistantHint: "Готовые ответы на частые вопросы, синонимы и вопросы, на которые ответа пока нет.",
       videos: "Видео",
@@ -236,6 +249,7 @@ export const ru = {
       science: "Учёные по биографиям и спорные «научные аяты» — отдельно.",
       timeline: "События по годам. Дата — слова источника.",
       claims: "Угадайте, где это сказано, и увидите сами тексты.",
+      phrases: "Коран, хадис или Библия? Угадайте и прочитайте место целиком.",
       tests: "Вопрос по фрагменту. После ответа видны сами тексты.",
       assistant: "Узнаёт вопрос и показывает, что сказано в источниках.",
       notFound: "Наводки, которые сверили с источником и там не нашли.",
@@ -257,6 +271,7 @@ export const ru = {
       science: "Ислам и наука",
       timeline: "Историческая линия",
       claims: "Правда ли, что…",
+      phrases: "Откуда эта фраза?",
       tests: "Тесты",
       assistant: "Ассистент по источникам",
       notFound: "Не найдено в источниках",
