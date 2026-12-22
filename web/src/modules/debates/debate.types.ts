@@ -28,6 +28,7 @@ export type DebateQuote = {
   shia: number | null;
   translation: string | null; // of an ayah, with its markup
   translationLanguage: string;
+  translator: string | null;
 };
 
 export type MoveRow = {

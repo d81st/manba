@@ -60,6 +60,17 @@ export async function getAyahTranslations(addresses: string[], language: Locale)
   return new Map(rows.map((row) => [row.address, row.content]));
 }
 
+// Whose translation getAyahTranslations gives.
+export async function getAyahTranslator(language: Locale): Promise<string | null> {
+  const { rows } = await db().query<{ name: string }>(
+    `SELECT coalesce(translator, title) AS name FROM text_versions
+     WHERE work_id = 'quran' AND language = $1 AND kind = 'translation' AND status = 'published'
+     ORDER BY reading_order, created_at, id LIMIT 1`,
+    [language],
+  );
+  return rows[0]?.name ?? null;
+}
+
 // ============ Map ============
 
 // Addresses ("2:255") of every ayah matching a text search, without a limit.

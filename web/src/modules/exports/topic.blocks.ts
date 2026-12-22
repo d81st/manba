@@ -1,8 +1,11 @@
 import type { Messages } from "@/shared/i18n";
 import type { PublicTopic } from "@/modules/topics";
+import { markText } from "@/modules/translations";
 import { ayahBlocks, hadithBlocks, headingsAt, note, para, sourceBlocks } from "./common.blocks";
 import { paragraphs } from "./export.inline";
 import type { Block, CitedWork, DocumentMeta } from "./export.types";
+
+const quotesNote = (m: Messages) => note(`${m.translations.ofQuotes}: ${markText()}`);
 
 // A topic as the blocks of a document, in the order of its page: the texts in
 // full, the circumstances, the versions side by side, the positions of every
@@ -62,6 +65,7 @@ export function topicBody(topic: PublicTopic, m: Messages, depth = 0): Block[] {
   if (hasCircumstances) {
     out.push(h(1, t.circumstances));
     for (const p of paragraphs(topic.circumstances)) out.push(para(p));
+    if (topic.circumstancesTranslated) out.push(quotesNote(m));
     if (topic.circumstancesRefs.length || topic.circumstancesHadiths.length) {
       out.push(h(3, t.circumstancesTexts));
       out.push(...ayahBlocks(topic.circumstancesRefs), ...hadithBlocks(topic.circumstancesHadiths, m));
@@ -87,6 +91,7 @@ export function topicBody(topic: PublicTopic, m: Messages, depth = 0): Block[] {
     for (const position of side.positions) {
       out.push(h(3, `${position.holder} — ${recognitions[position.recognition] ?? position.recognition}`));
       for (const p of paragraphs(position.text)) out.push(para(p));
+      if (position.quotesTranslated) out.push(quotesNote(m));
       out.push(...ayahBlocks(position.refs), ...hadithBlocks(position.hadiths, m));
       if (position.sourceNote) out.push(note(`${t.sourceNote}: ${position.sourceNote}`));
     }

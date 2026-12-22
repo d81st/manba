@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatRefs } from "@/shared/addresses/refs";
 import { getMessages } from "@/shared/i18n";
 import { TranslationText } from "@/modules/quran";
+import { TranslationMark } from "@/modules/translations";
 import { Badge } from "@/shared/ui/badge";
 import type { DebateQuote, MoveRow } from "../debate.types";
 import { placeHref, treeOf, type TreeNode } from "../debate.rules";
@@ -53,7 +54,7 @@ function Move({
               {node.quote.cut && <p className="text-xs text-muted-foreground">{t.fullText}</p>}
               {node.quote.translation && (
                 <p className="mt-2 text-sm leading-relaxed" lang={node.quote.translationLanguage}>
-                  <span className="text-muted-foreground">{t.translation}: </span>
+                  <TranslationMark by={node.quote.translator ?? t.translation} className="me-2" />
                   <TranslationText content={node.quote.translation} />
                 </p>
               )}

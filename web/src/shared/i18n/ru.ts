@@ -13,6 +13,7 @@ import { phrasesAdminRu, phrasesRu } from "@/modules/phrases/i18n";
 import { quranRu } from "@/modules/quran/i18n";
 import { hadithAdminRu, hadithRu } from "@/modules/hadith/i18n";
 import { libraryRu } from "@/modules/library/i18n";
+import { translationsRu } from "@/modules/translations/i18n";
 import { accountsAdminRu, accountsRu } from "@/modules/accounts/i18n";
 import { bookmarksRu } from "@/modules/bookmarks/i18n";
 import { galaxyRu } from "@/modules/galaxy/i18n";
@@ -50,6 +51,7 @@ export const ru = {
   },
   ...accountsRu,
   ...libraryRu,
+  ...translationsRu,
   ...hadithRu,
   ...quranRu,
   ...assistantRu,

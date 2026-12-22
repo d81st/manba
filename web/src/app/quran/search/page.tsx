@@ -12,6 +12,7 @@ import { acquireHeavyForSession } from "@/shared/load-session";
 import { highlight, highlightPlain, likePatterns, parseQuery } from "@/shared/addresses/quran-query";
 import { latinKey, plainKey } from "@/shared/text/plain-key";
 import { QuranNav, SEARCH_LIMIT, SearchForm, type SearchResult, translationPlain, TranslationText } from "@/modules/quran";
+import { TranslationMark } from "@/modules/translations";
 import { getAyahs, searchText, searchTranslation } from "@/modules/quran/server";
 
 const messages = getMessages();
@@ -121,7 +122,7 @@ async function Results({ parsed }: { parsed: ReturnType<typeof parseQuery> }) {
               </p>
               {hit.translation && (
                 <p className="leading-relaxed" lang={hit.translationLanguage ?? undefined}>
-                  {hit.translator && <span className="me-2 text-xs font-medium text-muted-foreground">{hit.translator}</span>}
+                  {hit.translator && <TranslationMark by={hit.translator} className="me-2" />}
                   {translationWords.length ? (
                     // Plain text when its words are marked: the markup would split them.
                     highlightPlain(

@@ -113,7 +113,7 @@ export function docxBody(blocks: Block[]): string {
             p('<w:bidi/><w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/>', run({ text, arabic: true }, FRAGMENT, block.muted, block.script === "hebrew")),
           );
         }
-        if (block.translation) out.push(p(spacing(0, 120), run({ text: block.translation }, BODY, true)));
+        for (const text of block.translation?.split("\n") ?? []) out.push(p(spacing(0, 120), run({ text }, BODY, true)));
         break;
       case "pageBreak":
         newPage = true;

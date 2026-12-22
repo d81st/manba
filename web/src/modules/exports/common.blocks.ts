@@ -1,4 +1,5 @@
 import type { HadithRef } from "@/modules/hadith";
+import { markText } from "@/modules/translations";
 import type { Messages } from "@/shared/i18n";
 import { splitArabic } from "./export.inline";
 import type { Block, CitedWork, HeadingLevel } from "./export.types";
@@ -25,6 +26,13 @@ export function ayahBlocks(ayahs: Ayah[], muted = false): Block[] {
   return ayahs.map((a) => ({ kind: "fragment", ref: `${a.sura}:${a.ayah} · ${a.suraName}`, text: a.text, muted }));
 }
 
+// The translation under its text: whose it is, with the place and the version
+// of a published one, then its words and the note.
+function translationText({ text, url, version, note }: NonNullable<HadithRef["items"][number]["translation"]>, m: Messages): string {
+  const mark = url ? `${markText("HadeethEnc.com")} ${version ?? ""} (${url})` : markText();
+  return [`${mark}:`, text, ...(note ? [`${m.hadith.translation.note}: ${note}`] : [])].join("\n");
+}
+
 // Texts of a hadith or a page of a book; when the site shows only the first
 // few of them, the file says how many more there are, as the page does.
 export function hadithBlocks(hadiths: HadithRef[], m: Messages): Block[] {
@@ -37,6 +45,7 @@ export function hadithBlocks(hadiths: HadithRef[], m: Messages): Block[] {
           ? `${h.title} · ${m.exports.variant} ${i + 1}`
           : h.title,
       text: item.text,
+      ...(item.translation && { translation: translationText(item.translation, m) }),
     }));
     if (h.more > 0) out.push(note(`${h.title}: ${m.exports.moreTexts.replace("{count}", String(h.more))}`));
     return out;

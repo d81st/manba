@@ -24,7 +24,7 @@ test.describe("reading", () => {
     ],
     "the encyclopedia and the admin panel": [
       "/topics", "/glossary", "/sira", "/sira/timeline", "/sira/people", "/history", "/origins",
-      "/science", "/paths", "/claims", "/phrases", "/tests", "/assistant", "/knowledge", "/galaxy", "/bookmarks", "/debates", "/not-found-in-sources", "/admin",
+      "/science", "/translations", "/paths", "/claims", "/phrases", "/tests", "/assistant", "/knowledge", "/galaxy", "/bookmarks", "/debates", "/not-found-in-sources", "/admin",
       "/admin/reports", "/admin/errors", "/admin/topics", "/admin/debates", "/admin/paths", "/admin/claims", "/admin/phrases",
     ],
   };
@@ -239,7 +239,7 @@ test.describe("reading", () => {
     await page.goto("/hadith/bukhari/13");
     const row = page.locator("li:target");
     await expect(row.locator("p[lang=ru]")).not.toBeEmpty();
-    await expect(row.getByRole("link", { name: "HadeethEnc.com" })).toHaveAttribute("href", /hadeethenc\.com\/ru\/browse\/hadith\/\d+/);
+    await expect(row.getByRole("link", { name: "Открыть этот хадис на HadeethEnc.com" })).toHaveAttribute("href", /hadeethenc\.com\/ru\/browse\/hadith\/\d+/);
     await page.goto(`/hadith/search?q=${encodeURIComponent("намерения")}`);
     const hit = page.locator("main li.long-row").first();
     await expect(hit.locator("p[lang=ar]")).not.toBeEmpty();
@@ -264,7 +264,7 @@ test.describe("reading", () => {
     const row = page.locator("li:target");
     await expect(row.locator("p[lang=ru]").first()).toContainText("семи харфов");
     await expect(row).toContainText("Примечание: Харф");
-    await expect(row).toContainText("Перевод рабочий, специалистом не проверен");
+    await expect(row).toContainText("Рабочий перевод · Claude (ИИ) · специалистом не проверен");
     await expect(row.getByRole("link", { name: "HadeethEnc.com" })).toHaveCount(0);
   });
 

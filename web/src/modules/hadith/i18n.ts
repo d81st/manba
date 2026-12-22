@@ -30,9 +30,8 @@ export const hadithRu = {
       closeHint: "Перевод сделан по близкой записи того же хадиса от того же сподвижника. Процент — сколько арабских слов у неё общих с этим текстом.",
       translated: "с переводом: {count}",
       note: "Примечание",
-      working: "Перевод рабочий, специалистом не проверен",
-      workingHint: "Готового перевода с правами на него нет. Опора — арабский текст; слова в квадратных скобках добавлены для ясности.",
-      workingAbout: "Часть хадисов переведена для этого сайта: такой перевод рабочий, специалист его не проверял, и об этом сказано под ним.",
+      open: "Открыть этот хадис на HadeethEnc.com",
+      workingAbout: "Часть хадисов переведена для этого сайта: такой перевод рабочий, специалист его не проверял, и над ним стоит метка «Рабочий перевод».",
       about:
         "Переведены избранные хадисы, а не весь сборник. Перевод взят без изменений; он передаёт слова хадиса без цепочки передатчиков и без замечаний составителя. К номерам переводы привязаны автоматически, по арабскому тексту и имени сподвижника; человек эти пары ещё не проверял. HadeethEnc.com — суннитская энциклопедия.",
     },
@@ -141,9 +140,8 @@ export const hadithEn: typeof hadithRu = {
       closeHint: "The translation is of a close record of the same hadith from the same companion. The percentage is how many Arabic words it has in common with this text.",
       translated: "translated: {count}",
       note: "Note",
-      working: "A working translation, not checked by a specialist",
-      workingHint: "There is no published translation of it with the rights to use. The Arabic text is what counts; the words in square brackets are added for clarity.",
-      workingAbout: "Some hadiths were translated for this site: such a translation is a working one, no specialist has checked it, and it says so below the text.",
+      open: "Open this hadith on HadeethEnc.com",
+      workingAbout: "Some hadiths were translated for this site: such a translation is a working one, no specialist has checked it, and the label above it says so.",
       about:
         "Selected hadiths are translated, not the whole collection. The translation is taken unchanged; it gives the words of the hadith without the chain of transmitters and without the compiler's remarks. The translations were matched to the numbers automatically, by the Arabic text and the companion's name; no person has checked these pairs yet. HadeethEnc.com is a Sunni encyclopedia.",
     },

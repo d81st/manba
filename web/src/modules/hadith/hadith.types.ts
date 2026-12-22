@@ -33,10 +33,11 @@ export type Collection = {
 export type SimilarText = { label: string; href: string; share: number; checked: boolean };
 
 // A Russian translation as its source prints it. "share": how much of the
-// Arabic printed there is in common with ours (1 = the same words). A working
+// Arabic printed there is in common with ours (1 = the same words). "version": of
+// its source. A working
 // translation is the project's own (docs/TRANSLATION.md): it has no page of
 // its own, and may have a note about its words.
-export type HadithTranslationText = { text: string; url: string | null; share: number; working: boolean; note: string | null };
+export type HadithTranslationText = { text: string; url: string | null; share: number; working: boolean; note: string | null; version: string | null };
 
 export type BookHadith = {
   path: number[]; // the address after the work id: [3951], [8, 2], [4, 60, 3]

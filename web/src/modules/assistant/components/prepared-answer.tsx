@@ -2,6 +2,7 @@ import { ArrowRight, HeartHandshake, Scale } from "lucide-react";
 import Link from "next/link";
 import { HadithTranslation } from "@/modules/hadith";
 import { TranslationText } from "@/modules/quran";
+import { TranslationMark } from "@/modules/translations";
 import { getMessages, plural } from "@/shared/i18n";
 import { Badge } from "@/shared/ui/badge";
 import { Reveal } from "@/shared/ui/reveal";
@@ -145,12 +146,15 @@ function Text({ hit, quran }: { hit: SourceHit; quran: boolean }) {
         {hit.text}
       </p>
       {hit.translation && (
-        <p lang={hit.translationLanguage ?? undefined}>
-          <TranslationText content={hit.translation} />
-        </p>
+        <div className="space-y-1.5">
+          <TranslationMark by={hit.translator} />
+          <p lang={hit.translationLanguage ?? undefined}>
+            <TranslationText content={hit.translation} />
+          </p>
+        </div>
       )}
       {hit.hadithTranslation && (
-        <HadithTranslation translation={hit.hadithTranslation} className={hit.hadithTranslation.text.length > LONG ? "[&>p:first-child]:line-clamp-[16]" : undefined} />
+        <HadithTranslation translation={hit.hadithTranslation} className={hit.hadithTranslation.text.length > LONG ? "[&>p[data-text]]:line-clamp-[16]" : undefined} />
       )}
       {(hit.hadithTranslation?.text.length ?? 0) > LONG && (
         <p className="text-sm">

@@ -42,6 +42,7 @@ const topic: PublicTopic = {
   circumstancesRefs: [],
   circumstancesHadiths: [],
   circumstancesQuotes: {},
+  circumstancesTranslated: false,
   versions: null,
   events: [],
   places: [],
@@ -53,7 +54,7 @@ const topic: PublicTopic = {
     {
       title: "Сторона А",
       positions: [
-        { side: "Сторона А", holder: "Учёный", recognition: "tradition", text: "Текст позиции.", sourceNote: "", refs: [], hadiths: [], quotes: {} },
+        { side: "Сторона А", holder: "Учёный", recognition: "tradition", text: "Текст позиции.", sourceNote: "", refs: [], hadiths: [], quotes: {}, quotesTranslated: false },
       ],
     },
   ],

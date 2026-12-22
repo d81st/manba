@@ -1,4 +1,5 @@
 import "server-only";
+import { getQuoteTranslations } from "@/modules/translations/server";
 import { db } from "@/shared/db";
 import { parseRefs } from "@/shared/addresses/refs";
 import { arabicQuotes } from "@/shared/content/quote-match";
@@ -22,7 +23,7 @@ import { LOCALE, SUMMARY } from "./topic.sql";
 // «Что проверить»: the drafts waiting for a check and the checklist of one topic.
 
 export type ReviewRef = { label: string; href: string };
-export type ReviewQuote = { quote: string; href: string | null };
+export type ReviewQuote = { quote: string; href: string | null; translation: string | null };
 export type ReviewEntry = ReviewItem & {
   state: ReviewState;
   check: ReviewCheck | null;
@@ -174,9 +175,10 @@ export async function getTopicReview(id: number): Promise<TopicReview | null> {
       addresses: parseRefs(p.refs).addresses,
     };
   });
-  const links = await quoteLinks(
-    bodies.map((b) => ({ text: b.text, addresses: b.addresses })),
-  );
+  const [links, russian] = await Promise.all([
+    quoteLinks(bodies),
+    getQuoteTranslations(bodies),
+  ]);
 
   const entries: ReviewEntry[] = items.map((item, i) => {
     const check = checks.get(item.key) ?? null;
@@ -208,6 +210,7 @@ export async function getTopicReview(id: number): Promise<TopicReview | null> {
       quotes: arabicQuotes(bodies[i].text).map((quote) => ({
         quote,
         href: links[i][quote] ?? null,
+        translation: russian[i][quote] ?? null,
       })),
     };
   });

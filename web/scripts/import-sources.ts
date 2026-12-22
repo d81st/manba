@@ -2333,6 +2333,7 @@ const WORKING = [
   { part: 1, name: "hadith.tsv", title: "первая часть", reason: "Рабочие переводы хадисов из подборок ассистента, с пометкой (решение автора 22.12.2026)" },
   { part: 2, name: "hadith-2.tsv", title: "вторая часть", reason: "Рабочие переводы хадисов раздела «Правда ли, что…», с пометкой (решение автора 22.12.2026)" },
   { part: 3, name: "hadith-3.tsv", title: "третья часть", reason: "Рабочие переводы хадисов раздела «Путь за 5 минут», с пометкой (решение автора 22.12.2026)" },
+  { part: 4, name: "hadith-4.tsv", title: "четвёртая часть", reason: "Рабочие переводы текстов темы «Последняя болезнь пророка», с пометкой (решение автора 22.12.2026)" },
 ].map(({ part, name, title, reason }) => ({
   key: `working:ru:hadith-${part}`,
   name,
@@ -2416,8 +2417,48 @@ const DRAFTS_AFTER_IMPORT = [
   "096_topic_sira_events.sql",
   "097_topic_places.sql",
   "098_gharaniq_draft.sql",
-  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql",
+  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql", "126_last_illness_words.sql",
 ];
+
+// The Russian of the Arabic quotations of topics (docs/TRANSLATION.md). The
+// whole file is one batch: a new key replaces every row with the file's.
+const QUOTES_KEY = "working:ru:quotes:1";
+
+async function importQuoteTranslations(client: pg.Client) {
+  const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [QUOTES_KEY]);
+  if (done.rowCount) {
+    console.log(`Import skipped: ${QUOTES_KEY} is already loaded.`);
+    return;
+  }
+  const rows = readFileSync(join(DATA_DIR, "working-ru", "quotes.tsv"), "utf8").split("\n").filter(Boolean).map((line, i) => {
+    const [address, quote, content] = line.split("\t");
+    if (!/^[a-z_]+(\.\d+)+$/.test(address) || !quote || !content) throw new Error(`quotes.tsv:${i + 1}: not "address, quotation, translation"`);
+    return { address, quote, content };
+  });
+  await client.query("BEGIN");
+  try {
+    await client.query(
+      "INSERT INTO import_batches (key, source_id, actor, summary) VALUES ($1, 'manba.working', 'import:working', $2)",
+      [QUOTES_KEY, json({ quotes: rows.length })],
+    );
+    await client.query("DELETE FROM quote_translations");
+    // Only a quotation that stands in the Arabic text word for word.
+    const added = await client.query(
+      `INSERT INTO quote_translations (address, quote, content, source_id)
+       SELECT r.address::extensions.ltree, r.quote, r.content, 'manba.working'
+       FROM jsonb_to_recordset($1::jsonb) AS r(address text, quote text, content text)
+       WHERE EXISTS (SELECT 1 FROM texts t JOIN text_versions v ON v.id = t.version_id AND v.is_primary AND v.language = 'ar'
+                     WHERE t.address = r.address::extensions.ltree AND position(r.quote IN t.content) > 0)`,
+      [json(rows)],
+    );
+    if (added.rowCount !== rows.length) throw new Error(`quotes.tsv: ${rows.length - added.rowCount!} quotations are not in their texts`);
+    await client.query("COMMIT");
+    console.log(`Import done: ${QUOTES_KEY} (${rows.length} quotations).`);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
+}
 
 async function applyDraftsAfterImport(client: pg.Client) {
   for (const name of DRAFTS_AFTER_IMPORT) {
@@ -2461,6 +2502,7 @@ async function main() {
     for (const tr of [SABLUKOV, ...QURANENC]) await importQuranTranslation(client, tr);
     await importHadeethenc(client);
     for (const src of WORKING) await importWorking(client, src);
+    await importQuoteTranslations(client);
   } finally {
     await client.end();
   }

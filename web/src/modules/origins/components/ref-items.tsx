@@ -3,8 +3,10 @@ import { getMessages } from "@/shared/i18n";
 import type { RefItem } from "../parallel.types";
 import { cn } from "@/shared/ui/utils";
 import { HadithRefList } from "@/modules/hadith";
+import { TranslationMark } from "@/modules/translations";
 
 const t = getMessages().external;
+const { synodal } = getMessages().translations;
 
 // Passages of a link, each in full: ayahs, hadiths and pages of books, and
 // verses of another religion's text with the translation beside the original.
@@ -37,6 +39,7 @@ export function RefItems({ items, className }: { items: RefItem[]; className?: s
             <Link href={item.href} className="text-xs tabular-nums text-muted-foreground no-underline">
               {item.label}
             </Link>
+            {item.verses.some((v) => v.translation) && <TranslationMark by={synodal} className="ms-2" />}
             <div className="mt-1 space-y-3">
               {item.verses.map((v) => (
                 <div key={v.address} className="grid gap-2 md:grid-cols-2 md:gap-6">

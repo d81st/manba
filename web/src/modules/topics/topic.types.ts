@@ -56,6 +56,8 @@ export type PublicPosition = {
   hadiths: HadithRef[];
   // Arabic quotations of the text -> the page of the fragment each was found in.
   quotes: QuoteLinks;
+  // The Russian of some of them stands in the text, after each (working translation).
+  quotesTranslated: boolean;
 };
 
 export type QuoteLinks = Record<string, string>;
@@ -89,6 +91,7 @@ export type PublicTopic = TopicSummary & {
   circumstancesRefs: TopicAyah[];
   circumstancesHadiths: HadithRef[];
   circumstancesQuotes: QuoteLinks;
+  circumstancesTranslated: boolean;
   versions: TopicVersions | null;
   // Events of the Prophet's life the topic is about (topic_sira_events), with their dates.
   events: SiraEvent[];

@@ -2,6 +2,7 @@ import { LinkedParagraphs, LinkedText } from "@/shared/content/linked-text";
 import { getMessages, plural } from "@/shared/i18n";
 import { Reveal } from "@/shared/ui/reveal";
 import type { PublicTopic } from "../../topic.types";
+import { QuotesMark } from "./quotes-mark";
 import { SectionHeading } from "./section-heading";
 import { AyahList } from "@/modules/quran";
 import { HadithRefList } from "@/modules/hadith";
@@ -18,6 +19,7 @@ export function CircumstancesSection({ topic }: { topic: PublicTopic }) {
     <section id="circumstances" className="scroll-mt-4">
       <SectionHeading>{t.circumstances}</SectionHeading>
       {circumstances && <LinkedParagraphs text={circumstances} quotes={topic.circumstancesQuotes} quoteTitle={t.quoteLink} />}
+      {topic.circumstancesTranslated && <QuotesMark />}
       {/* The paragraph stays in view (no text without its context); the passages
           it cites, in full, open on request. */}
       {(circumstancesRefs.length > 0 || circumstancesHadiths.length > 0) && (

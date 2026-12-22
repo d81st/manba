@@ -14,6 +14,7 @@ const ref = (section: AnswerSection, address: string, translation: string | null
     text: "",
     translation,
     translationLanguage: "ru",
+    translator: null,
     hadithTranslation: null,
     level: 1,
     canon: address.startsWith("quran") ? "common" : address.startsWith("kafi") ? "shia" : "sunni",

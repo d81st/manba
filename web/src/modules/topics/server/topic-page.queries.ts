@@ -18,6 +18,8 @@ import { LOCALE, SUMMARY, type RefRole } from "./topic.sql";
 import { getEventsForTopic, getSiraData } from "@/modules/sira/server";
 import type { SiraPlace } from "@/modules/sira";
 import { getHadithRefs } from "@/modules/hadith/server";
+import { withQuoteTranslations } from "@/modules/translations";
+import { getQuoteTranslations } from "@/modules/translations/server";
 import { bookPath, formatBookRef, isBook } from "@/shared/addresses/book-query";
 import { formatHadithRef, hadithPath } from "@/shared/addresses/hadith-query";
 import { arabicQuotes, withHighlight } from "@/shared/content/quote-match";
@@ -288,6 +290,7 @@ export async function getPublishedTopic(
       refs: refsOf("position", String(p.id)),
       hadiths: hadithsOf("position", String(p.id)),
       quotes: {},
+      quotesTranslated: false,
     };
     positionItems.push({
       position,
@@ -298,7 +301,7 @@ export async function getPublishedTopic(
     else sides.push({ id: p.side_id, title: p.side, positions: [position] });
   }
 
-  const [circumstancesQuotes, ...positionQuotes] = await quoteLinks([
+  const quoted = [
     {
       text: topic.circumstances,
       addresses: [...refsFor("circumstances", null), ...refsFor("main", null)],
@@ -307,10 +310,14 @@ export async function getPublishedTopic(
       text: position.text,
       addresses,
     })),
-  ]);
-  positionItems.forEach(
-    ({ position }, k) => (position.quotes = positionQuotes[k]),
-  );
+  ];
+  const [[circumstancesQuotes, ...positionQuotes], [circumstancesRu, ...positionRu]] =
+    await Promise.all([quoteLinks(quoted), getQuoteTranslations(quoted)]);
+  positionItems.forEach(({ position }, k) => {
+    position.quotes = positionQuotes[k];
+    position.text = withQuoteTranslations(position.text, positionRu[k]);
+    position.quotesTranslated = Object.keys(positionRu[k]).length > 0;
+  });
 
   const terms = await db().query(
     `SELECT t.slug, x.translation FROM topic_terms r
@@ -358,6 +365,8 @@ export async function getPublishedTopic(
 
   return {
     ...topic,
+    circumstances: withQuoteTranslations(topic.circumstances, circumstancesRu),
+    circumstancesTranslated: Object.keys(circumstancesRu).length > 0,
     support,
     main,
     mainHadiths: hadithsOf("main"),

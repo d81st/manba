@@ -10,6 +10,7 @@ import { isDatabaseConfigured } from "@/shared/db";
 import { EXTERNAL_WORKS, externalBook, isExternal } from "@/shared/addresses/external";
 import { cn } from "@/shared/ui/utils";
 import { getExternalChapter } from "@/modules/library/server";
+import { TranslationMark } from "@/modules/translations";
 
 const messages = getMessages();
 const t = messages.external;
@@ -61,7 +62,12 @@ async function Chapter({ params }: Pick<PageProps<"/external/[work]/[book]/[chap
           </span>
         )}
       </header>
-      {data.hasTranslation && <p className="mt-2 text-xs text-muted-foreground">{t.translationNote}</p>}
+      {data.hasTranslation && (
+        <div className="mt-2">
+          <TranslationMark by={messages.translations.synodal} />
+          <p className="mt-1.5 text-xs text-muted-foreground">{t.translationNote}</p>
+        </div>
+      )}
       <div className="mt-3">{pager}</div>
       <ol className="mt-3 border-t">
         {data.verses.map((v) => (

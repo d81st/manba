@@ -10,6 +10,7 @@ import { Examples } from "./ask-form";
 import { BooksFound } from "./books-found";
 import { HadithTranslation } from "@/modules/hadith";
 import { TranslationText } from "@/modules/quran";
+import { TranslationMark } from "@/modules/translations";
 
 const t = getMessages().assistant;
 
@@ -167,9 +168,12 @@ function SourceList({ hits }: { hits: SourceHit[] }) {
               {s.text.length > 700 ? `${s.text.slice(0, 700).replace(/\s+\S*$/, "")} …` : s.text}
             </p>
             {s.translation && (
-              <p className="text-sm" lang={s.translationLanguage ?? undefined}>
-                <TranslationText content={s.translation} />
-              </p>
+              <div className="space-y-1.5 text-sm">
+                <TranslationMark by={s.translator} />
+                <p lang={s.translationLanguage ?? undefined}>
+                  <TranslationText content={s.translation} />
+                </p>
+              </div>
             )}
             {s.hadithTranslation && <HadithTranslation translation={s.hadithTranslation} className="text-sm" />}
           </div>

@@ -13,6 +13,7 @@ export type SourceHit = {
   text: string;
   translation: string | null; // of an ayah, with its markup
   translationLanguage: string | null;
+  translator: string | null; // of the ayah's translation
   hadithTranslation: HadithTranslationText | null;
   level: number | null; // authority: 1 — the Quran
   canon: string; // common, sunni, shia, external: whose collection it is

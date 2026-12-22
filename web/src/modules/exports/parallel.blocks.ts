@@ -1,3 +1,4 @@
+import { markText } from "@/modules/translations";
 import type { PublicParallel, RefItem } from "@/modules/origins";
 import type { Messages } from "@/shared/i18n";
 import { hadithBlocks, headingsAt, note, para } from "./common.blocks";
@@ -13,7 +14,7 @@ function itemBlocks(items: RefItem[], m: Messages): Block[] {
       ref: item.verses.length > 1 ? `${item.label} · ${v.n}` : item.label,
       text: v.original,
       script: item.dir === "rtl" ? "hebrew" : "ltr",
-      translation: v.translation || m.external.noTranslation,
+      translation: v.translation ? `${markText(m.translations.synodal)}: ${v.translation}` : m.external.noTranslation,
     }));
   });
 }

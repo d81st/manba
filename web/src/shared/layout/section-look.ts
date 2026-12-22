@@ -9,6 +9,7 @@ export const LOOKS = {
   hadith: { motif: "shelf", tint: "sources", word: "الحديث" },
   library: { motif: "shelf", tint: "sources", word: "المكتبة" },
   quranText: { motif: "leaves", tint: "sources", word: "المصحف" },
+  translations: { motif: "leaves", tint: "sources", word: "الترجمات" },
   external: { motif: "threads", tint: "encyclopedia", word: "الكتب" },
   topics: { motif: "voices", tint: "encyclopedia", word: "المسائل" },
   glossary: { motif: "nuqta", tint: "encyclopedia", word: "المعجم" },

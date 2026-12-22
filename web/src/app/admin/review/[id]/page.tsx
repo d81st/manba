@@ -16,6 +16,7 @@ import {
   saveReviewCheckAction,
   type ReviewEntry,
 } from "@/modules/topics/server";
+import { TranslationMark } from "@/modules/translations";
 import { PreviewLink } from "../../preview-link";
 import { StatusBadge } from "../../status-badge";
 
@@ -246,6 +247,7 @@ function Entry({
                 <span lang="ar" dir="rtl" className="quran text-base">
                   {q.quote}
                 </span>
+                {q.translation && <span>«{q.translation}»</span>}
                 {q.href ? (
                   <Link href={q.href}>{r.quoteFound}</Link>
                 ) : (
@@ -256,6 +258,7 @@ function Entry({
               </li>
             ))}
           </ul>
+          {entry.quotes.some((q) => q.translation) && <TranslationMark className="mt-2" />}
         </div>
       )}
 

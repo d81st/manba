@@ -10,7 +10,8 @@ import { ScrollToHash } from "@/shared/layout/scroll-to-hash";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { VerseLine } from "@/shared/content/verse-line";
-import { HadithAttribution } from "@/modules/hadith";
+import { HadithAttribution, HadithTranslation } from "@/modules/hadith";
+import { getHadithTranslations } from "@/modules/hadith/server";
 import { getBookSection, getBookWork } from "@/modules/library/server";
 import { BookSearchForm, sectionHref } from "@/modules/library";
 import { DebateMentions } from "@/modules/debates";
@@ -59,7 +60,8 @@ async function SectionText({
   if (!/^[a-z][a-z0-9_]*$/.test(work) || !/^\d{1,4}$/.test(raw) || !isDatabaseConfigured()) notFound();
   const [book, section] = await Promise.all([getBookWork(work), getBookSection(work, Number(raw), page)]);
   if (!book || !section) notFound();
-  const debates = await debatesForAddresses(section.chapters.flatMap((chapter) => chapter.pieces.map((piece) => piece.address)));
+  const addresses = section.chapters.flatMap((chapter) => chapter.pieces.map((piece) => piece.address));
+  const [debates, translations] = await Promise.all([debatesForAddresses(addresses), getHadithTranslations(addresses)]);
   const tafsir = book.category === "tafsir";
   // In a tafsir: "2:63–64" for a comment on two ayahs, words for the surah's opening and the introduction.
   const label = (piece: (typeof section.chapters)[number]["pieces"][number]) => {
@@ -173,6 +175,7 @@ async function SectionText({
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <ArabicText text={piece.text} />
+                  {translations.has(piece.address) && <HadithTranslation translation={translations.get(piece.address)!} />}
                   <DebateMentions debates={debates[piece.address] ?? []} />
                 </div>
               </li>

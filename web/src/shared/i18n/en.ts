@@ -13,6 +13,7 @@ import { phrasesAdminEn, phrasesEn } from "@/modules/phrases/i18n";
 import { quranEn } from "@/modules/quran/i18n";
 import { hadithAdminEn, hadithEn } from "@/modules/hadith/i18n";
 import { libraryEn } from "@/modules/library/i18n";
+import { translationsEn } from "@/modules/translations/i18n";
 import { accountsAdminEn, accountsEn } from "@/modules/accounts/i18n";
 import { bookmarksEn } from "@/modules/bookmarks/i18n";
 import { galaxyEn } from "@/modules/galaxy/i18n";
@@ -50,6 +51,7 @@ export const en: Messages = {
   },
   ...accountsEn,
   ...libraryEn,
+  ...translationsEn,
   ...hadithEn,
   ...quranEn,
   ...assistantEn,

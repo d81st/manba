@@ -1,3 +1,4 @@
+import { TranslationMark } from "@/modules/translations";
 import { getMessages } from "@/shared/i18n";
 import { highlightPlain } from "@/shared/addresses/quran-query";
 import { cn } from "@/shared/ui/utils";
@@ -9,7 +10,7 @@ const t = getMessages().hadith.translation;
 const CLOSE = 0.97;
 
 // A hadith's translation exactly as its source prints it, with a link to the
-// place there; a working translation says that nobody has checked it. "words": words of a search to mark.
+// place there, under the mark that says whose it is. "words": words of a search to mark.
 export function HadithTranslation({
   translation,
   words = [],
@@ -20,8 +21,9 @@ export function HadithTranslation({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-1", className)}>
-      <p className="leading-relaxed whitespace-pre-line" lang="ru">
+    <div className={cn("space-y-1.5", className)}>
+      <TranslationMark by={translation.url ? "HadeethEnc.com" : null} />
+      <p data-text className="leading-relaxed whitespace-pre-line" lang="ru">
         {words.length
           ? highlightPlain(translation.text, words).map((piece, i) =>
               piece.match ? (
@@ -39,21 +41,18 @@ export function HadithTranslation({
           {t.note}: {translation.note}
         </p>
       )}
-      <p className="text-xs text-muted-foreground">
-        {translation.url ? (
-          <>
-            {t.label}:{" "}
+      {(translation.url || translation.share < CLOSE) && (
+        <p className="text-xs text-muted-foreground">
+          {translation.url && (
             <a href={translation.url} target="_blank" rel="noreferrer">
-              HadeethEnc.com
+              {t.open}
             </a>
-          </>
-        ) : (
-          <span title={t.workingHint}>{t.working}</span>
-        )}
-        {translation.share < CLOSE && (
-          <span title={t.closeHint}> · {t.close.replace("{share}", String(Math.round(translation.share * 100)))}</span>
-        )}
-      </p>
+          )}
+          {translation.share < CLOSE && (
+            <span title={t.closeHint}> · {t.close.replace("{share}", String(Math.round(translation.share * 100)))}</span>
+          )}
+        </p>
+      )}
     </div>
   );
 }

@@ -31,6 +31,7 @@ const topic = (id: number, category: string, title: string): PublicTopic => ({
   circumstancesRefs: [],
   circumstancesHadiths: [],
   circumstancesQuotes: {},
+  circumstancesTranslated: false,
   versions: null,
   events: [],
   places: [],

@@ -4,7 +4,7 @@ import { formatHadithRef, hadithPath } from "@/shared/addresses/hadith-query";
 import { db } from "@/shared/db";
 import type { Locale } from "@/shared/i18n";
 import { getHadithTranslations } from "@/modules/hadith/server";
-import { getAyahTranslations } from "@/modules/quran/server";
+import { getAyahTranslations, getAyahTranslator } from "@/modules/quran/server";
 import type { SourceHit } from "../assistant.types";
 import { level } from "./assistant.sql";
 
@@ -46,7 +46,7 @@ export async function textRows(addresses: string[]): Promise<Map<string, TextRow
 export async function sourceHits(rows: Map<string, TextRow>, locale: Locale): Promise<SourceHit[]> {
   const addresses = [...rows.keys()];
   const quran = addresses.filter((a) => a.startsWith("quran."));
-  const [names, translation, hadithTranslations] = await Promise.all([
+  const [names, translation, hadithTranslations, translator] = await Promise.all([
     db().query<{ address: string; name: string }>(
       `SELECT a.address::text, s.names->>'translit' AS name FROM addresses a
        JOIN addresses s ON s.address = subpath(a.address, 0, 2) WHERE a.address = ANY ($1::extensions.ltree[])`,
@@ -54,6 +54,7 @@ export async function sourceHits(rows: Map<string, TextRow>, locale: Locale): Pr
     ),
     getAyahTranslations(quran, locale),
     getHadithTranslations(addresses.filter((a) => !a.startsWith("quran."))),
+    quran.length ? getAyahTranslator(locale) : null,
   ]);
   const suraName = new Map(names.rows.map((r) => [r.address, r.name]));
   return [...rows.entries()].map(([address, row]): SourceHit => {
@@ -68,6 +69,7 @@ export async function sourceHits(rows: Map<string, TextRow>, locale: Locale): Pr
         href: `/quran/${path[0]}#${path[0]}-${path[1]}`,
         translation: translation.get(address) ?? null,
         translationLanguage: locale,
+        translator,
         hadithTranslation: null,
         level: 1,
       };
@@ -79,6 +81,7 @@ export async function sourceHits(rows: Map<string, TextRow>, locale: Locale): Pr
       href: isBook(work) ? bookPath(work, path) : hadithPath(work, path),
       translation: null,
       translationLanguage: null,
+      translator: null,
       hadithTranslation: hadithTranslations.get(address) ?? null,
       level: level(row.sunni, row.shia),
     };

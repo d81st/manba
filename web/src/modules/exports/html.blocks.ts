@@ -49,6 +49,6 @@ export function bodyHtml(block: BodyBlock, first?: string | false): string {
     ...paragraphs(verseGaps(block.text)).map(
       (text) => `<p${classes(block.muted && "muted", script.name)}${script.rest}>${htmlText(text)}</p>`,
     ),
-    ...(block.translation ? [`<p class="muted">${htmlText(block.translation)}</p>`] : []),
+    ...(block.translation?.split("\n") ?? []).map((text) => `<p class="muted">${htmlText(text)}</p>`),
   ].join("\n");
 }

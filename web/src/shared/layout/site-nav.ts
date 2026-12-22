@@ -24,6 +24,7 @@ export function siteNav(): NavGroup[] {
         },
         { href: "/library", label: s.library },
         { href: "/quran-text", label: s.quranText },
+        { href: "/translations", label: t.translations.title },
       ],
     },
     {

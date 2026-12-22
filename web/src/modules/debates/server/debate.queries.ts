@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/shared/db";
 import { defaultLocale, type Locale } from "@/shared/i18n";
-import { getAyahTranslations } from "@/modules/quran/server";
+import { getAyahTranslations, getAyahTranslator } from "@/modules/quran/server";
 import { DEBATES_TAG } from "../debate.constants";
 import type {
   DebateDetail,
@@ -119,7 +119,7 @@ export async function getDebate(id: number, locale: Locale = defaultLocale): Pro
 async function loadQuotes(addresses: string[], locale: Locale): Promise<Map<string, DebateQuote>> {
   const found = new Map<string, DebateQuote>();
   if (addresses.length === 0) return found;
-  const [arabic, translation] = await Promise.all([
+  const [arabic, translation, translator] = await Promise.all([
     db().query<QuoteRow>(
       `SELECT DISTINCT ON (t.address) t.address::text AS address, left(t.content, 600) AS text,
               length(t.content) > 600 AS cut,
@@ -133,9 +133,10 @@ async function loadQuotes(addresses: string[], locale: Locale): Promise<Map<stri
       [addresses],
     ),
     getAyahTranslations(addresses.filter((address) => address.startsWith("quran.")), locale),
+    getAyahTranslator(locale),
   ]);
   for (const row of arabic.rows) {
-    found.set(row.address, { ...row, translation: translation.get(row.address) ?? null, translationLanguage: locale });
+    found.set(row.address, { ...row, translation: translation.get(row.address) ?? null, translationLanguage: locale, translator });
   }
   return found;
 }

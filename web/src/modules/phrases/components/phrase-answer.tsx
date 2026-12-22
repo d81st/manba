@@ -1,6 +1,7 @@
 import { ArrowRight, CircleCheck, Scale } from "lucide-react";
 import Link from "next/link";
 import { Note, SourceCards } from "@/modules/assistant";
+import { TranslationMark } from "@/modules/translations";
 import { getMessages } from "@/shared/i18n";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -9,6 +10,7 @@ import type { BiblePassage, Origin, Phrase, Places } from "../phrases.types";
 import { ORIGIN_ICONS, phrasePath } from "./phrase-question";
 
 const t = getMessages().phrases;
+const { synodal } = getMessages().translations;
 
 // Where the phrase is from, the whole passage with what stands around it, and
 // words like these elsewhere. "guess": what the reader chose, if anything.
@@ -104,10 +106,10 @@ function Passage({ passage, open }: { passage: BiblePassage; open: boolean }) {
       <p className={cn("leading-relaxed text-muted-foreground", passage.dir === "rtl" ? "text-xl" : "text-lg")} lang={passage.language} dir={passage.dir}>
         {passage.original}
       </p>
-      <p className="mt-2 leading-relaxed" lang="ru">
+      <TranslationMark by={synodal} className="mt-3" />
+      <p className="mt-1.5 leading-relaxed" lang="ru">
         {verse?.text}
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">{t.synodal}</p>
       {passage.verses.length > 1 && (
         <details className="mt-3 text-sm" open={open}>
           <summary className="min-h-8 cursor-pointer text-muted-foreground">{t.around}</summary>

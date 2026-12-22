@@ -17,6 +17,7 @@ import { videosForAddresses } from "@/modules/videos/server";
 import { DebateMentions } from "@/modules/debates";
 import { debatesForAddresses } from "@/modules/debates/server";
 import { getSura, listSuras } from "@/modules/quran/server";
+import { TranslationMark } from "@/modules/translations";
 import {
   AyahJump,
   chosenTranslations,
@@ -95,6 +96,13 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
           <SuraMeta sura={sura} />
         </div>
         {available.length > 0 && <TranslationPicker available={available} chosen={chosen} />}
+        {chosen.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {chosen.map((tr) => (
+              <TranslationMark key={tr.id} by={tr.name} />
+            ))}
+          </div>
+        )}
         {chosen.map(
           (tr) =>
             t.translation.cautions[tr.key] && (
