@@ -20,6 +20,16 @@ const exportsRuBody = {
   events: "События жизнеописания",
   versionsHint: "Где рассказы расходятся: под каждым вопросом — что говорит каждый источник его собственными словами. «Не говорит» — источник об этом молчит.",
   variant: "Вариант",
+  moreTexts: "ещё {count} — на сайте",
+  wholeTitle: "Манба: энциклопедия ислама по первоисточникам",
+  whole: "Энциклопедия целиком (Word)",
+  wholeHint: "Всё опубликованное одним файлом Word: темы, жизнеописание, города, история, наука и словарь.",
+  wholeWait: "Все опубликованные темы, жизнеописание, города, история, наука и словарь. Файл собирается до минуты: нажмите один раз и подождите.",
+  wholePrinciple:
+    "Файл повторяет опубликованные страницы сайта: тексты источников в оригинале с адресами фрагментов, обстоятельства и позиции разных сторон со степенью признания. Сайт не выносит вердикта: какая сторона права, решает читатель.",
+  wholeScope:
+    "Здесь то, что опубликовано на день сборки. Полных текстов Корана, сборников хадисов и книг библиотеки в файле нет: они на сайте, в разделе «Библиотека».",
+  contents: "Содержание",
 };
 
 export const exportsRu = { exports: exportsRuBody };
@@ -44,5 +54,15 @@ export const exportsEn: typeof exportsRu = {
     events: "Events of the Prophet's life",
     versionsHint: "Where the reports disagree: under each question, what every source says in its own words. «Says nothing» — the source is silent on it.",
     variant: "Variant",
+    moreTexts: "{count} more on the site",
+    wholeTitle: "Manba: an encyclopedia of Islam from the primary sources",
+    whole: "The whole encyclopedia (Word)",
+    wholeHint: "Everything published in one Word file: topics, the Prophet's life, cities, history, science and the glossary.",
+    wholeWait: "All published topics, the Prophet's life, cities, history, science and the glossary. The file takes up to a minute to build: press once and wait.",
+    wholePrinciple:
+      "The file repeats the published pages of the site: the texts of the sources in the original with the addresses of the fragments, the circumstances and the positions of different sides with their degree of recognition. The site gives no verdict: which side is right is for the reader to decide.",
+    wholeScope:
+      "It holds what is published on the day of the build. The full texts of the Quran, the hadith collections and the books of the library are not in it: they are on the site, in the section «Library».",
+    contents: "Contents",
   },
 };

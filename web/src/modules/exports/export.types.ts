@@ -5,9 +5,13 @@
 // A piece of a paragraph. Arabic pieces are written right to left.
 export type Inline = { text: string; arabic?: boolean; bold?: boolean; italic?: boolean };
 
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5;
+
 export type Block =
   | { kind: "title"; text: string }
-  | { kind: "heading"; level: 1 | 2 | 3; text: string }
+  // The list of the headings of levels 1 and 2, each a link to its place.
+  | { kind: "contents"; title: string }
+  | { kind: "heading"; level: HeadingLevel; text: string }
   | { kind: "para"; runs: Inline[]; small?: boolean; muted?: boolean }
   // A fragment of a source in its own words: the Arabic text under its address.
   | { kind: "fragment"; ref: string; text: string; muted?: boolean }

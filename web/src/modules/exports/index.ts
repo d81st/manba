@@ -3,5 +3,6 @@
 // Building the files is in "@/modules/exports/server".
 export type { Block, CitedWork, DocumentMeta, Inline } from "./export.types";
 export { isArabic, paragraphs, splitArabic } from "./export.inline";
+export { encyclopediaBlocks, type EncyclopediaData } from "./encyclopedia.blocks";
 export { topicBlocks } from "./topic.blocks";
-export { DownloadLink } from "./components/download-link";
+export { DownloadLink, WholeDownload } from "./components/download-link";

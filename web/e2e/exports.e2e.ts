@@ -34,3 +34,22 @@ test("a draft downloads as a Word file for the specialist, and stays closed with
   const anonymous = await request.get("/topics/rayhana/word?drafts=1", { maxRedirects: 0 });
   expect(anonymous.status()).toBe(307);
 });
+
+// «Энциклопедия целиком» from the home page: one Word file of what is
+// published. Drafts never get into it, and it needs a session.
+test("the whole encyclopedia downloads as one Word file, without drafts", async ({ page, request }) => {
+  await signIn(page);
+  await page.goto("/");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Энциклопедия целиком (Word)" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("manba-encyclopedia.docx");
+  const xml = documentXml(await download.path());
+  expect(xml).toContain("Манба: энциклопедия ислама по первоисточникам");
+  expect(xml).toContain("Содержание");
+  expect(xml).not.toContain("Райхана");
+  expect(xml).not.toContain("manba-body");
+
+  const anonymous = await request.get("/encyclopedia/word", { maxRedirects: 0 });
+  expect(anonymous.status()).toBe(307);
+});

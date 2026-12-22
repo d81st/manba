@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
+import { WholeDownload } from "@/modules/exports";
 import { filterTopics, listFilterOf, TopicList } from "@/modules/topics";
 import { listPublishedTopics } from "@/modules/topics/server";
 
@@ -19,6 +20,7 @@ export default function TopicsPage({ searchParams }: PageProps<"/topics">) {
     <Page>
       <h1 className="mt-8 text-2xl font-semibold">{t.title}</h1>
       <p className="mt-1 text-muted-foreground">{t.intro}</p>
+      <WholeDownload />
       <Suspense fallback={<p className="mt-6 text-muted-foreground">…</p>}>
         <Topics searchParams={searchParams} />
       </Suspense>
