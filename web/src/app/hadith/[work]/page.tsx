@@ -50,6 +50,7 @@ async function CollectionBooks({ params }: { params: PageProps<"/hadith/[work]">
             {collection.narrations !== null && (
               <span title={t.narrationsHint}> · {plural(collection.narrations, t.narrations)}</span>
             )}
+            {collection.translation && <> · {t.translation.translated.replace("{count}", String(collection.translation.count))}</>}
           </p>
         </div>
         <span className="ar text-3xl leading-loose" lang="ar" dir="rtl">
@@ -78,6 +79,7 @@ async function CollectionBooks({ params }: { params: PageProps<"/hadith/[work]">
                     book.first !== null && `${t.numbers} ${book.first}–${book.last}`,
                     book.hadiths > 0 && plural(book.hadiths, t.hadiths),
                     book.narrations !== null && plural(book.narrations, t.narrations),
+                    book.translated > 0 && t.translation.translated.replace("{count}", String(book.translated)),
                   ]
                     .filter(Boolean)
                     .join(" · ")}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMessages } from "@/shared/i18n";
 import type { HadithRef } from "../hadith.types";
+import { HadithTranslation } from "./hadith-translation";
 import { cn } from "@/shared/ui/utils";
 import { VerseLine } from "@/shared/content/verse-line";
 
@@ -59,9 +60,13 @@ export function HadithRefList({
                       <span className="hidden text-sm text-primary group-open:inline">{t.hideWhole}</span>
                     </summary>
                     <Paragraphs text={item.text} />
+                    {item.translation && <HadithTranslation translation={item.translation} className="mt-2 text-sm" />}
                   </details>
                 ) : (
-                  <Paragraphs text={item.text} />
+                  <>
+                    <Paragraphs text={item.text} />
+                    {item.translation && <HadithTranslation translation={item.translation} className="mt-2 text-sm" />}
+                  </>
                 )}
               </div>
             ))}

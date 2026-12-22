@@ -15,6 +15,7 @@ export async function passageForQuote(client: pg.PoolClient, address: string): P
        FROM addresses a
        -- Descendants through addresses, whose GiST index serves <@ (texts has none).
        JOIN texts t ON t.address = a.address
+       JOIN text_versions v ON v.id = t.version_id AND v.kind <> 'translation'
        WHERE a.address <@ $1::extensions.ltree
        ORDER BY t.address
        LIMIT $2

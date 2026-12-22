@@ -131,13 +131,13 @@ async function loadQuotes(addresses: string[]): Promise<Map<string, DebateQuote>
       [addresses],
     ),
     db().query<{ address: string; text: string }>(
-      `SELECT t.address::text AS address, left(t.content, 600) AS text
+      `SELECT t.address::text AS address, t.content AS text
        FROM texts t
        WHERE t.address = ANY ($1::extensions.ltree[])
          AND t.version_id = (
            SELECT id FROM text_versions
            WHERE work_id = 'quran' AND language = 'ru' AND kind = 'translation' AND status = 'published'
-           ORDER BY created_at, id LIMIT 1
+           ORDER BY reading_order, created_at, id LIMIT 1
          )`,
       [addresses],
     ),

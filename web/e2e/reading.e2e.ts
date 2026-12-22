@@ -16,22 +16,30 @@ test.describe("reading", () => {
     await signIn(page);
   });
 
-  test("the main pages open without errors", async ({ page }) => {
-    const errors = collectErrors(page);
-    const pages = [
+  // Two lists, so that each fits the time of one check.
+  const pages = {
+    "the sources": [
       "/", "/quran", "/quran/1", "/quran/map", "/hadith", "/hadith/bukhari", "/hadith/bukhari/book/1", "/library",
-      "/library/ibn_hisham", "/library/umm_shafii", "/library/hidaya", "/library/bidayat_mujtahid", "/library/sarim_maslul", "/library/futuh_buldan", "/library/mughni", "/library/asnam", "/library/mizan_itidal", "/library/furusiyya", "/library/irshad_mufid", "/library/majmu_fatawa", "/library/zad_maad", "/library/tarikh_ibn_khaldun", "/hadith/musannaf", "/hadith/mustadrak", "/topics", "/glossary", "/sira", "/sira/timeline", "/sira/people", "/history", "/origins",
+      "/library/ibn_hisham", "/library/umm_shafii", "/library/hidaya", "/library/bidayat_mujtahid", "/library/sarim_maslul", "/library/futuh_buldan", "/library/mughni", "/library/asnam", "/library/mizan_itidal", "/library/furusiyya", "/library/irshad_mufid", "/library/majmu_fatawa", "/library/zad_maad", "/library/tarikh_ibn_khaldun", "/hadith/musannaf", "/hadith/mustadrak",
+    ],
+    "the encyclopedia and the admin panel": [
+      "/topics", "/glossary", "/sira", "/sira/timeline", "/sira/people", "/history", "/origins",
       "/science", "/tests", "/assistant", "/knowledge", "/galaxy", "/bookmarks", "/debates", "/not-found-in-sources", "/admin",
       "/admin/reports", "/admin/errors", "/admin/topics", "/admin/debates",
-    ];
-    for (const path of pages) {
-      const response = await page.goto(path, { waitUntil: "networkidle" });
-      expect(response?.status(), path).toBe(200);
-      await expect(page.locator("main h1").first(), path).toBeVisible();
-      await expect(page.getByText("Страница сейчас не открывается"), path).toHaveCount(0);
-    }
-    expect(errors).toEqual([]);
-  });
+    ],
+  };
+  for (const [name, paths] of Object.entries(pages)) {
+    test(`the main pages open without errors: ${name}`, async ({ page }) => {
+      const errors = collectErrors(page);
+      for (const path of paths) {
+        const response = await page.goto(path, { waitUntil: "networkidle" });
+        expect(response?.status(), path).toBe(200);
+        await expect(page.locator("main h1").first(), path).toBeVisible();
+        await expect(page.getByText("Страница сейчас не открывается"), path).toHaveCount(0);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
 
   test("a quotation of a topic opens its place in the source with the words marked", async ({ page }) => {
     const errors = collectErrors(page);
@@ -169,19 +177,19 @@ test.describe("reading", () => {
     await page.goto("/quran/112");
     const shown = page.locator("#\\31 12-1 p[lang=ru]");
     await expect(shown).toHaveCount(1);
-    for (const [name, count] of [["Центр «Рувад»", 2], ["Абу Адель", 3], ["Г. С. Саблуков", 2]] as const) {
+    for (const [name, count] of [["Г. С. Саблуков", 2], ["Абу Адель", 3], ["Центр «Рувад»", 2]] as const) {
       await page.getByRole("button", { name }).click();
       await expect(shown).toHaveCount(count);
     }
-    await expect(page.getByRole("button", { name: "Г. С. Саблуков" })).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByRole("button", { name: "Центр «Рувад»" })).toHaveAttribute("aria-pressed", "false");
     await page.goto("/quran/113");
     await expect(page.locator("#\\31 13-1 p[lang=ru]")).toHaveCount(2);
     await expect(page.locator("main footer")).toContainText("QuranEnc.com");
   });
 
   test("a translator note stays beside the line and opens there", async ({ page }) => {
-    await page.goto("/quran/2#2-1");
-    const ayah = page.locator("#\\32 -1");
+    await page.goto("/quran/2#2-2");
+    const ayah = page.locator("#\\32 -2");
     const gloss = ayah.getByRole("note");
     await expect(gloss).toHaveClass(/sr-only/);
     const mark = ayah.getByRole("button", { name: "прим. переводчика" });
@@ -212,6 +220,17 @@ test.describe("reading", () => {
     await expect(row.locator("canvas").first()).toBeVisible({ timeout: 20_000 });
     await expect(row.getByText("Этот хадис")).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("a hadith shows its translation with the source, and Russian words find it", async ({ page }) => {
+    await page.goto("/hadith/bukhari/13");
+    const row = page.locator("li:target");
+    await expect(row.locator("p[lang=ru]")).not.toBeEmpty();
+    await expect(row.getByRole("link", { name: "HadeethEnc.com" })).toHaveAttribute("href", /hadeethenc\.com\/ru\/browse\/hadith\/\d+/);
+    await page.goto(`/hadith/search?q=${encodeURIComponent("намерения")}`);
+    const hit = page.locator("main li.long-row").first();
+    await expect(hit.locator("p[lang=ar]")).not.toBeEmpty();
+    await expect(hit.locator("p[lang=ru] mark").first()).toContainText(/намерени/i);
   });
 
   test("the hadith search and a book of the library open their texts", async ({ page }) => {

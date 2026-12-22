@@ -7,6 +7,7 @@ import { shortTitle } from "../hadith.format";
 import type { Book, BookChapter, BookHadith, SimilarText } from "../hadith.types";
 import { PATH } from "./hadith.sql";
 import { primaryVersion } from "./collection.queries";
+import { getHadithTranslations } from "./translations.queries";
 
 export async function getBook(workId: string, book: number, page = 1): Promise<Book | null> {
   "use cache";
@@ -30,7 +31,7 @@ export async function getBook(workId: string, book: number, page = 1): Promise<B
      WHERE version_id = $1 AND kind = 'chapter' AND book = $2 ORDER BY chapter`,
     [version.id, book],
   );
-  const hadiths = await db().query<Omit<BookHadith, "similar"> & { chapter: number }>(
+  const hadiths = await db().query<Omit<BookHadith, "similar" | "translation"> & { chapter: number }>(
     `WITH page AS (
        SELECT i.address, i.chapter, i.numbering, a.ordinal
        FROM section_items i JOIN addresses a ON a.address = i.address
@@ -50,7 +51,8 @@ export async function getBook(workId: string, book: number, page = 1): Promise<B
      ORDER BY p.ordinal`,
     [version.id, book, BOOK_PAGE_SIZE, (page - 1) * BOOK_PAGE_SIZE],
   );
-  const similar = await similarTexts(hadiths.rows.map((h) => [workId, ...h.path].join(".")));
+  const addresses = hadiths.rows.map((h) => [workId, ...h.path].join("."));
+  const [similar, translations] = await Promise.all([similarTexts(addresses), getHadithTranslations(addresses)]);
   // Chapters on this page: those of its texts and the empty ones between
   // them; on the first and last pages also the empty ones before and after.
   const rows = hadiths.rows;
@@ -82,6 +84,7 @@ export async function getBook(workId: string, book: number, page = 1): Promise<B
               text: h.text,
               numbering: h.numbering,
               similar: similar.get([workId, ...h.path].join(".")) ?? [],
+              translation: translations.get([workId, ...h.path].join(".")) ?? null,
             })),
         };
       }),

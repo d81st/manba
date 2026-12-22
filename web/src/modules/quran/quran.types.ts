@@ -26,7 +26,7 @@ export type TranslationInfo = Attribution & {
 export type Sura = SuraSummary & {
   segments: Segment[];
   attribution: Attribution | null;
-  translations: TranslationInfo[]; // the first loaded first
+  translations: TranslationInfo[]; // in their reading order
 };
 
 export type SearchHit = {

@@ -2088,6 +2088,7 @@ type QuranTranslation = {
   actor: string;
   file: string;
   versionId: string;
+  readingOrder: number; // the first is shown until the reader chooses
   title: string;
   translator: string;
   reason: string;
@@ -2102,6 +2103,7 @@ const SABLUKOV: QuranTranslation = {
   actor: "import:wikisource",
   file: join(DATA_DIR, "sablukov", "sablukov-ru.tsv"),
   versionId: "quran.ru.sablukov1894",
+  readingOrder: 100,
   title: "Перевод Г. С. Саблукова (Казань, 1894, 2-е изд.)",
   translator: "Г. С. Саблуков",
   reason: "Загрузка русского перевода Корана: Г. С. Саблуков, 1894",
@@ -2127,12 +2129,13 @@ const SABLUKOV: QuranTranslation = {
 const QURANENC_NOTICE =
   "Contents of the translations can be downloaded and re-published, with the following terms and conditions: No modification, addition, or deletion of the content. Clearly referring to the publisher and the source (QuranEnc.com). Mentioning the version number when re-publishing the translation. Notifying the source (QuranEnc.com) of any note on the translation. Updating the translation according to the latest version issued from the source (QuranEnc.com). Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran.";
 
-function quranenc(name: string, slug: string, version: string, date: string, title: string, translator: string, original: string): QuranTranslation {
+function quranenc(readingOrder: number, name: string, slug: string, version: string, date: string, title: string, translator: string, original: string): QuranTranslation {
   return {
     key: `quranenc:${name}:${version}`,
     actor: "import:quranenc",
     file: join(DATA_DIR, "quranenc", `${name}.tsv`),
     versionId: `quran.ru.${slug}-${version.replaceAll(".", "-")}`,
+    readingOrder,
     title: `${title}, версия ${version}`,
     translator,
     reason: `Загрузка русского перевода Корана с QuranEnc.com: ${translator}, версия ${version}`,
@@ -2153,8 +2156,8 @@ function quranenc(name: string, slug: string, version: string, date: string, tit
 }
 
 const QURANENC = [
-  quranenc("russian_rwwad", "rwwad", "1.0.1", "29.03.2026", "Перевод центра «Рувад»", "Центр «Рувад»", "Russian Translation - Rowwad Translation Center"),
-  quranenc("russian_aboadel", "aboadel", "1.0.0", "14.02.2026", "Перевод Абу Аделя", "Абу Адель", "Russian Translation - Abu Adel"),
+  quranenc(1, "russian_rwwad", "rwwad", "1.0.1", "29.03.2026", "Перевод центра «Рувад»", "Центр «Рувад»", "Russian Translation - Rowwad Translation Center"),
+  quranenc(100, "russian_aboadel", "aboadel", "1.0.0", "14.02.2026", "Перевод Абу Аделя", "Абу Адель", "Russian Translation - Abu Adel"),
 ];
 
 async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
@@ -2204,9 +2207,9 @@ async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
     const batchId = batch.rows[0].id;
     await client.query(
       `INSERT INTO text_versions
-         (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id)
-       VALUES ($1, 'quran', 'ru', 'translation', $2, $3, $4, 'unverified', false, 'draft', $5)`,
-      [tr.versionId, tr.title, tr.translator, src.id, batchId],
+         (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id, reading_order)
+       VALUES ($1, 'quran', 'ru', 'translation', $2, $3, $4, 'unverified', false, 'draft', $5, $6)`,
+      [tr.versionId, tr.title, tr.translator, src.id, batchId, tr.readingOrder],
     );
     await client.query(
       `INSERT INTO texts (address, version_id, content, search_plain, batch_id)
@@ -2221,6 +2224,94 @@ async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
     );
     await client.query("COMMIT");
     console.log(`Import done: ${tr.key} (${rows.length} texts).`);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
+}
+
+// Russian translations of selected hadiths from HadeethEnc.com, on the same
+// terms as QuranEnc.com: data/sources/hadeethenc/README.md. matches.tsv says
+// which of our hadiths each one translates; one version for each collection.
+const HADEETHENC = {
+  key: "hadeethenc:ru:2.25.0",
+  dir: join(DATA_DIR, "hadeethenc"),
+  versionId: (work: string) => `${work}.ru.hadeethenc-2-25-0`,
+  title: "Энциклопедия хадисов HadeethEnc.com, версия 2.25.0",
+  source: {
+    id: "hadeethenc.ru",
+    title: "HadeethEnc.com: Translated Prophetic Hadiths, Русский",
+    url: "https://hadeethenc.com/ru/home",
+    license: "условия HadeethEnc.com: без изменений, с указанием источника и версии",
+    notice:
+      "Contents of the translations can be downloaded and republished under the following terms: No modification, addition, or deletion of the content. Clearly refer to the publisher and source (HadeethEnc.com). Mention the version number when republishing the translation. Notify the source (HadeethEnc.com) of any note on the translation. Update translations according to the latest version issued by the source. Do not include inappropriate advertisements when displaying the content.",
+    version: "2.25.0 (20.06.2026)",
+  },
+};
+
+async function importHadeethenc(client: pg.Client) {
+  const src = HADEETHENC;
+  const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [src.key]);
+  if (done.rowCount) {
+    console.log(`Import skipped: ${src.key} is already loaded.`);
+    return;
+  }
+  const lines = (name: string) => readFileSync(join(src.dir, name), "utf8").split("\n").filter(Boolean).map((line) => line.split("\t"));
+  const entries = new Map(lines("hadeethenc-ru.tsv").map(([id, , , text]) => [id, text.replaceAll("\\n", "\n")]));
+  const rows = lines("matches.tsv").map(([address, id, share], i) => {
+    const text = entries.get(id);
+    if (!/^[a-z_]+(\.\d+)+$/.test(address) || !text || !/^(0\.9\d|1\.00)$/.test(share)) {
+      throw new Error(`matches.tsv:${i + 1}: not "address, entry, share"`);
+    }
+    return { address, work: address.split(".")[0], text, share, url: `https://hadeethenc.com/ru/browse/hadith/${id}` };
+  });
+  const works = [...new Set(rows.map((r) => r.work))];
+
+  await client.query("BEGIN");
+  try {
+    const missing = await client.query(
+      `SELECT a FROM unnest($1::text[]) AS a
+       WHERE NOT EXISTS (SELECT 1 FROM addresses x WHERE x.address = a::extensions.ltree) LIMIT 5`,
+      [rows.map((r) => r.address)],
+    );
+    if (missing.rowCount) throw new Error(`matches.tsv: no address ${missing.rows.map((r) => r.a).join(", ")}`);
+    const { source } = src;
+    await client.query(
+      `INSERT INTO sources (id, title, url, license, license_text, version, retrieved_at)
+       VALUES ($1, $2, $3, $4, $5, $6, '2026-12-22') ON CONFLICT (id) DO NOTHING`,
+      [source.id, source.title, source.url, source.license, source.notice, source.version],
+    );
+    const batch = await client.query(
+      `INSERT INTO import_batches (key, source_id, actor, summary) VALUES ($1, $2, 'import:hadeethenc', $3) RETURNING id`,
+      [src.key, source.id, json({ texts: rows.length, works })],
+    );
+    const batchId = batch.rows[0].id;
+    await client.query(
+      `INSERT INTO text_versions
+         (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id)
+       SELECT v, w, 'ru', 'translation', $3, 'HadeethEnc.com', $4, 'unverified', false, 'draft', $5
+       FROM unnest($1::text[], $2::text[]) AS t(v, w)`,
+      [works.map(src.versionId), works, src.title, source.id, batchId],
+    );
+    const versions = rows.map((r) => src.versionId(r.work));
+    await client.query(
+      `INSERT INTO texts (address, version_id, content, search_plain, batch_id)
+       SELECT a::extensions.ltree, v, c, p, $5 FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS t(a, v, c, p)`,
+      [rows.map((r) => r.address), versions, rows.map((r) => r.text), rows.map((r) => plainKey(r.text)), batchId],
+    );
+    await client.query(
+      `INSERT INTO text_matches (address, version_id, url, share)
+       SELECT a::extensions.ltree, v, u, s FROM unnest($1::text[], $2::text[], $3::text[], $4::numeric[]) AS t(a, v, u, s)`,
+      [rows.map((r) => r.address), versions, rows.map((r) => r.url), rows.map((r) => r.share)],
+    );
+    await client.query("UPDATE text_versions SET status = 'published' WHERE batch_id = $1", [batchId]);
+    await client.query(
+      `INSERT INTO change_log (entity, entity_id, action, new_value, reason, actor)
+       VALUES ('import_batch', $1, 'created', $2, $3, 'import:hadeethenc')`,
+      [src.key, json({ batchId, texts: rows.length, works }), "Загрузка русских переводов избранных хадисов с HadeethEnc.com, версия 2.25.0"],
+    );
+    await client.query("COMMIT");
+    console.log(`Import done: ${src.key} (${rows.length} texts).`);
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -2283,8 +2374,8 @@ async function main() {
     await applyDraftsAfterImport(client);
     for (const src of EXTERNAL_SOURCES) await importExternal(client, src);
     for (const src of EXTERNAL_ADDITIONS) await importExternalAdditions(client, src);
-    // Sablukov first: the first loaded is the one shown until the reader chooses.
     for (const tr of [SABLUKOV, ...QURANENC]) await importQuranTranslation(client, tr);
+    await importHadeethenc(client);
   } finally {
     await client.end();
   }

@@ -8,7 +8,8 @@ import { defineConfig } from "@playwright/test";
 //   npm run build && npm run db:migrate && npm run db:import && npm run e2e
 //
 // The login and the password here are for this local server only.
-const PORT = 3210;
+// A second port lets two parts of the checks run side by side, each on its own database.
+const PORT = Number(process.env.E2E_PORT ?? 3210);
 
 export const E2E_LOGIN = "e2e-admin";
 export const E2E_PASSWORD = "e2e-password-for-local-server";

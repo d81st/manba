@@ -5,6 +5,7 @@ import { hadithPath, refLabel, schemeOf } from "@/shared/addresses/hadith-query"
 import { shortTitle } from "../hadith.format";
 import type { HadithRef } from "../hadith.types";
 import { PATH } from "./hadith.sql";
+import { getHadithTranslations } from "./translations.queries";
 
 const REF_ITEMS = 10;
 
@@ -58,6 +59,8 @@ export async function getHadithRefs(addresses: string[]): Promise<Map<string, Ha
      ORDER BY r.ref, x.ordinal`,
     [addresses],
   );
+  const addressOf = (row: { ref: string; path: number[] }) => [row.ref.split(".")[0], ...row.path].join(".");
+  const translations = await getHadithTranslations(rows.map(addressOf));
   for (const row of rows) {
     const [work, ...rest] = row.ref.split(".");
     const scheme = schemeOf(work);
@@ -81,7 +84,11 @@ export async function getHadithRefs(addresses: string[]): Promise<Map<string, Ha
       refs.set(row.ref, ref);
     }
     const several = row.total > 1;
-    ref.items.push({ label: several ? label(row.path, row.variants) : "", text: row.text });
+    ref.items.push({
+      label: several ? label(row.path, row.variants) : "",
+      text: row.text,
+      translation: translations.get(addressOf(row)) ?? null,
+    });
   }
   return refs;
 }

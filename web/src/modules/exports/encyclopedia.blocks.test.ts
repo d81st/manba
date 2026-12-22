@@ -27,7 +27,7 @@ const topic = (id: number, category: string, title: string): PublicTopic => ({
   circumstances: "",
   circumstancesNote: "",
   main: [],
-  mainHadiths: [{ address: "bukhari.1", title: "Сборник 1", href: "/", more: 3, items: [{ label: "", text: "أ" }] }],
+  mainHadiths: [{ address: "bukhari.1", title: "Сборник 1", href: "/", more: 3, items: [{ label: "", text: "أ", translation: null }] }],
   circumstancesRefs: [],
   circumstancesHadiths: [],
   circumstancesQuotes: {},

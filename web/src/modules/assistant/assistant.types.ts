@@ -1,3 +1,4 @@
+import type { HadithTranslationText } from "@/modules/hadith";
 import type { Analysis } from "./assistant.analysis";
 // One subject of the question: its words to search for in Arabic and in Russian.
 export type Concept = { label: string; ar: string[]; ru: string[]; from: string[] };
@@ -8,7 +9,8 @@ export type SourceHit = {
   title: string; // sura or collection
   href: string;
   text: string;
-  translation: string | null;
+  translation: string | null; // of an ayah, with its markup
+  hadithTranslation: HadithTranslationText | null;
   level: number | null; // authority: 1 — the Quran
   concepts: number[]; // indexes of the concepts it matches
 };

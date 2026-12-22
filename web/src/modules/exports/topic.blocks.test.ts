@@ -47,7 +47,7 @@ const topic: PublicTopic = {
   places: [],
   relatedRefs: [],
   relatedHadiths: [
-    { address: "x.1", title: "Сборник 1", href: "/", more: 0, items: [{ label: "", text: "أ" }, { label: "", text: "ب" }] },
+    { address: "x.1", title: "Сборник 1", href: "/", more: 0, items: [{ label: "", text: "أ", translation: null }, { label: "", text: "ب", translation: null }] },
   ],
   sides: [
     {

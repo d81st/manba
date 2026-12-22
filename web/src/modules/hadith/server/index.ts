@@ -7,5 +7,6 @@ export { getHadithRefs } from "./hadith-refs.queries";
 export { reviewPairAction } from "./link-review.actions";
 export { reviewPair } from "./link-review.commands";
 export { listPairsForReview } from "./link-review.queries";
-export { searchHadith } from "./search.queries";
+export { searchHadith, searchHadithTranslations } from "./search.queries";
 export { similarNetwork } from "./similar-graph.queries";
+export { getHadithTranslations } from "./translations.queries";

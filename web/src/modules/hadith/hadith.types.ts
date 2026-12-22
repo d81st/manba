@@ -22,12 +22,19 @@ export type Collection = {
     narrations: number | null;
     first: number | null;
     last: number | null;
+    translated: number;
   }[];
+  // The translation of some of its hadiths, where there is one.
+  translation: (Attribution & { versionTitle: string; count: number }) | null;
 };
 
 // A text of another collection with shared wording, found automatically
 // (data/sources/links/README.md): a measure, not a claim of one hadith.
 export type SimilarText = { label: string; href: string; share: number; checked: boolean };
+
+// A Russian translation as its source prints it. "share": how much of the
+// Arabic printed there is in common with ours (1 = the same words).
+export type HadithTranslationText = { text: string; url: string; share: number };
 
 export type BookHadith = {
   path: number[]; // the address after the work id: [3951], [8, 2], [4, 60, 3]
@@ -35,6 +42,7 @@ export type BookHadith = {
   text: string;
   numbering: string;
   similar: SimilarText[];
+  translation: HadithTranslationText | null;
 };
 
 export type BookChapter = {
@@ -63,6 +71,7 @@ export type HadithHit = {
   variants: number;
   book: number;
   text: string;
+  translation: HadithTranslationText | null;
 };
 
 // A hadith referred to from a topic or a term: its text, or the texts under
@@ -71,6 +80,6 @@ export type HadithRef = {
   address: string;
   title: string; // "Муслим 8"
   href: string;
-  items: { label: string; text: string }[]; // label only when there are several
+  items: { label: string; text: string; translation: HadithTranslationText | null }[]; // label only when there are several
   more: number; // texts under it not shown
 };

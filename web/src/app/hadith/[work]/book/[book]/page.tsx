@@ -16,7 +16,7 @@ import { VideoList } from "@/modules/videos";
 import { videosForAddresses } from "@/modules/videos/server";
 import { DebateMentions } from "@/modules/debates";
 import { debatesForAddresses } from "@/modules/debates/server";
-import { bookPageHref, HadithAttribution, SimilarGraph } from "@/modules/hadith";
+import { bookPageHref, HadithAttribution, HadithTranslation, SimilarGraph } from "@/modules/hadith";
 import { getBook, getCollection } from "@/modules/hadith/server";
 
 const t = getMessages().hadith;
@@ -160,6 +160,7 @@ async function BookText({
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <ArabicText text={hadith.text} />
+                  {hadith.translation && <HadithTranslation translation={hadith.translation} />}
                   <VideoList videos={videos[addressOf(hadith.path)] ?? []} compact />
                   <DebateMentions debates={debates[addressOf(hadith.path)] ?? []} />
                   {hadith.similar.length > 0 && (

@@ -31,7 +31,7 @@ export async function searchTranslation(patterns: string[]): Promise<SearchResul
        FROM texts m JOIN text_versions mv ON mv.id = m.version_id
        WHERE mv.work_id = 'quran' AND mv.language = 'ru' AND mv.kind = 'translation'
          AND mv.status = 'published' AND ${match.sql}
-       ORDER BY m.address, mv.created_at, mv.id`)} AND tr.address IS NOT NULL
+       ORDER BY m.address, mv.reading_order, mv.created_at, mv.id`)} AND tr.address IS NOT NULL
      ORDER BY a.ordinal LIMIT ${SEARCH_LIMIT}`,
     match.params,
   );

@@ -45,15 +45,18 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (!session) {
+    // A cookie that no longer opens anything is removed when a page is opened,
+    // but not by the requests a page makes in the background: one sent just
+    // before a password change is answered after it, and would remove the new
+    // cookie.
+    const stale = Boolean(token) && (request.headers.get("sec-fetch-dest") ?? "document") === "document";
     if (under(pathname, PUBLIC_PATHS)) {
       const response = NextResponse.next();
-      if (token) response.cookies.delete(SESSION_COOKIE);
+      if (stale) response.cookies.delete(SESSION_COOKIE);
       return response;
     }
     const response = redirectTo(request, "/login", pathname !== "/" ? pathname + search : undefined);
-    // A cookie that no longer opens anything (disabled account, old password)
-    // is removed, so the login page does not bounce back.
-    if (token) response.cookies.delete(SESSION_COOKIE);
+    if (stale) response.cookies.delete(SESSION_COOKIE);
     return response;
   }
 

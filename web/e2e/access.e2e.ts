@@ -24,6 +24,21 @@ test.describe("access", () => {
     await expect(page.locator("header")).toContainText(E2E_LOGIN);
   });
 
+  // A background request sent just before a password change is answered after
+  // it: it must not remove the cookie the change has set.
+  test("only an opened page removes a cookie that no longer works", async ({ page }) => {
+    const ask = async (dest: string) =>
+      (
+        await page.request.get("/quran", {
+          maxRedirects: 0,
+          headers: { cookie: "manba_session=old", "sec-fetch-dest": dest },
+        })
+      ).headers();
+    expect((await ask("empty"))["set-cookie"]).toBeUndefined();
+    expect((await ask("empty")).location).toContain("/login");
+    expect((await ask("document"))["set-cookie"]).toContain("manba_session=;");
+  });
+
   test("responses carry the security headers", async ({ page }) => {
     const headers = (await page.request.get("/login")).headers();
     expect(headers["content-security-policy"]).toContain("default-src 'self'");

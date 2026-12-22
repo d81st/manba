@@ -7,7 +7,7 @@ const t = getMessages().hadith;
 export function HadithAttribution({
   collection,
 }: {
-  collection: Pick<Collection, "versionTitle" | "attribution" | "verification">;
+  collection: Pick<Collection, "versionTitle" | "attribution" | "verification"> & Partial<Pick<Collection, "translation">>;
 }) {
   return (
     <footer className="space-y-1 border-t pt-4 text-sm text-muted-foreground">
@@ -23,6 +23,15 @@ export function HadithAttribution({
       </p>
       <p className="text-xs">{collection.attribution.notice}</p>
       {collection.verification !== "verified" && <p>{t.unverified}</p>}
+      {collection.translation && (
+        <p>
+          {t.translation.label}: {collection.translation.versionTitle} —{" "}
+          <a href={collection.translation.url} target="_blank" rel="noreferrer">
+            {collection.translation.title}
+          </a>
+          , {collection.translation.license}. {t.translation.about}
+        </p>
+      )}
     </footer>
   );
 }

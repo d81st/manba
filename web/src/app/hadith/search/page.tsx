@@ -11,8 +11,8 @@ import { isDatabaseConfigured } from "@/shared/db";
 import { acquireHeavyForSession } from "@/shared/load-session";
 import { COLLECTIONS, hadithAnchor, hadithPath, parseHadithQuery, refLabel, schemeOf } from "@/shared/addresses/hadith-query";
 import { highlight, likePatterns } from "@/shared/addresses/quran-query";
-import { HADITH_SEARCH_LIMIT, HadithSearchForm } from "@/modules/hadith";
-import { searchHadith } from "@/modules/hadith/server";
+import { HADITH_SEARCH_LIMIT, HadithSearchForm, HadithTranslation } from "@/modules/hadith";
+import { searchHadith, searchHadithTranslations } from "@/modules/hadith/server";
 
 const messages = getMessages();
 const t = messages.hadith;
@@ -49,15 +49,18 @@ async function Search({ searchParams }: { searchParams: PageProps<"/hadith/searc
       <p className="mb-2 text-sm text-muted-foreground">{t.search.hint}</p>
       {parsed.kind === "unsupported" && <Notice kind="info">{t.search.unsupported}</Notice>}
       {parsed.kind === "text" && <Results words={parsed.words} diacritics={parsed.diacritics} />}
+      {parsed.kind === "translation" && <Results words={[]} ruWords={parsed.words} diacritics={false} />}
     </>
   );
 }
 
-async function Results({ words, diacritics }: { words: string[]; diacritics: boolean }) {
+async function Results({ words, ruWords = [], diacritics }: { words: string[]; ruWords?: string[]; diacritics: boolean }) {
   if (!isDatabaseConfigured()) return <Notice kind="warning">{messages.quran.noDatabase}</Notice>;
   const release = await acquireHeavyForSession();
   if (!release) return <Notice kind="info">{messages.load.busy}</Notice>;
-  const result = await searchHadith(likePatterns(words), diacritics).finally(release);
+  const result = await (
+    ruWords.length ? searchHadithTranslations(likePatterns(ruWords)) : searchHadith(likePatterns(words), diacritics)
+  ).finally(release);
   if (result.total === 0) return <Notice kind="info">{t.search.nothing}</Notice>;
 
   return (
@@ -84,7 +87,8 @@ async function Results({ words, diacritics }: { words: string[]; diacritics: boo
             >
               {hit.workTitle} {refLabel(schemeOf(hit.work), hit.path, hit.variants)}
             </Link>
-            <p className="ar flex-1 text-[1.3rem] leading-[2.1]" lang="ar" dir="rtl">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <p className="ar text-[1.3rem] leading-[2.1]" lang="ar" dir="rtl">
               {highlight(hit.text, words, diacritics).map((piece, i) =>
                 piece.match ? (
                   <mark key={i} className="rounded bg-highlight text-inherit">
@@ -95,6 +99,8 @@ async function Results({ words, diacritics }: { words: string[]; diacritics: boo
                 ),
               )}
             </p>
+            {hit.translation && <HadithTranslation translation={hit.translation} words={ruWords} />}
+            </div>
           </li>
         ))}
       </ol>

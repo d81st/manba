@@ -56,7 +56,8 @@ describe("parseHadithQuery", () => {
   });
 
   it("does not search in other languages yet", () => {
-    expect(parseHadithQuery("намерения")).toEqual({ kind: "unsupported" });
+    expect(parseHadithQuery("Намерения дел")).toEqual({ kind: "translation", words: ["намерения", "дел"] });
+    expect(parseHadithQuery("intentions")).toEqual({ kind: "unsupported" });
     expect(parseHadithQuery("  ")).toEqual({ kind: "empty" });
   });
 });

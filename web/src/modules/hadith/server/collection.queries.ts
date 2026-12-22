@@ -4,7 +4,7 @@ import { db } from "@/shared/db";
 import { COLLECTION_ORDER, schemeOf } from "@/shared/addresses/hadith-query";
 import { HADITH_TAG } from "../hadith.constants";
 import { shortTitle } from "../hadith.format";
-import type { Collection } from "../hadith.types";
+import type { Attribution, Collection } from "../hadith.types";
 import { PRIMARY, type PrimaryRow } from "./hadith.sql";
 
 export async function primaryVersion(workId: string) {
@@ -60,6 +60,24 @@ export async function getCollection(workId: string): Promise<Collection | null> 
      FROM section_items i WHERE i.version_id = $1`,
     [version.id],
   );
+  const translation = await db().query<Attribution & { version_title: string; id: string }>(
+    `SELECT v.id, v.title AS version_title, s.title, s.url, s.license, s.license_text AS notice, s.version
+     FROM text_versions v JOIN sources s ON s.id = v.source_id
+     WHERE v.work_id = $1 AND v.language = 'ru' AND v.kind = 'translation' AND v.status = 'published'
+     ORDER BY v.reading_order, v.created_at DESC LIMIT 1`,
+    [workId],
+  );
+  const tr = translation.rows[0];
+  const translated = new Map<number, number>();
+  if (tr) {
+    const counts = await db().query<{ book: number; n: number }>(
+      `SELECT i.book, count(*)::int AS n FROM texts t
+       JOIN section_items i ON i.version_id = $1 AND i.address = t.address
+       WHERE t.version_id = $2 GROUP BY i.book`,
+      [version.id, tr.id],
+    );
+    for (const row of counts.rows) translated.set(row.book, row.n);
+  }
   const narrations = scheme === "narration";
   return {
     id: work.rows[0].id,
@@ -85,6 +103,18 @@ export async function getCollection(workId: string): Promise<Collection | null> 
       narrations: narrations ? texts : null,
       first: scheme === "chapter" ? null : first,
       last: scheme === "chapter" ? null : last,
+      translated: translated.get(book.number) ?? 0,
     })),
+    translation: tr
+      ? {
+          title: tr.title,
+          url: tr.url,
+          license: tr.license,
+          notice: tr.notice,
+          version: tr.version,
+          versionTitle: tr.version_title,
+          count: [...translated.values()].reduce((sum, n) => sum + n, 0),
+        }
+      : null,
   };
 }

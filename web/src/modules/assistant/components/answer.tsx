@@ -7,6 +7,7 @@ import type { AssistantResult, SourceHit } from "../assistant.types";
 import { AnswerGraph } from "./answer-graph";
 import { Examples } from "./ask-form";
 import { BooksFound } from "./books-found";
+import { HadithTranslation } from "@/modules/hadith";
 import { TranslationText } from "@/modules/quran";
 
 const t = getMessages().assistant;
@@ -155,6 +156,7 @@ function Sources({ title, hits }: { title: string; hits: SourceHit[] }) {
                   <TranslationText content={s.translation} />
                 </p>
               )}
+              {s.hadithTranslation && <HadithTranslation translation={s.hadithTranslation} className="text-sm" />}
             </div>
           </li>
         ))}
