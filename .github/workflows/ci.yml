@@ -66,12 +66,14 @@ jobs:
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id IN ('quran.ru.rwwad-1-0-1', 'quran.ru.aboadel-1-0-0')")" = 12472
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id IN ('quran.en.rwwad-1-0-22', 'quran.en.saheeh-1-1-2', 'quran.en.yacob-1-0-2', 'quran.en.hilali_khan-1-1-3')")" = 24944
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts t JOIN text_matches m USING (address, version_id) WHERE version_id LIKE '%.ru.hadeethenc-2-25-0'")" = 1539
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts t JOIN text_matches m USING (address, version_id) WHERE version_id LIKE '%.en.hadeethenc-1-25-0'")" = 1611
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-1'")" = 104
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-2'")" = 13
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-3'")" = 2
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-4'")" = 23
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-5'")" = 3
-          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations")" = 780
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations WHERE language = 'ru'")" = 780
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations WHERE language = 'en'")" = 780
           # Every step of a path points at texts of the library.
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM path_steps s, unnest(s.addresses) AS u(a) WHERE NOT EXISTS (SELECT 1 FROM texts t WHERE t.address = u.a)")" = 0
           # Every phrase of the game stands word for word in a translation of its address.

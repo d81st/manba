@@ -10,5 +10,5 @@ export type TranslationSource = {
 
 export type TranslationSources = {
   published: TranslationSource[];
-  working: { works: { title: string; texts: number }[]; quotes: number };
+  working: { works: { title: string; texts: number }[]; quotes: Record<"ru" | "en", number> };
 };

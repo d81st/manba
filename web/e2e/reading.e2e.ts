@@ -240,7 +240,11 @@ test.describe("reading", () => {
     await page.goto("/hadith/bukhari/13");
     const row = page.locator("li:target");
     await expect(row.locator("p[lang=ru]")).not.toBeEmpty();
-    await expect(row.getByRole("link", { name: "Открыть этот хадис на HadeethEnc.com" })).toHaveAttribute("href", /hadeethenc\.com\/ru\/browse\/hadith\/\d+/);
+    const source = row.getByRole("link", { name: "Открыть этот хадис на HadeethEnc.com" });
+    await expect(source.first()).toHaveAttribute("href", /hadeethenc\.com\/ru\/browse\/hadith\/\d+/);
+    // The published English stands beside it, with its own source.
+    await expect(row.locator("p[lang=en]")).toContainText("loves for his brother");
+    await expect(source.nth(1)).toHaveAttribute("href", /hadeethenc\.com\/en\/browse\/hadith\/\d+/);
     await page.goto(`/hadith/search?q=${encodeURIComponent("намерения")}`);
     const hit = page.locator("main li.long-row").first();
     await expect(hit.locator("p[lang=ar]")).not.toBeEmpty();

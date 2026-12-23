@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { hasWorking, withQuoteTranslations } from "./quote-pairs";
+import { hasWorking, quoteRows, withQuoteTranslations } from "./quote-pairs";
 
 describe("withQuoteTranslations", () => {
   it("puts the Russian after its quotation and leaves the others", () => {
@@ -10,6 +10,30 @@ describe("withQuoteTranslations", () => {
     expect(withQuoteTranslations("«نعم»", { نعم: { text: "Да", by: "Центр «Пример»" } })).toBe("«نعم» — «Да» [перевод: Центр „Пример“]");
     expect([hasWorking({ a: { text: "", by: null } }), hasWorking({ a: { text: "", by: "Имя" } }), hasWorking({})]).toEqual([true, false, false]);
     expect(withQuoteTranslations("«constructor»", {})).toBe("«constructor»");
+  });
+});
+
+describe("quoteRows", () => {
+  it("sets the languages side by side, in the order of the text", () => {
+    const of = (text: string) => ({ text, by: null });
+    expect(quoteRows(["أ", "ب", "ج"], { أ: of("А") }, { ب: of("B"), أ: of("A") })).toEqual([
+      { quote: "أ", ru: of("А"), en: of("A") },
+      { quote: "ب", ru: null, en: of("B") },
+    ]);
+  });
+});
+
+describe("the English of the quotations", () => {
+  const rows = (language: string) =>
+    readFileSync(join(process.cwd(), `../data/sources/working-${language}/quotes.tsv`), "utf8").split("\n").filter(Boolean).map((line) => line.split("\t"));
+  it("has the same quotations as the Russian, on the same terms", () => {
+    const en = rows("en");
+    expect(en.map(([address, quote]) => [address, quote])).toEqual(rows("ru").map(([address, quote]) => [address, quote]));
+    for (const [address, , text, version = ""] of en) {
+      expect([address, version.startsWith("quran.en.")]).toEqual([address, address.startsWith("quran.")]);
+      expect([address, /[«»а-я]/i.test(text)]).toEqual([address, false]);
+      for (const [open, close] of ["“”", "[]", "()"]) expect([address, open, text.split(open).length]).toEqual([address, open, text.split(close).length]);
+    }
   });
 });
 

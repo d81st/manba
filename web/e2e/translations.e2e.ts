@@ -9,7 +9,7 @@ test.describe("whose translation it is", () => {
   test("every translation has a mark: a published one with its name, a working one as such", async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto("/hadith/bukhari/13");
-    await expect(page.locator("li:target [data-translation=published]")).toHaveText("Изданный перевод · HadeethEnc.com");
+    await expect(page.locator("li:target [data-translation=published]")).toHaveText(["Изданный перевод · HadeethEnc.com", "Изданный перевод · HadeethEnc.com · на английский"]);
     await page.goto("/hadith/bukhari/4432");
     const mark = page.locator("li:target [data-translation=working]");
     await expect(mark).toHaveText("Рабочий перевод · специалистом не проверен");
@@ -53,5 +53,10 @@ test.describe("whose translation it is", () => {
     const position = page.locator("#position-0-0").filter({ visible: false }).or(page.locator("#position-0-0")).first();
     await expect(position).toContainText("«قوموا عني» — «Встаньте и уйдите от меня»");
     await expect(position).toContainText("Перевод цитат: Рабочий перевод");
+    const table = page.locator("#circumstances [data-quotes]").filter({ visible: true }).first();
+    await table.locator("summary").click();
+    const row = table.locator("li", { hasText: "ما أزال أجد ألم الطعام" });
+    await expect(row.locator("p[lang=ru]")).toContainText("я всё ещё чувствую боль");
+    await expect(row.locator("p[lang=en]")).toContainText("I still feel the pain");
   });
 });

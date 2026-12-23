@@ -1,6 +1,6 @@
 import { BookCheck, PencilLine } from "lucide-react";
 import Link from "next/link";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { cn } from "@/shared/ui/utils";
 
 const t = getMessages().translations;
@@ -8,7 +8,8 @@ const t = getMessages().translations;
 // Who made the translation beside it. "by": the translator or the publisher of
 // a published one; without it the translation is the project's working one.
 // The two differ in words, icon, color and border, not in color alone.
-export function TranslationMark({ by, className }: { by?: string | null; className?: string }) {
+// "language": named in the mark where it is not the language of the interface.
+export function TranslationMark({ by, language, className }: { by?: string | null; language?: "ru" | "en"; className?: string }) {
   const Icon = by ? BookCheck : PencilLine;
   return (
     <Link
@@ -24,7 +25,10 @@ export function TranslationMark({ by, className }: { by?: string | null; classNa
       )}
     >
       <Icon className={cn("size-3.5 shrink-0", by ? "text-primary" : "text-(--tint-encyclopedia)")} aria-hidden />
-      <span>{markText(by)}</span>
+      <span>
+        {markText(by)}
+        {language && language !== activeLocale() && ` · ${t.languages[language]}`}
+      </span>
     </Link>
   );
 }

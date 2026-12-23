@@ -15,7 +15,7 @@ const ref = (translation: HadithRef["items"][number]["translation"]): HadithRef 
 describe("hadithBlocks", () => {
   it("says in the file whose translation it is", () => {
     const of = (t: Parameters<typeof ref>[0]) => hadithBlocks([ref(t)], getMessages())[0];
-    const base = { text: "Вымышленный перевод", share: 1, note: null };
+    const base = { text: "Вымышленный перевод", language: "ru" as const, share: 1, note: null };
     expect(of({ ...base, url: null, working: true, note: "Слово", version: "1" })).toMatchObject({
       translation: "Рабочий перевод · специалистом не проверен:\nВымышленный перевод\nПримечание: Слово",
     });

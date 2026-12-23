@@ -48,7 +48,7 @@ async function Sources() {
         <p className="mt-1 max-w-prose text-muted-foreground">{t.workingAbout}</p>
         <div className="mt-3 space-y-2 border-y py-4">
           <TranslationMark />
-          <p>{[...working.works.map((w) => `${w.title} — ${plural(w.texts, t.texts)}`), `${t.quotes} — ${working.quotes}`].join("; ")}</p>
+          <p>{[...working.works.map((w) => `${w.title} — ${plural(w.texts, t.texts)}`), `${t.quotes.ru} — ${working.quotes.ru}`, `${t.quotes.en} — ${working.quotes.en}`].join("; ")}</p>
         </div>
       </section>
       <ScrollToHash />

@@ -154,7 +154,7 @@ function Text({ hit, quran }: { hit: SourceHit; quran: boolean }) {
         </div>
       )}
       {hit.hadithTranslation && (
-        <HadithTranslation translation={hit.hadithTranslation} className={hit.hadithTranslation.text.length > LONG ? "[&>p[data-text]]:line-clamp-[16]" : undefined} />
+        <HadithTranslation translation={hit.hadithTranslation} folded={hit.hadithTranslation.text.length > LONG} />
       )}
       {(hit.hadithTranslation?.text.length ?? 0) > LONG && (
         <p className="text-sm">

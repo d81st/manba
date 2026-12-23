@@ -6,6 +6,7 @@ import { QuotesMark } from "./quotes-mark";
 import { SectionHeading } from "./section-heading";
 import { AyahList } from "@/modules/quran";
 import { HadithRefList } from "@/modules/hadith";
+import { QuotesTable } from "@/modules/translations";
 
 const t = getMessages().topics;
 
@@ -20,6 +21,7 @@ export function CircumstancesSection({ topic }: { topic: PublicTopic }) {
       <SectionHeading>{t.circumstances}</SectionHeading>
       {circumstances && <LinkedParagraphs text={circumstances} quotes={topic.circumstancesQuotes} quoteTitle={t.quoteLink} />}
       {topic.circumstancesTranslated && <QuotesMark />}
+      <QuotesTable rows={topic.circumstancesQuoteRows} />
       {/* The paragraph stays in view (no text without its context); the passages
           it cites, in full, open on request. */}
       {(circumstancesRefs.length > 0 || circumstancesHadiths.length > 0) && (

@@ -20,7 +20,7 @@ import type { SiraPlace } from "@/modules/sira";
 import { getHadithRefs } from "@/modules/hadith/server";
 import { withAyahTranslations } from "@/modules/quran/server";
 import { defaultLocale } from "@/shared/i18n/locale";
-import { hasWorking, withQuoteTranslations } from "@/modules/translations";
+import { hasWorking, quoteRows, withQuoteTranslations } from "@/modules/translations";
 import { getQuoteTranslations } from "@/modules/translations/server";
 import { bookPath, formatBookRef, isBook } from "@/shared/addresses/book-query";
 import { formatHadithRef, hadithPath } from "@/shared/addresses/hadith-query";
@@ -297,6 +297,7 @@ export async function getPublishedTopic(
       hadiths: hadithsOf("position", String(p.id)),
       quotes: {},
       quotesTranslated: false,
+      quoteRows: [],
     };
     positionItems.push({
       position,
@@ -317,10 +318,11 @@ export async function getPublishedTopic(
       addresses,
     })),
   ];
-  const [[circumstancesQuotes, ...positionQuotes], [circumstancesRu, ...positionRu]] =
-    await Promise.all([quoteLinks(quoted), getQuoteTranslations(quoted)]);
+  const [[circumstancesQuotes, ...positionQuotes], [circumstancesRu, ...positionRu], [circumstancesEn, ...positionEn]] =
+    await Promise.all([quoteLinks(quoted), getQuoteTranslations(quoted), getQuoteTranslations(quoted, "en")]);
   positionItems.forEach(({ position }, k) => {
     position.quotes = positionQuotes[k];
+    position.quoteRows = quoteRows(arabicQuotes(position.text), positionRu[k], positionEn[k]);
     position.text = withQuoteTranslations(position.text, positionRu[k]);
     position.quotesTranslated = hasWorking(positionRu[k]);
   });
@@ -373,6 +375,7 @@ export async function getPublishedTopic(
     ...topic,
     circumstances: withQuoteTranslations(topic.circumstances, circumstancesRu),
     circumstancesTranslated: hasWorking(circumstancesRu),
+    circumstancesQuoteRows: quoteRows(arabicQuotes(topic.circumstances), circumstancesRu, circumstancesEn),
     support,
     main,
     mainHadiths: hadithsOf("main"),

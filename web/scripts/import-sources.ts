@@ -2239,40 +2239,50 @@ async function importQuranTranslation(client: pg.Client, tr: QuranTranslation) {
   }
 }
 
-// Russian translations of selected hadiths from HadeethEnc.com, on the same
-// terms as QuranEnc.com: data/sources/hadeethenc/README.md. matches.tsv says
-// which of our hadiths each one translates; one version for each collection.
-const HADEETHENC = {
-  key: "hadeethenc:ru:2.25.0",
-  dir: join(DATA_DIR, "hadeethenc"),
-  versionId: (work: string) => `${work}.ru.hadeethenc-2-25-0`,
-  title: "Энциклопедия хадисов HadeethEnc.com, версия 2.25.0",
-  source: {
-    id: "hadeethenc.ru",
-    title: "HadeethEnc.com: Translated Prophetic Hadiths, Русский",
-    url: "https://hadeethenc.com/ru/home",
-    license: "условия HadeethEnc.com: без изменений, с указанием источника и версии",
-    notice:
-      "Contents of the translations can be downloaded and republished under the following terms: No modification, addition, or deletion of the content. Clearly refer to the publisher and source (HadeethEnc.com). Mention the version number when republishing the translation. Notify the source (HadeethEnc.com) of any note on the translation. Update translations according to the latest version issued by the source. Do not include inappropriate advertisements when displaying the content.",
-    version: "2.25.0 (20.06.2026)",
+// Translations of selected hadiths from HadeethEnc.com, on the same terms as
+// QuranEnc.com: data/sources/hadeethenc/README.md. The matches say which of our
+// hadiths each one translates; one version for each collection and language.
+const HADEETHENC_NOTICE =
+  "Contents of the translations can be downloaded and republished under the following terms: No modification, addition, or deletion of the content. Clearly refer to the publisher and source (HadeethEnc.com). Mention the version number when republishing the translation. Notify the source (HadeethEnc.com) of any note on the translation. Update translations according to the latest version issued by the source. Do not include inappropriate advertisements when displaying the content.";
+const HADEETHENC = [
+  {
+    language: "ru", version: "2.25.0", date: "20.06.2026", retrieved: "2026-12-22", entries: "hadeethenc-ru.tsv", matches: "matches.tsv", name: "Русский",
+    reason: "Загрузка русских переводов избранных хадисов с HadeethEnc.com, версия 2.25.0",
   },
-};
+  {
+    language: "en", version: "1.25.0", date: "10.05.2026", retrieved: "2026-12-23", entries: "hadeethenc-en.tsv", matches: "matches-en.tsv", name: "English",
+    reason: "Загрузка английских переводов избранных хадисов с HadeethEnc.com, версия 1.25.0 (просьба автора 23.12.2026)",
+  },
+].map((x) => ({
+  ...x,
+  key: `hadeethenc:${x.language}:${x.version}`,
+  dir: join(DATA_DIR, "hadeethenc"),
+  versionId: (work: string) => `${work}.${x.language}.hadeethenc-${x.version.replaceAll(".", "-")}`,
+  title: `Энциклопедия хадисов HadeethEnc.com, версия ${x.version}`,
+  source: {
+    id: `hadeethenc.${x.language}`,
+    title: `HadeethEnc.com: Translated Prophetic Hadiths, ${x.name}`,
+    url: `https://hadeethenc.com/${x.language}/home`,
+    license: "условия HadeethEnc.com: без изменений, с указанием источника и версии",
+    notice: HADEETHENC_NOTICE,
+    version: `${x.version} (${x.date})`,
+  },
+}));
 
-async function importHadeethenc(client: pg.Client) {
-  const src = HADEETHENC;
+async function importHadeethenc(client: pg.Client, src: (typeof HADEETHENC)[number]) {
   const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [src.key]);
   if (done.rowCount) {
     console.log(`Import skipped: ${src.key} is already loaded.`);
     return;
   }
   const lines = (name: string) => readFileSync(join(src.dir, name), "utf8").split("\n").filter(Boolean).map((line) => line.split("\t"));
-  const entries = new Map(lines("hadeethenc-ru.tsv").map(([id, , , text]) => [id, text.replaceAll("\\n", "\n")]));
-  const rows = lines("matches.tsv").map(([address, id, share], i) => {
+  const entries = new Map(lines(src.entries).map(([id, , , text]) => [id, text.replaceAll("\\n", "\n")]));
+  const rows = lines(src.matches).map(([address, id, share], i) => {
     const text = entries.get(id);
     if (!/^[a-z_]+(\.\d+)+$/.test(address) || !text || !/^(0\.9\d|1\.00)$/.test(share)) {
-      throw new Error(`matches.tsv:${i + 1}: not "address, entry, share"`);
+      throw new Error(`${src.matches}:${i + 1}: not "address, entry, share"`);
     }
-    return { address, work: address.split(".")[0], text, share, url: `https://hadeethenc.com/ru/browse/hadith/${id}` };
+    return { address, work: address.split(".")[0], text, share, url: `https://hadeethenc.com/${src.language}/browse/hadith/${id}` };
   });
   const works = [...new Set(rows.map((r) => r.work))];
 
@@ -2283,12 +2293,12 @@ async function importHadeethenc(client: pg.Client) {
        WHERE NOT EXISTS (SELECT 1 FROM addresses x WHERE x.address = a::extensions.ltree) LIMIT 5`,
       [rows.map((r) => r.address)],
     );
-    if (missing.rowCount) throw new Error(`matches.tsv: no address ${missing.rows.map((r) => r.a).join(", ")}`);
+    if (missing.rowCount) throw new Error(`${src.matches}: no address ${missing.rows.map((r) => r.a).join(", ")}`);
     const { source } = src;
     await client.query(
       `INSERT INTO sources (id, title, url, license, license_text, version, retrieved_at)
-       VALUES ($1, $2, $3, $4, $5, $6, '2026-12-22') ON CONFLICT (id) DO NOTHING`,
-      [source.id, source.title, source.url, source.license, source.notice, source.version],
+       VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING`,
+      [source.id, source.title, source.url, source.license, source.notice, source.version, src.retrieved],
     );
     const batch = await client.query(
       `INSERT INTO import_batches (key, source_id, actor, summary) VALUES ($1, $2, 'import:hadeethenc', $3) RETURNING id`,
@@ -2298,9 +2308,9 @@ async function importHadeethenc(client: pg.Client) {
     await client.query(
       `INSERT INTO text_versions
          (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id)
-       SELECT v, w, 'ru', 'translation', $3, 'HadeethEnc.com', $4, 'unverified', false, 'draft', $5
+       SELECT v, w, $6, 'translation', $3, 'HadeethEnc.com', $4, 'unverified', false, 'draft', $5
        FROM unnest($1::text[], $2::text[]) AS t(v, w)`,
-      [works.map(src.versionId), works, src.title, source.id, batchId],
+      [works.map(src.versionId), works, src.title, source.id, batchId, src.language],
     );
     const versions = rows.map((r) => src.versionId(r.work));
     await client.query(
@@ -2317,7 +2327,7 @@ async function importHadeethenc(client: pg.Client) {
     await client.query(
       `INSERT INTO change_log (entity, entity_id, action, new_value, reason, actor)
        VALUES ('import_batch', $1, 'created', $2, $3, 'import:hadeethenc')`,
-      [src.key, json({ batchId, texts: rows.length, works }), "Загрузка русских переводов избранных хадисов с HadeethEnc.com, версия 2.25.0"],
+      [src.key, json({ batchId, texts: rows.length, works }), src.reason],
     );
     await client.query("COMMIT");
     console.log(`Import done: ${src.key} (${rows.length} texts).`);
@@ -2421,17 +2431,20 @@ const DRAFTS_AFTER_IMPORT = [
   "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql", "126_last_illness_words.sql", "130_quotes_drafts.sql",
 ];
 
-// The Russian of the Arabic quotations of topics (docs/TRANSLATION.md). The
-// whole file is one batch: a new key replaces every row with the file's.
-const QUOTES_KEY = "working:ru:quotes:3";
+// The Russian and the English of the Arabic quotations of topics
+// (docs/TRANSLATION.md). A file is one batch: a new key replaces its rows.
+const QUOTES = [
+  { language: "ru", key: "working:ru:quotes:4" },
+  { language: "en", key: "working:en:quotes:1" },
+];
 
-async function importQuoteTranslations(client: pg.Client) {
-  const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [QUOTES_KEY]);
+async function importQuoteTranslations(client: pg.Client, { language, key }: (typeof QUOTES)[number]) {
+  const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [key]);
   if (done.rowCount) {
-    console.log(`Import skipped: ${QUOTES_KEY} is already loaded.`);
+    console.log(`Import skipped: ${key} is already loaded.`);
     return;
   }
-  const rows = readFileSync(join(DATA_DIR, "working-ru", "quotes.tsv"), "utf8").split("\n").filter(Boolean).map((line, i) => {
+  const rows = readFileSync(join(DATA_DIR, `working-${language}`, "quotes.tsv"), "utf8").split("\n").filter(Boolean).map((line, i) => {
     // The fourth column: the published version the words are from (an ayah).
     const [address, quote, content, version = null] = line.split("\t");
     if (!/^[a-z_]+(\.\d+)+$/.test(address) || !quote || !content) throw new Error(`quotes.tsv:${i + 1}: not "address, quotation, translation"`);
@@ -2441,17 +2454,17 @@ async function importQuoteTranslations(client: pg.Client) {
   try {
     await client.query(
       "INSERT INTO import_batches (key, source_id, actor, summary) VALUES ($1, 'manba.working', 'import:working', $2)",
-      [QUOTES_KEY, json({ quotes: rows.length })],
+      [key, json({ quotes: rows.length })],
     );
-    await client.query("DELETE FROM quote_translations");
+    await client.query("DELETE FROM quote_translations WHERE language = $1", [language]);
     // Only a quotation that stands in the Arabic text word for word; a line
     // break or the number of a footnote of the edition may stand inside it.
     // The heading of a chapter of al-Bukhari is quoted under a hadith of that chapter.
     const added = await client.query(
-      `INSERT INTO quote_translations (address, quote, content, source_id, version_id)
-       SELECT r.address::extensions.ltree, r.quote, r.content, coalesce(tr.source_id, 'manba.working'), tr.id
+      `INSERT INTO quote_translations (address, quote, content, source_id, version_id, language)
+       SELECT r.address::extensions.ltree, r.quote, r.content, coalesce(tr.source_id, 'manba.working'), tr.id, $2
        FROM jsonb_to_recordset($1::jsonb) AS r(address text, quote text, content text, version text)
-       LEFT JOIN text_versions tr ON tr.id = r.version
+       LEFT JOIN text_versions tr ON tr.id = r.version AND tr.language = $2
        WHERE EXISTS (SELECT 1 FROM texts t JOIN text_versions v ON v.id = t.version_id AND v.is_primary AND v.language = 'ar'
                      WHERE t.address = r.address::extensions.ltree AND position(regexp_replace(r.quote, '[\\s\\d()\\[\\]]+', '', 'g') IN regexp_replace(t.content, '[\\s\\d()\\[\\]]+', '', 'g')) > 0
                        UNION ALL
@@ -2459,11 +2472,11 @@ async function importQuoteTranslations(client: pg.Client) {
                        WHERE v.work_id = subpath(r.address::extensions.ltree, 0, 1)::text
                          AND (position(r.quote IN s.title) > 0 OR position(r.quote IN s.intro) > 0))
          AND (r.version IS NULL OR tr.id IS NOT NULL)`,
-      [json(rows)],
+      [json(rows), language],
     );
     if (added.rowCount !== rows.length) throw new Error(`quotes.tsv: ${rows.length - added.rowCount!} quotations are not in their texts`);
     await client.query("COMMIT");
-    console.log(`Import done: ${QUOTES_KEY} (${rows.length} quotations).`);
+    console.log(`Import done: ${key} (${rows.length} quotations).`);
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -2510,9 +2523,9 @@ async function main() {
     for (const src of EXTERNAL_SOURCES) await importExternal(client, src);
     for (const src of EXTERNAL_ADDITIONS) await importExternalAdditions(client, src);
     for (const tr of [SABLUKOV, ...QURANENC]) await importQuranTranslation(client, tr);
-    await importHadeethenc(client);
+    for (const src of HADEETHENC) await importHadeethenc(client, src);
     for (const src of WORKING) await importWorking(client, src);
-    await importQuoteTranslations(client);
+    for (const src of QUOTES) await importQuoteTranslations(client, src);
   } finally {
     // As in migrate.mjs: a goodbye without an answer must not hold up the start.
     await Promise.race([client.end().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5_000))]);

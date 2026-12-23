@@ -1,3 +1,4 @@
+import type { QuoteRow } from "@/modules/translations";
 import type { ListedAyah } from "@/modules/quran";
 import type { TopicInput } from "./topic.validation";
 import type { Passage } from "./topic.passages";
@@ -53,6 +54,8 @@ export type PublicPosition = {
   quotes: QuoteLinks;
   // The Russian of some of them stands in the text, after each (working translation).
   quotesTranslated: boolean;
+  // All of them in Arabic, Russian and English.
+  quoteRows: QuoteRow[];
 };
 
 export type QuoteLinks = Record<string, string>;
@@ -87,6 +90,7 @@ export type PublicTopic = TopicSummary & {
   circumstancesHadiths: HadithRef[];
   circumstancesQuotes: QuoteLinks;
   circumstancesTranslated: boolean;
+  circumstancesQuoteRows: QuoteRow[];
   versions: TopicVersions | null;
   // Events of the Prophet's life the topic is about (topic_sira_events), with their dates.
   events: SiraEvent[];

@@ -23,6 +23,7 @@ const topic: PublicTopic = {
   circumstancesHadiths: [],
   circumstancesQuotes: {},
   circumstancesTranslated: false,
+  circumstancesQuoteRows: [],
   versions: null,
   events: [],
   places: [],
@@ -31,7 +32,7 @@ const topic: PublicTopic = {
   sides: [
     {
       title: "Сторона А",
-      positions: [{ side: "Сторона А", holder: "Вымышленная школа", recognition: "minority", text: "…", sourceNote: "", refs: [ayah(2, 2), ayah(3, 7)], hadiths: [], quotes: {}, quotesTranslated: false }],
+      positions: [{ side: "Сторона А", holder: "Вымышленная школа", recognition: "minority", text: "…", sourceNote: "", refs: [ayah(2, 2), ayah(3, 7)], hadiths: [], quotes: {}, quotesTranslated: false, quoteRows: [] }],
     },
   ],
   terms: [{ slug: "test-term", translation: "тестовый термин" }],

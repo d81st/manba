@@ -3,6 +3,7 @@ import { Badge } from "@/shared/ui/badge";
 import { getMessages, plural } from "@/shared/i18n";
 import { Reveal } from "@/shared/ui/reveal";
 import type { PublicPosition, PublicTopic } from "../../topic.types";
+import { QuotesTable } from "@/modules/translations";
 import { QuotesMark } from "./quotes-mark";
 import { SectionHeading } from "./section-heading";
 import { AyahList } from "@/modules/quran";
@@ -89,6 +90,7 @@ function PositionCard({ id, position }: { id: string; position: PublicPosition }
       <div className="mt-2">
         <LinkedParagraphs text={position.text} quotes={position.quotes} quoteTitle={t.quoteLink} />
         {position.quotesTranslated && <QuotesMark />}
+        <QuotesTable rows={position.quoteRows} />
       </div>
       {position.refs.length > 0 && <AyahList ayahs={position.refs} compact className="mt-3" />}
       {position.hadiths.length > 0 && <HadithRefList hadiths={position.hadiths} className="mt-3" />}
