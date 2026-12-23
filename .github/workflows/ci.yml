@@ -76,11 +76,13 @@ jobs:
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-7'")" = 185
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-8'")" = 223
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-9'")" = 216
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-10'")" = 135
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.en.working-1'")" = 143
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.en.working-2'")" = 18
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.en.working-3'")" = 184
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.en.working-4'")" = 223
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.en.working-5'")" = 216
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.en.working-6'")" = 135
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations WHERE language = 'ru'")" = 838
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations WHERE language = 'en'")" = 838
           # Every step of a path points at texts of the library.
