@@ -18,6 +18,8 @@ import { LOCALE, SUMMARY, type RefRole } from "./topic.sql";
 import { getEventsForTopic, getSiraData } from "@/modules/sira/server";
 import type { SiraPlace } from "@/modules/sira";
 import { getHadithRefs } from "@/modules/hadith/server";
+import { withAyahTranslations } from "@/modules/quran/server";
+import { defaultLocale } from "@/shared/i18n/locale";
 import { hasWorking, withQuoteTranslations } from "@/modules/translations";
 import { getQuoteTranslations } from "@/modules/translations/server";
 import { bookPath, formatBookRef, isBook } from "@/shared/addresses/book-query";
@@ -32,7 +34,7 @@ const AYAH_TEXT = `
     AND v.work_id = 'quran' AND v.language = 'ar'
   JOIN addresses s ON s.address = subpath(a.address, 0, 2)`;
 
-function toAyah(row: AyahRow): TopicAyah {
+function toAyah(row: AyahRow) {
   const [, sura, ayah] = row.address.split(".").map(Number);
   return {
     address: row.address,
@@ -58,7 +60,7 @@ async function ayahRange(
      ORDER BY a.ordinal`,
     [`quran.${sura}`, from, to],
   );
-  return rows.map(toAyah);
+  return withAyahTranslations(rows.map(toAyah), defaultLocale);
 }
 
 // The page of a fragment: an ayah, a page of a book, a hadith.
@@ -228,7 +230,11 @@ export async function getPublishedTopic(
         .map((r) => r.address),
     ],
   );
-  const ayahs = new Map(ayahRows.rows.map((row) => [row.address, toAyah(row)]));
+  const ayahs = new Map(
+    (await withAyahTranslations(ayahRows.rows.map(toAyah), defaultLocale)).map(
+      (ayah) => [ayah.address, ayah],
+    ),
+  );
   const hadiths = await getHadithRefs([
     ...new Set(
       refs.rows

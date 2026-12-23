@@ -6,6 +6,9 @@ import { PARALLELS_TAG } from "../parallel.constants";
 import { isOutside } from "../parallel.refs";
 import type { PublicParallel, RefItem } from "../parallel.types";
 import { LOCALE, SUMMARY, type SummaryRow, toSummary } from "./parallel.sql";
+import type { ListedAyah } from "@/modules/quran";
+import { withAyahTranslations } from "@/modules/quran/server";
+import { defaultLocale } from "@/shared/i18n/locale";
 import { getHadithRefs } from "@/modules/hadith/server";
 import type { HadithRef } from "@/modules/hadith";
 
@@ -49,7 +52,7 @@ export async function getParallel(slug: string, drafts: boolean): Promise<Public
 }
 
 type Resolved = {
-  ayahs: Map<string, { text: string; sura: string }>;
+  ayahs: Map<string, { text: string; sura: string } & Pick<ListedAyah, "translation" | "others">>;
   hadiths: Map<string, HadithRef>;
   external: Map<string, { original: string; translation: string }>;
 };
@@ -84,7 +87,7 @@ async function resolveRefs(addresses: string[]): Promise<Resolved> {
     externalTexts.set(r.address, entry);
   }
   return {
-    ayahs: new Map(ayahs.rows.map((r) => [r.address, { text: r.text, sura: r.sura }])),
+    ayahs: new Map((await withAyahTranslations(ayahs.rows, defaultLocale)).map((r) => [r.address, r])),
     hadiths,
     external: externalTexts,
   };
@@ -98,7 +101,7 @@ function groupItems(addresses: string[], resolved: Resolved): RefItem[] {
       const ayah = resolved.ayahs.get(address);
       if (!ayah) continue;
       const [, sura, n] = address.split(".");
-      out.push({ kind: "ayah", address, label: `${sura}:${n} ${ayah.sura}`, href: `/quran/${sura}#${sura}-${n}`, text: ayah.text });
+      out.push({ kind: "ayah", address, label: `${sura}:${n} ${ayah.sura}`, href: `/quran/${sura}#${sura}-${n}`, text: ayah.text, translation: ayah.translation, others: ayah.others });
     } else if (isOutside(address)) {
       const text = resolved.external.get(address);
       if (!text) continue;

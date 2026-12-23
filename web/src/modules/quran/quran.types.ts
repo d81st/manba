@@ -15,6 +15,21 @@ export type Segment = {
 
 export type Attribution = { title: string; url: string; license: string; version: string };
 
+// A translation of an ayah for a list of the other sections, with its
+// markup; "source": where it is published and its version.
+export type AyahTranslation = { content: string; by: string; source: string };
+
+// An ayah as the other sections list it.
+export type ListedAyah = {
+  address: string;
+  sura: number;
+  ayah: number;
+  suraName: string;
+  text: string;
+  translation: AyahTranslation | null;
+  others: AyahTranslation[]; // the other translations of that language
+};
+
 export type TranslationInfo = Attribution & {
   id: string;
   key: string; // the same for every version of this translation

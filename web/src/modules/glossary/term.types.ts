@@ -1,3 +1,4 @@
+import type { ListedAyah } from "@/modules/quran";
 import type { InputProblem } from "@/shared/forms/input";
 import type { RELATION_KINDS } from "./term.constants";
 import type { TermInput } from "./term.validation";
@@ -23,7 +24,7 @@ export type TermForEdit = TermInput & { id: number; relatedNames: Record<number,
 
 export type SaveResult = { id?: number; problems: InputProblem[] };
 
-export type RefAyah = { address: string; sura: number; ayah: number; suraName: string; text: string };
+export type RefAyah = ListedAyah;
 export type PublicDefinition = {
   holder: string;
   recognition: string;

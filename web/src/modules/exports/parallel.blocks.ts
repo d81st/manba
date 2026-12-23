@@ -1,14 +1,14 @@
 import { markText } from "@/modules/translations";
 import type { PublicParallel, RefItem } from "@/modules/origins";
 import type { Messages } from "@/shared/i18n";
-import { hadithBlocks, headingsAt, note, para } from "./common.blocks";
+import { ayahTranslationText, hadithBlocks, headingsAt, note, para } from "./common.blocks";
 import { paragraphs } from "./export.inline";
 import type { Block } from "./export.types";
 
 function itemBlocks(items: RefItem[], m: Messages): Block[] {
   return items.flatMap((item): Block[] => {
     if (item.kind === "hadith") return hadithBlocks([item.ref], m);
-    if (item.kind === "ayah") return [{ kind: "fragment", ref: item.label, text: item.text }];
+    if (item.kind === "ayah") return [{ kind: "fragment", ref: item.label, text: item.text, ...(item.translation && { translation: ayahTranslationText(item.translation) }) }];
     return item.verses.map((v) => ({
       kind: "fragment",
       ref: item.verses.length > 1 ? `${item.label} · ${v.n}` : item.label,

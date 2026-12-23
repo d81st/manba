@@ -27,6 +27,20 @@ test.describe("whose translation it is", () => {
     expect(errors).toEqual([]);
   });
 
+  test("an ayah of a topic has its translation, and the others open to compare", async ({ page }) => {
+    await page.goto("/admin/review");
+    await page.getByRole("link", { name: /Предопределение \(кадар\)/ }).first().click();
+    await page.waitForURL(/review\/\d+/);
+    await page.locator("main").filter({ visible: true }).getByText("Как будет на сайте").click();
+    await page.waitForURL(/\/topics\/qadar-and-free-will/);
+    const texts = page.locator("#texts").filter({ visible: true });
+    await expect(texts.locator("[data-translation=published]").first()).toHaveText("Изданный перевод · Центр «Рувад»");
+    await expect(texts.locator("p[lang=ru]").first()).not.toBeEmpty();
+    const others = texts.locator("summary", { hasText: "Другие переводы: Г. С. Саблуков, Абу Адель" }).filter({ visible: true }).first();
+    await others.click();
+    await expect(texts.getByText("Изданный перевод · Г. С. Саблуков").filter({ visible: true }).first()).toBeVisible();
+  });
+
   test("a topic shows the Russian of its Arabic quotations, marked as a working translation", async ({ page }) => {
     await page.goto("/admin/review");
     await page.getByRole("link", { name: /Последняя болезнь пророка/ }).first().click();

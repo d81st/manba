@@ -1,6 +1,7 @@
 import type { HadithRef } from "@/modules/hadith";
+import type { ListedAyah } from "@/modules/quran";
 
-export type QuizAyah = { address: string; sura: number; ayah: number; suraName: string; text: string };
+export type QuizAyah = ListedAyah;
 
 export type QuizQuestion = {
   id: number;

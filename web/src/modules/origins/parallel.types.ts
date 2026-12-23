@@ -1,3 +1,4 @@
+import type { AyahTranslation } from "@/modules/quran";
 import type { ParallelInput } from "./parallel.validation";
 import type { HadithRef } from "@/modules/hadith";
 
@@ -18,7 +19,7 @@ export type ParallelForEdit = ParallelInput & { id: number };
 
 // What a link shows: each referenced passage with its text.
 export type RefItem =
-  | { kind: "ayah"; address: string; label: string; href: string; text: string }
+  | { kind: "ayah"; address: string; label: string; href: string; text: string; translation: AyahTranslation | null; others: AyahTranslation[] }
   | { kind: "hadith"; ref: HadithRef }
   | {
       kind: "external";

@@ -59,7 +59,7 @@ const data: EncyclopediaData = {
       updatedAt: "",
       updatedBy: "",
       detail: "Первый.\n\nВторой.",
-      refs: [{ address: "quran.1.1", sura: 1, ayah: 1, suraName: "Test", text: "نص" }],
+      refs: [{ address: "quran.1.1", sura: 1, ayah: 1, suraName: "Test", text: "نص", translation: null, others: [] }],
       hadiths: [],
       definitions: [{ holder: "Школа", recognition: "minority", text: "Понимание.", sourceNote: "", refs: [], hadiths: [] }],
       related: [],
@@ -117,7 +117,7 @@ const data: EncyclopediaData = {
       traditionNote: "",
       researchReading: "",
       researchNote: "",
-      islamItems: [{ kind: "ayah", address: "quran.1.1", label: "1:1 Test", href: "/", text: "نص" }],
+      islamItems: [{ kind: "ayah", address: "quran.1.1", label: "1:1 Test", href: "/", text: "نص", translation: null, others: [] }],
       externalItems: [
         {
           kind: "external",

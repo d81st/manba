@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { HadithRef } from "@/modules/hadith";
 import { getMessages } from "@/shared/i18n";
-import { hadithBlocks } from "./common.blocks";
+import { ayahBlocks, hadithBlocks } from "./common.blocks";
 
 // Made-up hadith.
 const ref = (translation: HadithRef["items"][number]["translation"]): HadithRef => ({
@@ -23,5 +23,21 @@ describe("hadithBlocks", () => {
       translation: "Изданный перевод · HadeethEnc.com 2.25.0 (https://hadeethenc.com/x):\nВымышленный перевод",
     });
     expect(of(null)).not.toHaveProperty("translation");
+  });
+});
+
+describe("ayahBlocks", () => {
+  it("names the translator, the source and the version once, and keeps the notes", () => {
+    // Made-up ayahs.
+    const ayah = (n: number, content: string | null) => ({
+      address: `quran.1.${n}`, sura: 1, ayah: n, suraName: "Test", text: "نص", others: [],
+      translation: content === null ? null : { content, by: "Центр «Пример»", source: "Example.com 1.0" },
+    });
+    const blocks = ayahBlocks([ayah(1, null), ayah(2, "Слова {вставка}[4][[[4] Сноска]]."), ayah(3, "Ещё")]);
+    expect(blocks.map((b) => ("translation" in b ? b.translation : null))).toEqual([
+      null,
+      "Изданный перевод · Центр «Пример», Example.com 1.0:\nСлова вставка[4].\n[4] Сноска",
+      "Ещё",
+    ]);
   });
 });

@@ -1,4 +1,5 @@
 import type { HadithRef } from "@/modules/hadith";
+import { type AyahTranslation, type ListedAyah, parseTranslation, translationPlain } from "@/modules/quran";
 import { markText } from "@/modules/translations";
 import type { Messages } from "@/shared/i18n";
 import { splitArabic } from "./export.inline";
@@ -20,10 +21,23 @@ export function headingsAt(depth: number) {
   return (level: number, text: string): Block => ({ kind: "heading", level: Math.min(level + depth, 5) as HeadingLevel, text });
 }
 
-type Ayah = { sura: number; ayah: number; suraName: string; text: string };
+// Ayahs with their translation; its translator, source and version are named
+// once in a list, on the first.
+export function ayahBlocks(ayahs: ListedAyah[], muted = false): Block[] {
+  const marked = ayahs.findIndex((a) => a.translation);
+  return ayahs.map((a, i) => ({
+    kind: "fragment",
+    ref: `${a.sura}:${a.ayah} · ${a.suraName}`,
+    text: a.text,
+    muted,
+    ...(a.translation && { translation: ayahTranslationText(a.translation, i === marked) }),
+  }));
+}
 
-export function ayahBlocks(ayahs: Ayah[], muted = false): Block[] {
-  return ayahs.map((a) => ({ kind: "fragment", ref: `${a.sura}:${a.ayah} · ${a.suraName}`, text: a.text, muted }));
+// The words as the edition prints them, its notes after them.
+export function ayahTranslationText({ content, by, source }: AyahTranslation, marked = true): string {
+  const notes = parseTranslation(content).flatMap((p) => (p.kind === "note" ? [p.text] : []));
+  return [...(marked ? [`${markText(by)}, ${source}:`] : []), translationPlain(content), ...notes].join("\n");
 }
 
 // The translation under its text: whose it is, with the place and the version

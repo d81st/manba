@@ -3,6 +3,7 @@ import { getMessages } from "@/shared/i18n";
 import type { RefItem } from "../parallel.types";
 import { cn } from "@/shared/ui/utils";
 import { HadithRefList } from "@/modules/hadith";
+import { AyahTranslations } from "@/modules/quran";
 import { TranslationMark } from "@/modules/translations";
 
 const t = getMessages().external;
@@ -28,9 +29,12 @@ export function RefItems({ items, className }: { items: RefItem[]; className?: s
               <Link href={item.href} className="min-w-24 shrink-0 text-xs tabular-nums text-muted-foreground no-underline">
                 {item.label}
               </Link>
-              <p className="quran flex-1 text-2xl leading-[2.2]" lang="ar" dir="rtl">
-                {item.text}
-              </p>
+              <div className="min-w-0 flex-1 space-y-3">
+                <p className="quran text-2xl leading-[2.2]" lang="ar" dir="rtl">
+                  {item.text}
+                </p>
+                <AyahTranslations ayah={item} />
+              </div>
             </li>
           );
         }

@@ -1,3 +1,4 @@
+import type { ListedAyah } from "@/modules/quran";
 import type { TopicInput } from "./topic.validation";
 import type { Passage } from "./topic.passages";
 import type { InputProblem } from "@/shared/forms/input";
@@ -32,13 +33,7 @@ export type SaveResult = { id?: number; problems: InputProblem[] };
 
 // ---- The public topic page ----
 
-export type TopicAyah = {
-  address: string;
-  sura: number;
-  ayah: number;
-  suraName: string;
-  text: string;
-};
+export type TopicAyah = ListedAyah;
 
 export type MainPassage = Passage & {
   ayahs: TopicAyah[];

@@ -5,6 +5,8 @@ import { GLOSSARY_TAG } from "../term.constants";
 import type { PublicTerm, RefAyah, TermSummary } from "../term.types";
 import { LOCALE, SUMMARY } from "./term.sql";
 import { getHadithRefs } from "@/modules/hadith/server";
+import { withAyahTranslations } from "@/modules/quran/server";
+import { defaultLocale } from "@/shared/i18n/locale";
 
 export async function getPublishedTerm(slug: string): Promise<PublicTerm | null> {
   "use cache";
@@ -37,10 +39,15 @@ export async function getPublishedTerm(slug: string): Promise<PublicTerm | null>
   const hadiths = await getHadithRefs([...new Set(hadithRefs.rows.map((r) => r.address))]);
   const hadithsOf = (definitionId: string | null) =>
     hadithRefs.rows.filter((r) => r.definition_id === definitionId).flatMap((r) => hadiths.get(r.address) ?? []);
-  const toAyah = (row: { address: string; text: string; sura_name: string }): RefAyah => {
-    const [, sura, ayah] = row.address.split(".").map(Number);
-    return { address: row.address, sura, ayah, suraName: row.sura_name, text: row.text };
-  };
+  const ayahs = await withAyahTranslations(
+    refs.rows.map(({ definition_id, sura_name, address, text }) => {
+      const [, sura, ayah] = address.split(".").map(Number);
+      return { definitionId: definition_id, address, sura, ayah, suraName: sura_name, text };
+    }),
+    defaultLocale,
+  );
+  const ayahsOf = (definitionId: string | null): RefAyah[] =>
+    ayahs.flatMap(({ definitionId: own, ...ayah }) => (own === definitionId ? [ayah] : []));
   const definitions = await db().query(
     `SELECT id, holder, recognition, text, source_note FROM term_definitions
      WHERE term_id = $1 AND locale = $2 ORDER BY position`,
@@ -56,14 +63,14 @@ export async function getPublishedTerm(slug: string): Promise<PublicTerm | null>
 
   return {
     ...term,
-    refs: refs.rows.filter((r) => r.definition_id === null).map(toAyah),
+    refs: ayahsOf(null),
     hadiths: hadithsOf(null),
     definitions: definitions.rows.map((d) => ({
       holder: d.holder,
       recognition: d.recognition,
       text: d.text,
       sourceNote: d.source_note,
-      refs: refs.rows.filter((r) => r.definition_id === String(d.id)).map(toAyah),
+      refs: ayahsOf(String(d.id)),
       hadiths: hadithsOf(String(d.id)),
     })),
     related: related.rows,

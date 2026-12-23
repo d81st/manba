@@ -3,7 +3,7 @@ import { db } from "@/shared/db";
 import { matchConditions } from "@/shared/text/search-sql";
 import { SEARCH_LIMIT } from "../quran.constants";
 import type { Locale } from "@/shared/i18n/locale";
-import type { SearchResult } from "../quran.types";
+import type { AyahTranslation, ListedAyah, SearchResult } from "../quran.types";
 import { firstTranslation, type HitRow, hits, toResult } from "./quran.sql";
 
 // An ayah matches when every pattern is found in any published original
@@ -69,6 +69,31 @@ export async function getAyahTranslator(language: Locale): Promise<string | null
     [language],
   );
   return rows[0]?.name ?? null;
+}
+
+// The same ayahs, each with the translations of that language: the first in the
+// reading order, and the others to compare it with.
+export async function withAyahTranslations<T extends { address: string }>(
+  ayahs: T[],
+  language: Locale,
+): Promise<(T & Pick<ListedAyah, "translation" | "others">)[]> {
+  if (ayahs.length === 0) return [];
+  const { rows } = await db().query<AyahTranslation & { address: string }>(
+    `SELECT t.address::text, t.content, coalesce(v.translator, v.title) AS by,
+            concat_ws(' ', substring(s.title from '^[^:]+'), s.version) AS source
+     FROM text_versions v
+     JOIN sources s ON s.id = v.source_id
+     JOIN texts t ON t.version_id = v.id AND t.address = ANY ($1::extensions.ltree[])
+     WHERE v.work_id = 'quran' AND v.language = $2 AND v.kind = 'translation' AND v.status = 'published'
+     ORDER BY v.reading_order, v.created_at, v.id`,
+    [ayahs.map((a) => a.address), language],
+  );
+  const found = new Map<string, AyahTranslation[]>();
+  for (const { address, ...translation } of rows) found.set(address, [...(found.get(address) ?? []), translation]);
+  return ayahs.map((ayah) => {
+    const [translation = null, ...others] = found.get(ayah.address) ?? [];
+    return { ...ayah, translation, others };
+  });
 }
 
 // ============ Map ============

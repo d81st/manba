@@ -7,6 +7,8 @@ import { questionLevel } from "../quiz.levels";
 import type { QuizQuestion } from "../quiz.types";
 import { LOCALE } from "./quiz.sql";
 import { getHadithRefs } from "@/modules/hadith/server";
+import { withAyahTranslations } from "@/modules/quran/server";
+import { defaultLocale } from "@/shared/i18n/locale";
 
 type Row = Omit<QuizQuestion, "level" | "ayahs" | "passages"> & { works: { sunni: number | null; shia: number | null }[] };
 
@@ -51,12 +53,11 @@ async function loadQuestions(statuses: string[], id?: number): Promise<QuizQuest
         )
       ).rows
     : [];
-  const ayahs = new Map(
-    ayahRows.map((row) => {
-      const [, sura, ayah] = row.address.split(".").map(Number);
-      return [row.address, { address: row.address, sura, ayah, suraName: row.sura_name, text: row.text }];
-    }),
-  );
+  const listed = ayahRows.map((row) => {
+    const [, sura, ayah] = row.address.split(".").map(Number);
+    return { address: row.address, sura, ayah, suraName: row.sura_name, text: row.text };
+  });
+  const ayahs = new Map((await withAyahTranslations(listed, defaultLocale)).map((ayah) => [ayah.address, ayah]));
   const passages = await getHadithRefs([...new Set(all.filter((a) => !a.startsWith("quran.")))]);
   return rows.map(({ works, ...r }) => ({
     ...r,

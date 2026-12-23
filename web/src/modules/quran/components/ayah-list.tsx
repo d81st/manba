@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { cn } from "@/shared/ui/utils";
+import type { ListedAyah } from "../quran.types";
+import { AyahTranslations } from "./ayah-translations";
 
-export type ListedAyah = { address: string; sura: number; ayah: number; suraName: string; text: string };
-
-// Ayahs with their addresses; each address opens the ayah in the library.
+// Ayahs with their addresses; each address opens the ayah in the library. The
+// translation stands under each (its translator is named once, above the first),
+// the others open on request.
 export function AyahList({
   ayahs,
   compact,
@@ -17,9 +19,10 @@ export function AyahList({
   className?: string;
   itemId?: (address: string) => string;
 }) {
+  const marked = ayahs.findIndex((a) => a.translation);
   return (
     <ol className={cn("border-t", className)}>
-      {ayahs.map((ref) => (
+      {ayahs.map((ref, i) => (
         <li
           key={ref.address}
           id={itemId?.(ref.address)}
@@ -32,17 +35,12 @@ export function AyahList({
             {ref.sura}:{ref.ayah}
             <span className="block">{ref.suraName}</span>
           </Link>
-          <p
-            className={cn(
-              "quran flex-1 leading-[2.2]",
-              compact ? "text-xl" : "text-2xl",
-              muted && "text-muted-foreground",
-            )}
-            lang="ar"
-            dir="rtl"
-          >
-            {ref.text}
-          </p>
+          <div className={cn("min-w-0 flex-1 space-y-3", muted && "text-muted-foreground")}>
+            <p className={cn("quran leading-[2.2]", compact ? "text-xl" : "text-2xl")} lang="ar" dir="rtl">
+              {ref.text}
+            </p>
+            <AyahTranslations ayah={ref} marked={i === marked} compact={compact} />
+          </div>
         </li>
       ))}
     </ol>

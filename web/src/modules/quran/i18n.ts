@@ -35,6 +35,7 @@ export const quranRu = {
       label: "Перевод",
       note: "прим. переводчика",
       noteMark: "прим.",
+      others: "Другие переводы",
       addedHint: "Слова, добавленные переводчиком",
       about:
         "Переводы — для удобства чтения, опора — арабский текст. Слова, добавленные переводчиком, выделены курсивом и цветом. Примечание переводчика открывается по нажатию на «прим.» или на его номер и остаётся на том же месте. Нумерация стихов у Саблукова (по изданию Флюгеля) приведена к счёту Хафса. Остальные переводы, русские и английские, взяты с QuranEnc.com без изменений; по словам самого сайта, он следует методу «Ахль ас-Сунна валь-Джамаа» (сунниты).",
@@ -138,6 +139,7 @@ export const quranEn: typeof quranRu = {
       label: "Translation",
       note: "translator’s note",
       noteMark: "note",
+      others: "Other translations",
       addedHint: "Words added by the translator",
       about:
         "The translations are a reading aid; the Arabic text is the basis. Words the translator added are marked in italics and colour. A press on “note” or on its number opens the translator’s note in the same place. Sablukov’s verse numbers (from Flügel’s edition) are aligned to the count of Hafs. The other translations, Russian and English, are taken from QuranEnc.com unchanged; the site says that it follows the methodology of Ahlus-Sunnah wal-Jama’ah (Sunni).",

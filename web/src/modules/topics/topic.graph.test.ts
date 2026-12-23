@@ -3,7 +3,7 @@ import { topicGraph } from "./topic.graph";
 import type { PublicTopic } from "./topic.types";
 
 // Fictional topic: test values only, not content of the site.
-const ayah = (sura: number, n: number) => ({ address: `quran.${sura}.${n}`, sura, ayah: n, suraName: "Test", text: "…" });
+const ayah = (sura: number, n: number) => ({ address: `quran.${sura}.${n}`, sura, ayah: n, suraName: "Test", text: "…", translation: null, others: [] });
 const topic: PublicTopic = {
   id: 1,
   slug: "test-topic",
