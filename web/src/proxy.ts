@@ -75,7 +75,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except Next.js internals and static images.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?)$).*)",
+    // Everything except Next.js internals and the site icon. No exception by
+    // file ending: "/quran/2.png" is a page address too, and an exception
+    // would run that page for a person who has not signed in.
+    "/((?!_next/static/|_next/image$|favicon\\.ico$).*)",
   ],
 };

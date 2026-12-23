@@ -4,7 +4,8 @@ import { signIn } from "./helpers";
 
 test.describe("access", () => {
   test("every page asks to sign in first", async ({ page }) => {
-    for (const path of ["/", "/quran/2", "/admin", "/bookmarks"]) {
+    // An address that ends like a picture is a page too.
+    for (const path of ["/", "/quran/2", "/admin", "/bookmarks", "/quran/2.png", "/library/kafi.svg"]) {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login/);
     }

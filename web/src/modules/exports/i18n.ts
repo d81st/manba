@@ -37,6 +37,7 @@ const exportsRuBody = {
   wholeScope:
     "Здесь то, что опубликовано на день сборки. Полных текстов Корана, сборников хадисов и книг библиотеки в файле нет: они на сайте, в разделе «Библиотека».",
   contents: "Содержание",
+  busy: "Сейчас собирается другой файл. Вернитесь назад, подождите около минуты и нажмите ещё раз.",
 };
 
 export const exportsRu = { exports: exportsRuBody };
@@ -78,5 +79,6 @@ export const exportsEn: typeof exportsRu = {
     wholeScope:
       "It holds what is published on the day of the build. The full texts of the Quran, the hadith collections and the books of the library are not in it: they are on the site, in the section «Library».",
     contents: "Contents",
+    busy: "Another file is being built now. Go back, wait about a minute and press again.",
   },
 };

@@ -1,7 +1,11 @@
 // Server side of the exports module: files to download built from the data
 // of the site. Import from "@/modules/exports/server".
 import "server-only";
-import { activeLocale, messagesFor } from "@/shared/i18n";
+import { getSession } from "@/shared/auth/auth";
+import type { Session } from "@/shared/auth/session";
+import { isDatabaseConfigured } from "@/shared/db";
+import { activeLocale, getMessages, messagesFor } from "@/shared/i18n";
+import { acquireFile } from "@/shared/load";
 import { getPublishedTopic } from "@/modules/topics/server";
 import type { Block, CitedWork, DocumentMeta } from "../export.types";
 import { encyclopediaBlocks } from "../encyclopedia.blocks";
@@ -31,6 +35,39 @@ export function fileResponse(file: ExportFile): Response {
     },
   });
 }
+
+const NOT_FOUND = () => new Response("Not found", { status: 404 });
+
+// Every address that gives a file goes through one of these two. The session
+// is checked here as well as in src/proxy.ts.
+export async function readerFile(give: (session: Session) => Promise<Response | null>): Promise<Response> {
+  const session = await getSession();
+  if (!session) return new Response("Unauthorized", { status: 401 });
+  if (!isDatabaseConfigured()) return NOT_FOUND();
+  return (await give(session)) ?? NOT_FOUND();
+}
+
+// The same for a file that is built on request: one at a time (shared/load.ts).
+export function builtFile(build: (session: Session) => Promise<Response | null>): Promise<Response> {
+  return readerFile(async (session) => {
+    const release = acquireFile(session.login);
+    if (!release) {
+      return new Response(getMessages().exports.busy, {
+        status: 429,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "30" },
+      });
+    }
+    return build(session).finally(release);
+  });
+}
+
+// The page a PDF is printed from.
+export function printResponse(html: string): Response {
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" } });
+}
+
+// A topic's slug as it comes in an address.
+export const isSlug = (slug: string) => /^[a-z][a-z0-9-]*$/.test(slug);
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const EPUB = "application/epub+zip";

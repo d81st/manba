@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { acquireHeavy, HEAVY_AT_ONCE, resetHeavy } from "./load";
+import { acquireFile, acquireHeavy, HEAVY_AT_ONCE, resetHeavy } from "./load";
 
 afterEach(resetHeavy);
 
@@ -30,5 +30,20 @@ describe("acquireHeavy", () => {
     expect(acquireHeavy("b")).not.toBeNull();
     expect(acquireHeavy("c")).not.toBeNull();
     expect(acquireHeavy("d")).toBeNull();
+  });
+});
+
+describe("acquireFile", () => {
+  it("builds one file at a time, whoever asks", () => {
+    const first = acquireFile("a")!;
+    expect(acquireFile("a")).toBeNull();
+    expect(acquireFile("b")).toBeNull();
+    first();
+    expect(acquireFile("b")).not.toBeNull();
+  });
+
+  it("does not take the place of a search", () => {
+    expect(acquireFile("a")).not.toBeNull();
+    expect(acquireHeavy("a")).not.toBeNull();
   });
 });
