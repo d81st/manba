@@ -15,6 +15,7 @@ const MIGRATIONS_DIR = join(
 );
 // Arbitrary advisory-lock key: two instances never migrate at the same time.
 const LOCK_KEY = 4_812_001;
+const CLOSE_MS = 5_000;
 
 function listMigrations() {
   return readdirSync(MIGRATIONS_DIR)
@@ -83,8 +84,11 @@ async function main() {
     }
     if (pending.length === 0) console.log("Migrations: database is up to date.");
   } finally {
-    await client.query("SELECT pg_advisory_unlock($1)", [LOCK_KEY]).catch(() => {});
-    await client.end();
+    // Closing the connection also releases the lock. By now everything is
+    // committed: a server that does not answer the goodbye must not hold up
+    // the start of the site (it did on 23.12.2026).
+    const close = client.query("SELECT pg_advisory_unlock($1)", [LOCK_KEY]).catch(() => {}).then(() => client.end());
+    await Promise.race([close.catch(() => {}), new Promise((resolve) => setTimeout(resolve, CLOSE_MS))]);
   }
 }
 
@@ -102,7 +106,10 @@ async function snapshotEditorial(client, pending) {
   console.log(`Editorial snapshot ${taken[0].id} taken before migrations.`);
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
+main().then(
+  () => process.exit(0),
+  (error) => {
+    console.error(error.message);
+    process.exit(1);
+  },
+);

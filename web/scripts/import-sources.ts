@@ -2514,11 +2514,15 @@ async function main() {
     for (const src of WORKING) await importWorking(client, src);
     await importQuoteTranslations(client);
   } finally {
-    await client.end();
+    // As in migrate.mjs: a goodbye without an answer must not hold up the start.
+    await Promise.race([client.end().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5_000))]);
   }
 }
 
-main().catch((error) => {
-  console.error(`Import failed: ${error.message}`);
-  process.exit(1);
-});
+main().then(
+  () => process.exit(0),
+  (error) => {
+    console.error(`Import failed: ${error.message}`);
+    process.exit(1);
+  },
+);
