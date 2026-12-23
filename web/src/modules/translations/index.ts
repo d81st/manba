@@ -3,5 +3,5 @@
 // "@/modules/translations/server".
 export { markText, TranslationMark } from "./components/translation-mark";
 export { SourceCard } from "./components/source-card";
-export { withQuoteTranslations } from "./quote-pairs";
+export { hasWorking, type QuoteTranslation, withQuoteTranslations } from "./quote-pairs";
 export type * from "./translations.types";

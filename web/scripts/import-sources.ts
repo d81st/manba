@@ -2373,7 +2373,7 @@ async function importWorking(client: pg.Client, src: (typeof WORKING)[number]) {
     await client.query(
       `INSERT INTO text_versions
          (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id, reading_order)
-       SELECT v, w, 'ru', 'translation', $3, 'Claude', $4, 'unverified', false, 'published', $5, 200
+       SELECT v, w, 'ru', 'translation', $3, 'Рабочий перевод', $4, 'unverified', false, 'published', $5, 200
        FROM unnest($1::text[], $2::text[]) AS t(v, w)`,
       [works.map(src.versionId), works, src.title, src.sourceId, batchId],
     );
@@ -2423,7 +2423,7 @@ const DRAFTS_AFTER_IMPORT = [
 
 // The Russian of the Arabic quotations of topics (docs/TRANSLATION.md). The
 // whole file is one batch: a new key replaces every row with the file's.
-const QUOTES_KEY = "working:ru:quotes:1";
+const QUOTES_KEY = "working:ru:quotes:2";
 
 async function importQuoteTranslations(client: pg.Client) {
   const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [QUOTES_KEY]);
@@ -2432,9 +2432,10 @@ async function importQuoteTranslations(client: pg.Client) {
     return;
   }
   const rows = readFileSync(join(DATA_DIR, "working-ru", "quotes.tsv"), "utf8").split("\n").filter(Boolean).map((line, i) => {
-    const [address, quote, content] = line.split("\t");
+    // The fourth column: the published version the words are from (an ayah).
+    const [address, quote, content, version = null] = line.split("\t");
     if (!/^[a-z_]+(\.\d+)+$/.test(address) || !quote || !content) throw new Error(`quotes.tsv:${i + 1}: not "address, quotation, translation"`);
-    return { address, quote, content };
+    return { address, quote, content, version };
   });
   await client.query("BEGIN");
   try {
@@ -2443,13 +2444,16 @@ async function importQuoteTranslations(client: pg.Client) {
       [QUOTES_KEY, json({ quotes: rows.length })],
     );
     await client.query("DELETE FROM quote_translations");
-    // Only a quotation that stands in the Arabic text word for word.
+    // Only a quotation that stands in the Arabic text word for word; a line
+    // break or the number of a footnote of the edition may stand inside it.
     const added = await client.query(
-      `INSERT INTO quote_translations (address, quote, content, source_id)
-       SELECT r.address::extensions.ltree, r.quote, r.content, 'manba.working'
-       FROM jsonb_to_recordset($1::jsonb) AS r(address text, quote text, content text)
+      `INSERT INTO quote_translations (address, quote, content, source_id, version_id)
+       SELECT r.address::extensions.ltree, r.quote, r.content, coalesce(tr.source_id, 'manba.working'), tr.id
+       FROM jsonb_to_recordset($1::jsonb) AS r(address text, quote text, content text, version text)
+       LEFT JOIN text_versions tr ON tr.id = r.version
        WHERE EXISTS (SELECT 1 FROM texts t JOIN text_versions v ON v.id = t.version_id AND v.is_primary AND v.language = 'ar'
-                     WHERE t.address = r.address::extensions.ltree AND position(r.quote IN t.content) > 0)`,
+                     WHERE t.address = r.address::extensions.ltree AND position(regexp_replace(r.quote, '[\\s\\d()\\[\\]]+', '', 'g') IN regexp_replace(t.content, '[\\s\\d()\\[\\]]+', '', 'g')) > 0)
+         AND (r.version IS NULL OR tr.id IS NOT NULL)`,
       [json(rows)],
     );
     if (added.rowCount !== rows.length) throw new Error(`quotes.tsv: ${rows.length - added.rowCount!} quotations are not in their texts`);

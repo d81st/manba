@@ -247,7 +247,7 @@ function Entry({
                 <span lang="ar" dir="rtl" className="quran text-base">
                   {q.quote}
                 </span>
-                {q.translation && <span>«{q.translation}»</span>}
+                {q.translation && <span>«{q.translation.text}»</span>}
                 {q.href ? (
                   <Link href={q.href}>{r.quoteFound}</Link>
                 ) : (
@@ -258,7 +258,7 @@ function Entry({
               </li>
             ))}
           </ul>
-          {entry.quotes.some((q) => q.translation) && <TranslationMark className="mt-2" />}
+          {entry.quotes.some((q) => q.translation && !q.translation.by) && <TranslationMark className="mt-2" />}
         </div>
       )}
 

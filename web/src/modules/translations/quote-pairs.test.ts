@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { withQuoteTranslations } from "./quote-pairs";
+import { hasWorking, withQuoteTranslations } from "./quote-pairs";
 
 describe("withQuoteTranslations", () => {
   it("puts the Russian after its quotation and leaves the others", () => {
     const text = "Он сказал: «نعم» и «لا» (вымышленный пример).";
-    expect(withQuoteTranslations(text, { نعم: "Да" })).toBe("Он сказал: «نعم» — «Да» и «لا» (вымышленный пример).");
+    expect(withQuoteTranslations(text, { نعم: { text: "Да", by: null } })).toBe("Он сказал: «نعم» — «Да» и «لا» (вымышленный пример).");
+    expect(withQuoteTranslations("«نعم»", { نعم: { text: "Да", by: "Центр «Пример»" } })).toBe("«نعم» — «Да» [перевод: Центр „Пример“]");
+    expect([hasWorking({ a: { text: "", by: null } }), hasWorking({ a: { text: "", by: "Имя" } }), hasWorking({})]).toEqual([true, false, false]);
     expect(withQuoteTranslations("«constructor»", {})).toBe("«constructor»");
   });
 });
@@ -20,6 +22,9 @@ describe("the working translations", () => {
         const text = name === "quotes.tsv" ? b : a;
         for (const [open, close] of ["«»", "„“", "[]", "()"]) expect([address, open, text.split(open).length]).toEqual([address, open, text.split(close).length]);
       }
+  });
+  it("take every ayah from a published translation, and only ayahs", () => {
+    for (const [address, , , version = ""] of rows("quotes.tsv")) expect([address, version !== ""]).toEqual([address, address.startsWith("quran.")]);
   });
   it("have no guillemets inside a quotation: they would cut it", () => {
     for (const [address, quote, russian] of rows("quotes.tsv")) expect([address, /[«»]/.test(quote + russian)]).toEqual([address, false]);

@@ -23,7 +23,7 @@ export async function getTranslationSources(): Promise<TranslationSources> {
        GROUP BY v.source_id, name, s.title, s.url, s.license, v.language, w.id, w.titles
        ORDER BY v.language = 'ru' DESC, min(v.reading_order), sum(c.n) DESC, name`,
     ),
-    db().query<{ n: number }>("SELECT count(*)::int AS n FROM quote_translations"),
+    db().query<{ n: number }>("SELECT count(*)::int AS n FROM quote_translations WHERE version_id IS NULL"),
   ]);
   const working: TranslationSources["working"] = { works: [], quotes: quotes.rows[0].n };
   const published = new Map<string, TranslationSource>();

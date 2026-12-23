@@ -31,5 +31,5 @@ export function TranslationMark({ by, className }: { by?: string | null; classNa
 
 // The words of the mark, for a document that has no links and icons.
 export function markText(by?: string | null): string {
-  return by ? `${t.published} · ${by}` : `${t.working} · ${t.workingBy} · ${t.unchecked}`;
+  return by ? `${t.published} · ${by}` : `${t.working} · ${t.unchecked}`;
 }

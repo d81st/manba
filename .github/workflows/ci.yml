@@ -71,7 +71,7 @@ jobs:
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-3'")" = 2
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-4'")" = 23
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-5'")" = 3
-          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations")" = 39
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations")" = 301
           # Every step of a path points at texts of the library.
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM path_steps s, unnest(s.addresses) AS u(a) WHERE NOT EXISTS (SELECT 1 FROM texts t WHERE t.address = u.a)")" = 0
           # Every phrase of the game stands word for word in a translation of its address.

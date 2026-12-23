@@ -12,7 +12,7 @@ test.describe("whose translation it is", () => {
     await expect(page.locator("li:target [data-translation=published]")).toHaveText("Изданный перевод · HadeethEnc.com");
     await page.goto("/hadith/bukhari/4432");
     const mark = page.locator("li:target [data-translation=working]");
-    await expect(mark).toHaveText("Рабочий перевод · Claude (ИИ) · специалистом не проверен");
+    await expect(mark).toHaveText("Рабочий перевод · специалистом не проверен");
     await page.goto("/quran/112");
     await expect(page.locator("[data-translation=published]").filter({ visible: true }).first()).toHaveText("Изданный перевод · Центр «Рувад»");
     await page.goto("/external/tanakh/1/1");
@@ -38,6 +38,6 @@ test.describe("whose translation it is", () => {
     await page.waitForURL(/\/topics\/last-illness/);
     const position = page.locator("#position-0-0").filter({ visible: false }).or(page.locator("#position-0-0")).first();
     await expect(position).toContainText("«قوموا عني» — «Встаньте и уйдите от меня»");
-    await expect(position).toContainText("Перевод цитат: Рабочий перевод · Claude (ИИ)");
+    await expect(position).toContainText("Перевод цитат: Рабочий перевод");
   });
 });

@@ -265,7 +265,7 @@ test.describe("reading", () => {
     const row = page.locator("li:target");
     await expect(row.locator("p[lang=ru]").first()).toContainText("семи харфов");
     await expect(row).toContainText("Примечание: Харф");
-    await expect(row).toContainText("Рабочий перевод · Claude (ИИ) · специалистом не проверен");
+    await expect(row).toContainText("Рабочий перевод · специалистом не проверен");
     await expect(row.getByRole("link", { name: "HadeethEnc.com" })).toHaveCount(0);
   });
 

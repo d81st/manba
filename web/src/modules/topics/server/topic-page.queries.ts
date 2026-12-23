@@ -18,7 +18,7 @@ import { LOCALE, SUMMARY, type RefRole } from "./topic.sql";
 import { getEventsForTopic, getSiraData } from "@/modules/sira/server";
 import type { SiraPlace } from "@/modules/sira";
 import { getHadithRefs } from "@/modules/hadith/server";
-import { withQuoteTranslations } from "@/modules/translations";
+import { hasWorking, withQuoteTranslations } from "@/modules/translations";
 import { getQuoteTranslations } from "@/modules/translations/server";
 import { bookPath, formatBookRef, isBook } from "@/shared/addresses/book-query";
 import { formatHadithRef, hadithPath } from "@/shared/addresses/hadith-query";
@@ -316,7 +316,7 @@ export async function getPublishedTopic(
   positionItems.forEach(({ position }, k) => {
     position.quotes = positionQuotes[k];
     position.text = withQuoteTranslations(position.text, positionRu[k]);
-    position.quotesTranslated = Object.keys(positionRu[k]).length > 0;
+    position.quotesTranslated = hasWorking(positionRu[k]);
   });
 
   const terms = await db().query(
@@ -366,7 +366,7 @@ export async function getPublishedTopic(
   return {
     ...topic,
     circumstances: withQuoteTranslations(topic.circumstances, circumstancesRu),
-    circumstancesTranslated: Object.keys(circumstancesRu).length > 0,
+    circumstancesTranslated: hasWorking(circumstancesRu),
     support,
     main,
     mainHadiths: hadithsOf("main"),
