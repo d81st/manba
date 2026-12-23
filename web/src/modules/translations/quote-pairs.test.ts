@@ -38,8 +38,8 @@ describe("the English of the quotations", () => {
   it("stands beside whole Russian hadiths too, with a note where they have one", () => {
     const read = (language: string, name: string) =>
       readFileSync(join(process.cwd(), `../data/sources/working-${language}/${name}`), "utf8").split("\n").filter(Boolean).map((line) => line.split("\t"));
-    const ru = new Map(["hadith.tsv", "hadith-2.tsv", "hadith-3.tsv", "hadith-4.tsv", "hadith-5.tsv", "hadith-6.tsv", "hadith-7.tsv", "hadith-8.tsv"].flatMap((name) => read("ru", name)).map(([address, , note = ""]) => [address, note]));
-    const en = ["hadith.tsv", "hadith-2.tsv", "hadith-3.tsv", "hadith-4.tsv"].flatMap((name) => read("en", name));
+    const ru = new Map(["hadith.tsv", "hadith-2.tsv", "hadith-3.tsv", "hadith-4.tsv", "hadith-5.tsv", "hadith-6.tsv", "hadith-7.tsv", "hadith-8.tsv", "hadith-9.tsv"].flatMap((name) => read("ru", name)).map(([address, , note = ""]) => [address, note]));
+    const en = ["hadith.tsv", "hadith-2.tsv", "hadith-3.tsv", "hadith-4.tsv", "hadith-5.tsv"].flatMap((name) => read("en", name));
     // These have a published English translation (HadeethEnc.com): no working one.
     expect([...ru.keys()].filter((address) => !en.some((row) => row[0] === address))).toEqual(["bukhari.3", "muslim.1407.3", "muslim.537.1"]);
     for (const [address, text, note = ""] of en) {
@@ -54,7 +54,7 @@ describe("the working translations", () => {
   const dir = join(process.cwd(), "../data/sources/working-ru");
   const rows = (name: string) => readFileSync(join(dir, name), "utf8").split("\n").filter(Boolean).map((line) => line.split("\t"));
   it("have their quotes and brackets in pairs", () => {
-    for (const name of ["hadith.tsv", "hadith-2.tsv", "hadith-3.tsv", "hadith-4.tsv", "hadith-5.tsv", "hadith-6.tsv", "hadith-7.tsv", "hadith-8.tsv", "quotes.tsv"])
+    for (const name of ["hadith.tsv", "hadith-2.tsv", "hadith-3.tsv", "hadith-4.tsv", "hadith-5.tsv", "hadith-6.tsv", "hadith-7.tsv", "hadith-8.tsv", "hadith-9.tsv", "quotes.tsv"])
       for (const [address, a, b = ""] of rows(name)) {
         const text = name === "quotes.tsv" ? b : a;
         for (const [open, close] of ["«»", "„“", "[]", "()"]) expect([address, open, text.split(open).length]).toEqual([address, open, text.split(close).length]);
