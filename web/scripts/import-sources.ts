@@ -2418,12 +2418,12 @@ const DRAFTS_AFTER_IMPORT = [
   "096_topic_sira_events.sql",
   "097_topic_places.sql",
   "098_gharaniq_draft.sql",
-  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql", "126_last_illness_words.sql",
+  "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql", "126_last_illness_words.sql", "130_quotes_drafts.sql",
 ];
 
 // The Russian of the Arabic quotations of topics (docs/TRANSLATION.md). The
 // whole file is one batch: a new key replaces every row with the file's.
-const QUOTES_KEY = "working:ru:quotes:2";
+const QUOTES_KEY = "working:ru:quotes:3";
 
 async function importQuoteTranslations(client: pg.Client) {
   const done = await client.query("SELECT 1 FROM import_batches WHERE key = $1", [QUOTES_KEY]);
@@ -2446,13 +2446,18 @@ async function importQuoteTranslations(client: pg.Client) {
     await client.query("DELETE FROM quote_translations");
     // Only a quotation that stands in the Arabic text word for word; a line
     // break or the number of a footnote of the edition may stand inside it.
+    // The heading of a chapter of al-Bukhari is quoted under a hadith of that chapter.
     const added = await client.query(
       `INSERT INTO quote_translations (address, quote, content, source_id, version_id)
        SELECT r.address::extensions.ltree, r.quote, r.content, coalesce(tr.source_id, 'manba.working'), tr.id
        FROM jsonb_to_recordset($1::jsonb) AS r(address text, quote text, content text, version text)
        LEFT JOIN text_versions tr ON tr.id = r.version
        WHERE EXISTS (SELECT 1 FROM texts t JOIN text_versions v ON v.id = t.version_id AND v.is_primary AND v.language = 'ar'
-                     WHERE t.address = r.address::extensions.ltree AND position(regexp_replace(r.quote, '[\\s\\d()\\[\\]]+', '', 'g') IN regexp_replace(t.content, '[\\s\\d()\\[\\]]+', '', 'g')) > 0)
+                     WHERE t.address = r.address::extensions.ltree AND position(regexp_replace(r.quote, '[\\s\\d()\\[\\]]+', '', 'g') IN regexp_replace(t.content, '[\\s\\d()\\[\\]]+', '', 'g')) > 0
+                       UNION ALL
+                       SELECT 1 FROM work_sections s JOIN text_versions v ON v.id = s.version_id AND v.is_primary AND v.language = 'ar'
+                       WHERE v.work_id = subpath(r.address::extensions.ltree, 0, 1)::text
+                         AND (position(r.quote IN s.title) > 0 OR position(r.quote IN s.intro) > 0))
          AND (r.version IS NULL OR tr.id IS NOT NULL)`,
       [json(rows)],
     );
