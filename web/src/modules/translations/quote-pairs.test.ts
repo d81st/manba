@@ -35,6 +35,19 @@ describe("the English of the quotations", () => {
       for (const [open, close] of ["“”", "[]", "()"]) expect([address, open, text.split(open).length]).toEqual([address, open, text.split(close).length]);
     }
   });
+  it("stands beside whole Russian hadiths too, with a note where they have one", () => {
+    const read = (language: string, name: string) =>
+      readFileSync(join(process.cwd(), `../data/sources/working-${language}/${name}`), "utf8").split("\n").filter(Boolean).map((line) => line.split("\t"));
+    const ru = new Map(["hadith.tsv", "hadith-2.tsv", "hadith-3.tsv", "hadith-4.tsv", "hadith-5.tsv"].flatMap((name) => read("ru", name)).map(([address, , note = ""]) => [address, note]));
+    const en = read("en", "hadith.tsv");
+    // Two have a published English translation (HadeethEnc.com): no working one.
+    expect([...ru.keys()].filter((address) => !en.some((row) => row[0] === address))).toEqual(["bukhari.3", "muslim.1407.3"]);
+    for (const [address, text, note = ""] of en) {
+      expect([address, note !== ""]).toEqual([address, ru.get(address) !== ""]);
+      expect([address, /[«»а-я]/i.test(text)]).toEqual([address, false]);
+      for (const [open, close] of ["“”", "[]", "()"]) expect([address, open, text.split(open).length]).toEqual([address, open, text.split(close).length]);
+    }
+  });
 });
 
 describe("the working translations", () => {

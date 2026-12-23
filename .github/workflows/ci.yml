@@ -72,6 +72,7 @@ jobs:
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-3'")" = 2
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-4'")" = 23
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.ru.working-5'")" = 3
+          test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id LIKE '%.en.working-1'")" = 143
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations WHERE language = 'ru'")" = 780
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM quote_translations WHERE language = 'en'")" = 780
           # Every step of a path points at texts of the library.

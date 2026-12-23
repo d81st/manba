@@ -11,8 +11,10 @@ test.describe("whose translation it is", () => {
     await page.goto("/hadith/bukhari/13");
     await expect(page.locator("li:target [data-translation=published]")).toHaveText(["Изданный перевод · HadeethEnc.com", "Изданный перевод · HadeethEnc.com · на английский"]);
     await page.goto("/hadith/bukhari/4432");
-    const mark = page.locator("li:target [data-translation=working]");
-    await expect(mark).toHaveText("Рабочий перевод · специалистом не проверен");
+    const marks = page.locator("li:target [data-translation=working]");
+    await expect(marks).toHaveText(["Рабочий перевод · специалистом не проверен", "Рабочий перевод · специалистом не проверен · на английский"]);
+    await expect(page.locator("li:target p[lang=en]").first()).toContainText("The calamity, the whole calamity");
+    const mark = marks.first();
     await page.goto("/quran/112");
     await expect(page.locator("[data-translation=published]").filter({ visible: true }).first()).toHaveText("Изданный перевод · Центр «Рувад»");
     await page.goto("/external/tanakh/1/1");

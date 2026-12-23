@@ -2345,10 +2345,15 @@ const WORKING = [
   { part: 3, name: "hadith-3.tsv", title: "третья часть", reason: "Рабочие переводы хадисов раздела «Путь за 5 минут», с пометкой (решение автора 22.12.2026)" },
   { part: 4, name: "hadith-4.tsv", title: "четвёртая часть", reason: "Рабочие переводы текстов темы «Последняя болезнь пророка», с пометкой (решение автора 22.12.2026)" },
   { part: 5, name: "hadith-5.tsv", title: "пятая часть", reason: "Рабочие переводы к новым утверждениям «Правда ли, что…», с пометкой (решение автора 22.12.2026)" },
-].map(({ part, name, title, reason }) => ({
-  key: `working:ru:hadith-${part}`,
+  {
+    part: 1, name: "hadith.tsv", title: "на английский", language: "en",
+    reason: "Рабочие английские переводы тех же хадисов рядом с русскими, с пометкой (решение автора 23.12.2026)",
+  },
+].map(({ part, name, title, reason, language = "ru" }) => ({
+  key: `working:${language}:hadith-${part}`,
   name,
-  versionId: (work: string) => `${work}.ru.working-${part}`,
+  language,
+  versionId: (work: string) => `${work}.${language}.working-${part}`,
   title: `Рабочий перевод проекта «Манба», ${title}`,
   sourceId: "manba.working",
   reason,
@@ -2360,7 +2365,7 @@ async function importWorking(client: pg.Client, src: (typeof WORKING)[number]) {
     console.log(`Import skipped: ${src.key} is already loaded.`);
     return;
   }
-  const rows = readFileSync(join(DATA_DIR, "working-ru", src.name), "utf8").split("\n").filter(Boolean).map((line, i) => {
+  const rows = readFileSync(join(DATA_DIR, `working-${src.language}`, src.name), "utf8").split("\n").filter(Boolean).map((line, i) => {
     const [address, text, note = ""] = line.split("\t");
     if (!/^[a-z_]+(\.\d+)+$/.test(address) || !text) throw new Error(`${src.name}:${i + 1}: not "address, text, note"`);
     return { address, version: src.versionId(address.split(".")[0]), text: text.replaceAll("\\n", "\n"), note };
@@ -2383,9 +2388,9 @@ async function importWorking(client: pg.Client, src: (typeof WORKING)[number]) {
     await client.query(
       `INSERT INTO text_versions
          (id, work_id, language, kind, title, translator, source_id, verification, is_primary, status, batch_id, reading_order)
-       SELECT v, w, 'ru', 'translation', $3, 'Рабочий перевод', $4, 'unverified', false, 'published', $5, 200
+       SELECT v, w, $6, 'translation', $3, 'Рабочий перевод', $4, 'unverified', false, 'published', $5, 200
        FROM unnest($1::text[], $2::text[]) AS t(v, w)`,
-      [works.map(src.versionId), works, src.title, src.sourceId, batchId],
+      [works.map(src.versionId), works, src.title, src.sourceId, batchId, src.language],
     );
     await client.query(
       `INSERT INTO texts (address, version_id, content, search_plain, batch_id)

@@ -5,6 +5,13 @@ import type { TranslationSource, TranslationSources } from "../translations.type
 
 const WORKING = "manba.working";
 
+// One work may have several parts of the working translation.
+function add(works: { title: string; texts: number }[], item: { title: string; texts: number }) {
+  const known = works.find((w) => w.title === item.title);
+  if (known) known.texts += item.texts;
+  else works.push(item);
+}
+
 // Every published translation of the library by its translator, with the works
 // and the number of texts it covers. It changes only when texts are loaded.
 export async function getTranslationSources(): Promise<TranslationSources> {
@@ -28,11 +35,12 @@ export async function getTranslationSources(): Promise<TranslationSources> {
        FROM quote_translations WHERE version_id IS NULL`,
     ),
   ]);
-  const working: TranslationSources["working"] = { works: [], quotes: quotes.rows[0] };
+  const { ru, en } = quotes.rows[0];
+  const working: TranslationSources["working"] = { ru: { works: [], quotes: ru }, en: { works: [], quotes: en } };
   const published = new Map<string, TranslationSource>();
   for (const { source, work, texts, ...rest } of versions.rows) {
     const item = { title: work, texts };
-    if (source === WORKING) working.works.push(item);
+    if (source === WORKING) add(working[rest.language as "ru" | "en"].works, item);
     else {
       const known = published.get(source) ?? { ...rest, works: [] };
       known.works.push(item);
