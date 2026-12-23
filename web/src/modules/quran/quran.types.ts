@@ -17,7 +17,7 @@ export type Attribution = { title: string; url: string; license: string; version
 
 // A translation of an ayah for a list of the other sections, with its
 // markup; "source": where it is published and its version.
-export type AyahTranslation = { content: string; by: string; source: string };
+export type AyahTranslation = { language: "ru" | "en"; content: string; by: string; source: string };
 
 // An ayah as the other sections list it.
 export type ListedAyah = {

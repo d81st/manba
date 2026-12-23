@@ -79,7 +79,7 @@ export async function withAyahTranslations<T extends { address: string }>(
 ): Promise<(T & Pick<ListedAyah, "translation" | "others">)[]> {
   if (ayahs.length === 0) return [];
   const { rows } = await db().query<AyahTranslation & { address: string }>(
-    `SELECT t.address::text, t.content, coalesce(v.translator, v.title) AS by,
+    `SELECT t.address::text, t.content, v.language, coalesce(v.translator, v.title) AS by,
             concat_ws(' ', substring(s.title from '^[^:]+'), s.version) AS source
      FROM text_versions v
      JOIN sources s ON s.id = v.source_id

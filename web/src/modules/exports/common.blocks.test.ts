@@ -31,7 +31,7 @@ describe("ayahBlocks", () => {
     // Made-up ayahs.
     const ayah = (n: number, content: string | null) => ({
       address: `quran.1.${n}`, sura: 1, ayah: n, suraName: "Test", text: "نص", others: [],
-      translation: content === null ? null : { content, by: "Центр «Пример»", source: "Example.com 1.0" },
+      translation: content === null ? null : { language: "ru" as const, content, by: "Центр «Пример»", source: "Example.com 1.0" },
     });
     const blocks = ayahBlocks([ayah(1, null), ayah(2, "Слова {вставка}[4][[[4] Сноска]]."), ayah(3, "Ещё")]);
     expect(blocks.map((b) => ("translation" in b ? b.translation : null))).toEqual([

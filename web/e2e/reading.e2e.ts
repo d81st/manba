@@ -242,7 +242,8 @@ test.describe("reading", () => {
     await expect(row.locator("p[lang=ru]")).not.toBeEmpty();
     const source = row.getByRole("link", { name: "Открыть этот хадис на HadeethEnc.com" });
     await expect(source.first()).toHaveAttribute("href", /hadeethenc\.com\/ru\/browse\/hadith\/\d+/);
-    // The published English stands beside it, with its own source.
+    // The published English opens on a press, with its own source.
+    await row.getByText("Перевод по-английски").click();
     await expect(row.locator("p[lang=en]")).toContainText("loves for his brother");
     await expect(source.nth(1)).toHaveAttribute("href", /hadeethenc\.com\/en\/browse\/hadith\/\d+/);
     await page.goto(`/hadith/search?q=${encodeURIComponent("намерения")}`);

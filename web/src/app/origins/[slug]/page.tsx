@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { ParallelArticle } from "@/modules/origins";
 import { getParallel } from "@/modules/origins/server";
@@ -35,7 +35,7 @@ async function Parallel({ params, searchParams }: Pick<PageProps<"/origins/[slug
   const { slug } = await params;
   const preview = await isPreview(await searchParams);
   if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isDatabaseConfigured()) notFound();
-  const p = await getParallel(slug, preview);
+  const p = await getParallel(slug, preview, activeLocale());
   if (!p) notFound();
   return (
     <>

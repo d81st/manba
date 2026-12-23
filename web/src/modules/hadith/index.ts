@@ -5,6 +5,7 @@ export * from "./hadith.constants";
 export * from "./hadith.format";
 export * from "./hadith.links";
 export * from "./hadith.shared-words";
+export * from "./hadith.translation";
 export type * from "./hadith.types";
 
 export { HadithAttribution } from "./components/attribution";

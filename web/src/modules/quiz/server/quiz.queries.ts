@@ -8,11 +8,11 @@ import type { QuizQuestion } from "../quiz.types";
 import { LOCALE } from "./quiz.sql";
 import { getHadithRefs } from "@/modules/hadith/server";
 import { withAyahTranslations } from "@/modules/quran/server";
-import { defaultLocale } from "@/shared/i18n/locale";
+import { defaultLocale, type Locale } from "@/shared/i18n/locale";
 
 type Row = Omit<QuizQuestion, "level" | "ayahs" | "passages"> & { works: { sunni: number | null; shia: number | null }[] };
 
-async function loadQuestions(statuses: string[], id?: number): Promise<QuizQuestion[]> {
+async function loadQuestions(statuses: string[], locale: Locale, id?: number): Promise<QuizQuestion[]> {
   const { rows } = await db().query<Row>(
     `SELECT q.id::int, q.status, coalesce(x.prompt, '') AS prompt, coalesce(x.note, '') AS note,
             coalesce((SELECT json_agg(json_build_object('id', o.id::int, 'text', coalesce(ot.text, ''), 'correct', o.correct)
@@ -57,7 +57,7 @@ async function loadQuestions(statuses: string[], id?: number): Promise<QuizQuest
     const [, sura, ayah] = row.address.split(".").map(Number);
     return { address: row.address, sura, ayah, suraName: row.sura_name, text: row.text };
   });
-  const ayahs = new Map((await withAyahTranslations(listed, defaultLocale)).map((ayah) => [ayah.address, ayah]));
+  const ayahs = new Map((await withAyahTranslations(listed, locale)).map((ayah) => [ayah.address, ayah]));
   const passages = await getHadithRefs([...new Set(all.filter((a) => !a.startsWith("quran.")))]);
   return rows.map(({ works, ...r }) => ({
     ...r,
@@ -68,21 +68,21 @@ async function loadQuestions(statuses: string[], id?: number): Promise<QuizQuest
 }
 
 // drafts: also what is not published yet (the preview); never what is retired.
-export async function getQuizQuestions(drafts: boolean): Promise<QuizQuestion[]> {
+export async function getQuizQuestions(drafts: boolean, locale: Locale): Promise<QuizQuestion[]> {
   "use cache";
   cacheTag(QUIZ_TAG);
   cacheLife("hours");
-  return loadQuestions(drafts ? ["draft", "review", "published"] : ["published"]);
+  return loadQuestions(drafts ? ["draft", "review", "published"] : ["published"], locale);
 }
 
 // ============ Admin ============
 
 export async function listQuestionsForAdmin() {
-  return loadQuestions(["draft", "review", "published", "retired"]);
+  return loadQuestions(["draft", "review", "published", "retired"], defaultLocale);
 }
 
 export async function getQuestionForEdit(id: number) {
-  const [question] = await loadQuestions(["draft", "review", "published", "retired"], id);
+  const [question] = await loadQuestions(["draft", "review", "published", "retired"], defaultLocale, id);
   if (!question) return null;
   const ids = await db().query<{ topic: number | null; term: number | null }>(
     "SELECT topic_id::int AS topic, term_id::int AS term FROM quiz_questions WHERE id = $1",

@@ -2316,7 +2316,7 @@ async function importHadeethenc(client: pg.Client, src: (typeof HADEETHENC)[numb
     await client.query(
       `INSERT INTO texts (address, version_id, content, search_plain, batch_id)
        SELECT a::extensions.ltree, v, c, p, $5 FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS t(a, v, c, p)`,
-      [rows.map((r) => r.address), versions, rows.map((r) => r.text), rows.map((r) => plainKey(r.text)), batchId],
+      [rows.map((r) => r.address), versions, rows.map((r) => r.text), rows.map((r) => (src.language === "en" ? latinKey : plainKey)(r.text)), batchId],
     );
     await client.query(
       `INSERT INTO text_matches (address, version_id, url, share)
@@ -2345,9 +2345,14 @@ const WORKING = [
   { part: 3, name: "hadith-3.tsv", title: "третья часть", reason: "Рабочие переводы хадисов раздела «Путь за 5 минут», с пометкой (решение автора 22.12.2026)" },
   { part: 4, name: "hadith-4.tsv", title: "четвёртая часть", reason: "Рабочие переводы текстов темы «Последняя болезнь пророка», с пометкой (решение автора 22.12.2026)" },
   { part: 5, name: "hadith-5.tsv", title: "пятая часть", reason: "Рабочие переводы к новым утверждениям «Правда ли, что…», с пометкой (решение автора 22.12.2026)" },
+  { part: 6, name: "hadith-6.tsv", title: "шестая часть", reason: "Рабочие переводы текстов темы «Изгнание иудеев и христиан из Аравии», с пометкой (решение автора 23.12.2026)" },
   {
     part: 1, name: "hadith.tsv", title: "на английский", language: "en",
     reason: "Рабочие английские переводы тех же хадисов рядом с русскими, с пометкой (решение автора 23.12.2026)",
+  },
+  {
+    part: 2, name: "hadith-2.tsv", title: "на английский, вторая часть", language: "en",
+    reason: "Рабочие английские переводы текстов темы «Изгнание иудеев и христиан из Аравии», с пометкой (решение автора 23.12.2026)",
   },
 ].map(({ part, name, title, reason, language = "ru" }) => ({
   key: `working:${language}:hadith-${part}`,
@@ -2395,7 +2400,7 @@ async function importWorking(client: pg.Client, src: (typeof WORKING)[number]) {
     await client.query(
       `INSERT INTO texts (address, version_id, content, search_plain, batch_id)
        SELECT a::extensions.ltree, v, c, p, $5 FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS t(a, v, c, p)`,
-      [rows.map((r) => r.address), rows.map((r) => r.version), rows.map((r) => r.text), rows.map((r) => plainKey(r.text)), batchId],
+      [rows.map((r) => r.address), rows.map((r) => r.version), rows.map((r) => r.text), rows.map((r) => (src.language === "en" ? latinKey : plainKey)(r.text)), batchId],
     );
     const noted = rows.filter((r) => r.note);
     await client.query(
@@ -2434,13 +2439,14 @@ const DRAFTS_AFTER_IMPORT = [
   "097_topic_places.sql",
   "098_gharaniq_draft.sql",
   "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql", "126_last_illness_words.sql", "130_quotes_drafts.sql",
+  "133_arabia_expulsion_draft.sql",
 ];
 
 // The Russian and the English of the Arabic quotations of topics
 // (docs/TRANSLATION.md). A file is one batch: a new key replaces its rows.
 const QUOTES = [
-  { language: "ru", key: "working:ru:quotes:4" },
-  { language: "en", key: "working:en:quotes:1" },
+  { language: "ru", key: "working:ru:quotes:5" },
+  { language: "en", key: "working:en:quotes:2" },
 ];
 
 async function importQuoteTranslations(client: pg.Client, { language, key }: (typeof QUOTES)[number]) {

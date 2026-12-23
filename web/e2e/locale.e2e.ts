@@ -16,6 +16,23 @@ test("the interface switches to English and back to Russian", async ({ page }) =
   await page.goto("/assistant?q=2:255");
   await expect(page.locator("main li p[lang=en]")).toHaveCount(1);
   await expect(page.locator("main li p[lang=ru]")).toHaveCount(0);
+  // A hadith too: English first, the Russian on a press; English words are searched.
+  await page.goto("/hadith/bukhari/13");
+  const hadith = page.locator("li:target");
+  await expect(hadith.locator("p[data-text][lang=en]")).toBeVisible();
+  await expect(hadith.locator("p[data-text][lang=ru]")).toBeHidden();
+  await hadith.getByText("Translation into Russian").click();
+  await expect(hadith.locator("p[data-text][lang=ru]")).toBeVisible();
+  await page.goto("/hadith/search?q=expel polytheists");
+  const hit = page.locator("main li").filter({ visible: true, hasText: "4431" }).first();
+  await expect(hit.locator("p[lang=en] mark").first()).toHaveText(/expel/i);
+  // And the quotations of a topic, whose own text is in Russian.
+  await page.goto("/admin/review");
+  await page.getByRole("link", { name: /Изгнание иудеев и христиан из Аравии/ }).first().click();
+  await page.waitForURL(/review\/\d+/);
+  await page.locator("main").filter({ visible: true }).getByText("How it will look on the site").click();
+  await page.waitForURL(/\/topics\/arabia-expulsion/);
+  await expect(page.locator("#circumstances").filter({ visible: true })).toContainText("— «And he deported all the Jews of Medina»");
   await page.goto("/quran/2");
   await page.getByRole("button", { name: "Русский" }).click();
   await expect(page.getByLabel("Аят").filter({ visible: true })).toBeVisible();

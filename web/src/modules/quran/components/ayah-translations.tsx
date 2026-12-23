@@ -35,7 +35,7 @@ function One({ translation, marked }: { translation: AyahTranslation; marked: bo
   return (
     <>
       {marked && <TranslationMark by={translation.by} />}
-      <p data-text className="leading-relaxed" lang="ru">
+      <p data-text className="leading-relaxed" lang={translation.language}>
         <TranslationText content={translation.content} />
       </p>
     </>

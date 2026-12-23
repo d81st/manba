@@ -19,7 +19,7 @@ import { getEventsForTopic, getSiraData } from "@/modules/sira/server";
 import type { SiraPlace } from "@/modules/sira";
 import { getHadithRefs } from "@/modules/hadith/server";
 import { withAyahTranslations } from "@/modules/quran/server";
-import { defaultLocale } from "@/shared/i18n/locale";
+import type { Locale } from "@/shared/i18n/locale";
 import { hasWorking, quoteRows, withQuoteTranslations } from "@/modules/translations";
 import { getQuoteTranslations } from "@/modules/translations/server";
 import { bookPath, formatBookRef, isBook } from "@/shared/addresses/book-query";
@@ -50,6 +50,7 @@ async function ayahRange(
   sura: number,
   from: number,
   to: number,
+  locale: Locale,
 ): Promise<TopicAyah[]> {
   if (to < from) return [];
   const { rows } = await db().query<AyahRow>(
@@ -60,7 +61,7 @@ async function ayahRange(
      ORDER BY a.ordinal`,
     [`quran.${sura}`, from, to],
   );
-  return withAyahTranslations(rows.map(toAyah), defaultLocale);
+  return withAyahTranslations(rows.map(toAyah), locale);
 }
 
 // The page of a fragment: an ayah, a page of a book, a hadith.
@@ -192,8 +193,11 @@ async function topicVersions(
   };
 }
 
+// The topic itself is in Russian; "locale": the language of the translations of
+// its sources, the one the reader chose for the site.
 export async function getPublishedTopic(
   slug: string,
+  locale: Locale,
   drafts = false,
 ): Promise<PublicTopic | null> {
   "use cache";
@@ -231,7 +235,7 @@ export async function getPublishedTopic(
     ],
   );
   const ayahs = new Map(
-    (await withAyahTranslations(ayahRows.rows.map(toAyah), defaultLocale)).map(
+    (await withAyahTranslations(ayahRows.rows.map(toAyah), locale)).map(
       (ayah) => [ayah.address, ayah],
     ),
   );
@@ -260,8 +264,9 @@ export async function getPublishedTopic(
         passage.sura,
         Math.max(1, passage.from - CONTEXT_AYAHS),
         passage.from - 1,
+        locale,
       ),
-      ayahRange(passage.sura, passage.to + 1, passage.to + CONTEXT_AYAHS),
+      ayahRange(passage.sura, passage.to + 1, passage.to + CONTEXT_AYAHS, locale),
     ]);
     main.push({
       ...passage,
@@ -320,11 +325,12 @@ export async function getPublishedTopic(
   ];
   const [[circumstancesQuotes, ...positionQuotes], [circumstancesRu, ...positionRu], [circumstancesEn, ...positionEn]] =
     await Promise.all([quoteLinks(quoted), getQuoteTranslations(quoted), getQuoteTranslations(quoted, "en")]);
+  const [circumstancesOwn, ...positionOwn] = locale === "en" ? [circumstancesEn, ...positionEn] : [circumstancesRu, ...positionRu];
   positionItems.forEach(({ position }, k) => {
     position.quotes = positionQuotes[k];
     position.quoteRows = quoteRows(arabicQuotes(position.text), positionRu[k], positionEn[k]);
-    position.text = withQuoteTranslations(position.text, positionRu[k]);
-    position.quotesTranslated = hasWorking(positionRu[k]);
+    position.text = withQuoteTranslations(position.text, positionOwn[k]);
+    position.quotesTranslated = hasWorking(positionOwn[k]);
   });
 
   const terms = await db().query(
@@ -373,8 +379,8 @@ export async function getPublishedTopic(
 
   return {
     ...topic,
-    circumstances: withQuoteTranslations(topic.circumstances, circumstancesRu),
-    circumstancesTranslated: hasWorking(circumstancesRu),
+    circumstances: withQuoteTranslations(topic.circumstances, circumstancesOwn),
+    circumstancesTranslated: hasWorking(circumstancesOwn),
     circumstancesQuoteRows: quoteRows(arabicQuotes(topic.circumstances), circumstancesRu, circumstancesEn),
     support,
     main,

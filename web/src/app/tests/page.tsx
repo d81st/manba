@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SectionHead } from "@/shared/layout/section-head";
 import { Page } from "@/shared/layout/page";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { levelKey, QuizList } from "@/modules/quiz";
 import { getQuizQuestions } from "@/modules/quiz/server";
@@ -37,7 +37,7 @@ async function Tests({ searchParams }: Pick<PageProps<"/tests">, "searchParams">
   const params = await searchParams;
   const preview = await isPreview(params);
   if (!isDatabaseConfigured()) return <p className="mt-6 text-destructive">{messages.quran.noDatabase}</p>;
-  const all = await getQuizQuestions(preview);
+  const all = await getQuizQuestions(preview, activeLocale());
   const levels = [...new Set(all.map((q) => levelKey(q.level)))].sort((a, b) => (a ?? 99) - (b ?? 99));
   const wanted = typeof params.level === "string" ? params.level : null;
   const questions = all.filter((q) => !wanted || String(levelKey(q.level) ?? "none") === wanted);

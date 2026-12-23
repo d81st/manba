@@ -1,7 +1,9 @@
 import { TranslationMark } from "@/modules/translations";
 import { activeLocale, getMessages } from "@/shared/i18n";
+import { latinKey, plainKey } from "@/shared/text/plain-key";
 import { highlightPlain } from "@/shared/addresses/quran-query";
 import { cn } from "@/shared/ui/utils";
+import { inLanguage } from "../hadith.translation";
 import type { HadithTranslationText as Translation } from "../hadith.types";
 
 const t = getMessages().hadith.translation;
@@ -10,29 +12,31 @@ const t = getMessages().hadith.translation;
 const CLOSE = 0.97;
 
 // A hadith's translation exactly as its source prints it, with a link to the
-// place there, under the mark that says whose it is; the other language stands
-// beside it where the column is wide enough, else below. "words": words of a
-// search to mark. "folded": a very long text is cut, the page of the hadith has it whole.
+// place there, under the mark that says whose it is: the one in the language of
+// the site, the other language on a press. "words": words of a search to mark,
+// "found": their language, which then comes first. "folded": a very long text is cut, the page of the hadith has it whole.
 export function HadithTranslation({
   translation,
   words = [],
+  found,
   folded = false,
   className,
 }: {
   translation: Translation;
   words?: string[];
+  found?: "ru" | "en";
   folded?: boolean;
   className?: string;
 }) {
-  const { other } = translation;
-  if (!other) return <One translation={translation} words={words} folded={folded} className={className} />;
-  const [first, second] = other.language === activeLocale() ? [other, translation] : [translation, other];
+  const [first, second] = inLanguage(translation, found ?? activeLocale());
+  if (!second) return <One translation={first} words={words} folded={folded} className={className} />;
   return (
-    <div className={cn("@container", className)}>
-      <div className="space-y-4 @2xl:grid @2xl:grid-cols-2 @2xl:gap-6 @2xl:space-y-0">
-        <One translation={first} words={words} folded={folded} />
-        <One translation={second} words={words} folded={folded} className="@max-2xl:border-t @max-2xl:pt-3" />
-      </div>
+    <div className={cn("space-y-2", className)}>
+      <One translation={first} words={words} folded={folded} />
+      <details data-other-language>
+        <summary className="min-h-7 cursor-pointer text-xs text-muted-foreground">{t.other[second.language]}</summary>
+        <One translation={second} words={[]} folded={folded} className="mt-1 border-s-2 ps-3" />
+      </details>
     </div>
   );
 }
@@ -44,7 +48,7 @@ function One({ translation, words, folded, className }: { translation: Translati
       <TranslationMark by={translation.url ? "HadeethEnc.com" : null} language={language} />
       <p data-text className={cn("leading-relaxed whitespace-pre-line", folded && "line-clamp-[16]")} lang={language}>
         {words.length
-          ? highlightPlain(translation.text, words).map((piece, i) =>
+          ? highlightPlain(translation.text, words, language === "en" ? latinKey : plainKey).map((piece, i) =>
               piece.match ? (
                 <mark key={i} className="rounded bg-highlight text-inherit">
                   {piece.text}

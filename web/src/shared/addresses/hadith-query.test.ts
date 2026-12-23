@@ -55,9 +55,10 @@ describe("parseHadithQuery", () => {
     expect(parseHadithQuery("الأعمال بالنيات")).toEqual({ kind: "text", words: ["الاعمال", "بالنيات"], diacritics: false });
   });
 
-  it("does not search in other languages yet", () => {
-    expect(parseHadithQuery("Намерения дел")).toEqual({ kind: "translation", words: ["намерения", "дел"] });
-    expect(parseHadithQuery("intentions")).toEqual({ kind: "unsupported" });
+  it("searches Russian and English words in the translations", () => {
+    expect(parseHadithQuery("Намерения дел")).toEqual({ kind: "translation", language: "ru", words: ["намерения", "дел"] });
+    expect(parseHadithQuery("Shu‘ayb's intentions")).toEqual({ kind: "translation", language: "en", words: ["shuaybs", "intentions"] });
+    expect(parseHadithQuery("Nowhere 5000000 5")).toEqual({ kind: "unsupported" });
     expect(parseHadithQuery("  ")).toEqual({ kind: "empty" });
   });
 });

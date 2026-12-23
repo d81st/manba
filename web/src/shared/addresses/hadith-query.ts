@@ -1,6 +1,6 @@
 // Parsing of hadith search queries and of hadith references in text, such as
 // "Бухари 3951". No database access here, so everything is unit-tested.
-import { plainKey } from "../text/plain-key.ts";
+import { latinKey, plainKey } from "../text/plain-key.ts";
 import { hasDiacritics, searchKey } from "../text/arabic.ts";
 import { MAX_QUERY_LENGTH } from "./quran-query.ts";
 
@@ -72,7 +72,7 @@ export type HadithQuery =
   | { kind: "empty" }
   | { kind: "ref"; work: string; path: number[] }
   | { kind: "text"; words: string[]; diacritics: boolean }
-  | { kind: "translation"; words: string[] } // Russian words: searched in the translations
+  | { kind: "translation"; language: "ru" | "en"; words: string[] } // searched in the translations of that language
   | { kind: "unsupported" };
 
 function toAsciiDigits(text: string) {
@@ -166,10 +166,10 @@ export function parseHadithQuery(input: string, work = DEFAULT_COLLECTION): Hadi
 
   if (!ARABIC_LETTER.test(query)) {
     // With a digit it is a reference that could not be read, not words.
-    const russian = /\d/.test(query) ? [] : plainKey(query).split(" ").filter((word) => /[а-я]/.test(word));
-    return russian.length
-      ? { kind: "translation", words: [...new Set(russian)].slice(0, MAX_WORDS) }
-      : { kind: "unsupported" };
+    if (/\d/.test(query)) return { kind: "unsupported" };
+    const language = /[а-яё]/i.test(query) ? "ru" : "en";
+    const words = (language === "ru" ? plainKey(query) : latinKey(query)).split(" ").filter((word) => (language === "ru" ? /[а-я]/ : /[a-z]/).test(word));
+    return words.length ? { kind: "translation", language, words: [...new Set(words)].slice(0, MAX_WORDS) } : { kind: "unsupported" };
   }
   const diacritics = hasDiacritics(query);
   const words = [

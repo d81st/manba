@@ -1,7 +1,7 @@
-import type { HadithRef } from "@/modules/hadith";
+import { type HadithRef, inLanguage } from "@/modules/hadith";
 import { type AyahTranslation, type ListedAyah, parseTranslation, translationPlain } from "@/modules/quran";
 import { markText } from "@/modules/translations";
-import type { Messages } from "@/shared/i18n";
+import { activeLocale, type Messages } from "@/shared/i18n";
 import { splitArabic } from "./export.inline";
 import type { Block, CitedWork, HeadingLevel } from "./export.types";
 
@@ -59,7 +59,7 @@ export function hadithBlocks(hadiths: HadithRef[], m: Messages): Block[] {
           ? `${h.title} · ${m.exports.variant} ${i + 1}`
           : h.title,
       text: item.text,
-      ...(item.translation && { translation: translationText(item.translation, m) }),
+      ...(item.translation && { translation: translationText(inLanguage(item.translation, activeLocale())[0], m) }),
     }));
     if (h.more > 0) out.push(note(`${h.title}: ${m.exports.moreTexts.replace("{count}", String(h.more))}`));
     return out;

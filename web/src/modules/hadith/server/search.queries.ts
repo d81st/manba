@@ -18,12 +18,12 @@ export function searchHadith(patterns: string[], diacritics: boolean) {
   );
 }
 
-// Hadiths whose Russian translation has every pattern (its search form, plain-key.ts).
-export function searchHadithTranslations(patterns: string[]) {
+// Hadiths whose translation of that language has every pattern (its search form, plain-key.ts).
+export function searchHadithTranslations(patterns: string[], language: "ru" | "en") {
   return search(
     matchConditions("m", patterns, false, 1, true),
     `texts m
-     JOIN text_versions mv ON mv.id = m.version_id AND mv.language = 'ru' AND mv.kind = 'translation' AND mv.status = 'published'
+     JOIN text_versions mv ON mv.id = m.version_id AND mv.language = '${language}' AND mv.kind = 'translation' AND mv.status = 'published'
      JOIN text_versions v ON v.work_id = mv.work_id AND ${PRIMARY_ARABIC}
      JOIN texts t ON t.address = m.address AND t.version_id = v.id`,
   );

@@ -8,11 +8,11 @@ import type { PublicParallel, RefItem } from "../parallel.types";
 import { LOCALE, SUMMARY, type SummaryRow, toSummary } from "./parallel.sql";
 import type { ListedAyah } from "@/modules/quran";
 import { withAyahTranslations } from "@/modules/quran/server";
-import { defaultLocale } from "@/shared/i18n/locale";
+import type { Locale } from "@/shared/i18n/locale";
 import { getHadithRefs } from "@/modules/hadith/server";
 import type { HadithRef } from "@/modules/hadith";
 
-export async function getParallel(slug: string, drafts: boolean): Promise<PublicParallel | null> {
+export async function getParallel(slug: string, drafts: boolean, locale: Locale): Promise<PublicParallel | null> {
   "use cache";
   cacheTag(PARALLELS_TAG);
   cacheLife("hours");
@@ -34,7 +34,7 @@ export async function getParallel(slug: string, drafts: boolean): Promise<Public
     "SELECT role, address::text FROM parallel_refs WHERE parallel_id = $1 ORDER BY position",
     [row.id],
   );
-  const items = await resolveRefs([...new Set(refs.rows.map((r) => r.address))]);
+  const items = await resolveRefs([...new Set(refs.rows.map((r) => r.address))], locale);
   const itemsOf = (role: string) => groupItems(refs.rows.filter((r) => r.role === role).map((r) => r.address), items);
   return {
     ...toSummary(row),
@@ -57,7 +57,7 @@ type Resolved = {
   external: Map<string, { original: string; translation: string }>;
 };
 
-async function resolveRefs(addresses: string[]): Promise<Resolved> {
+async function resolveRefs(addresses: string[], locale: Locale): Promise<Resolved> {
   const quran = addresses.filter((a) => a.startsWith("quran."));
   const outside = addresses.filter(isOutside);
   const own = addresses.filter((a) => !a.startsWith("quran.") && !isOutside(a));
@@ -87,7 +87,7 @@ async function resolveRefs(addresses: string[]): Promise<Resolved> {
     externalTexts.set(r.address, entry);
   }
   return {
-    ayahs: new Map((await withAyahTranslations(ayahs.rows, defaultLocale)).map((r) => [r.address, r])),
+    ayahs: new Map((await withAyahTranslations(ayahs.rows, locale)).map((r) => [r.address, r])),
     hadiths,
     external: externalTexts,
   };

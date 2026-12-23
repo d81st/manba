@@ -6,9 +6,9 @@ import type { PublicTerm, RefAyah, TermSummary } from "../term.types";
 import { LOCALE, SUMMARY } from "./term.sql";
 import { getHadithRefs } from "@/modules/hadith/server";
 import { withAyahTranslations } from "@/modules/quran/server";
-import { defaultLocale } from "@/shared/i18n/locale";
+import type { Locale } from "@/shared/i18n/locale";
 
-export async function getPublishedTerm(slug: string): Promise<PublicTerm | null> {
+export async function getPublishedTerm(slug: string, locale: Locale): Promise<PublicTerm | null> {
   "use cache";
   cacheTag(GLOSSARY_TAG);
   cacheLife("hours");
@@ -44,7 +44,7 @@ export async function getPublishedTerm(slug: string): Promise<PublicTerm | null>
       const [, sura, ayah] = address.split(".").map(Number);
       return { definitionId: definition_id, address, sura, ayah, suraName: sura_name, text };
     }),
-    defaultLocale,
+    locale,
   );
   const ayahsOf = (definitionId: string | null): RefAyah[] =>
     ayahs.flatMap(({ definitionId: own, ...ayah }) => (own === definitionId ? [ayah] : []));

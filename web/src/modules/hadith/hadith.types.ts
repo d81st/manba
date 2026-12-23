@@ -45,7 +45,7 @@ export type HadithTranslationText = {
   working: boolean;
   note: string | null;
   version: string | null;
-  // The same hadith in the other language, shown beside; never has its own.
+  // The same hadith in the other language, shown on a press; never has its own.
   other?: HadithTranslationText | null;
 };
 

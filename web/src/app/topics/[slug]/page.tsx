@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { isPreview } from "@/shared/auth/preview";
 import { TopicArticle, topicGraph } from "@/modules/topics";
@@ -43,7 +43,7 @@ async function Topic({ params, searchParams }: Pick<PageProps<"/topics/[slug]">,
   const { slug } = await params;
   const preview = await isPreview(await searchParams);
   if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isDatabaseConfigured()) notFound();
-  const topic = await getPublishedTopic(slug, preview);
+  const topic = await getPublishedTopic(slug, activeLocale(), preview);
   if (!topic) notFound();
   const [place, videos, pdf] = await Promise.all([
     topic.place ? getTopicPlace(topic.place) : null,

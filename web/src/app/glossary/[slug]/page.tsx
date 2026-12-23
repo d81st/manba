@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
-import { getMessages } from "@/shared/i18n";
+import { activeLocale, getMessages } from "@/shared/i18n";
 import { isDatabaseConfigured } from "@/shared/db";
 import { TermArticle } from "@/modules/glossary";
 import { getPublishedTerm } from "@/modules/glossary/server";
@@ -36,7 +36,7 @@ async function Term({ params }: { params: PageProps<"/glossary/[slug]">["params"
   await connection();
   const { slug } = await params;
   if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isDatabaseConfigured()) notFound();
-  const term = await getPublishedTerm(slug);
+  const term = await getPublishedTerm(slug, activeLocale());
   if (!term) notFound();
 
   return <TermArticle term={term} />;

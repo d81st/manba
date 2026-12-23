@@ -70,7 +70,7 @@ async function printPage(drawing: Drawing): Promise<string> {
 }
 
 async function topicDrawing(slug: string, drafts: boolean): Promise<Drawing | null> {
-  const topic = await getPublishedTopic(slug, drafts);
+  const topic = await getPublishedTopic(slug, activeLocale(), drafts);
   return (
     topic && {
       name: `manba-${topic.slug}`,

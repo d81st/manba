@@ -29,6 +29,15 @@ test.describe("whose translation it is", () => {
     expect(errors).toEqual([]);
   });
 
+  test("a hadith is in the language of the site, the other one opens on a press", async ({ page }) => {
+    await page.goto("/hadith/bukhari/2730");
+    const hadith = page.locator("li:target");
+    await expect(hadith.locator("p[data-text][lang=ru]")).toContainText("они наш враг и те, кого мы подозреваем");
+    await expect(hadith.locator("p[data-text][lang=en]")).toBeHidden();
+    await hadith.getByText("Перевод по-английски").click();
+    await expect(hadith.locator("p[data-text][lang=en]")).toContainText("the ones we suspect");
+  });
+
   test("an ayah of a topic has its translation, and the others open to compare", async ({ page }) => {
     await page.goto("/admin/review");
     await page.getByRole("link", { name: /Предопределение \(кадар\)/ }).first().click();

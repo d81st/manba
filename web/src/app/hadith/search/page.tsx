@@ -55,17 +55,18 @@ async function Search({ searchParams }: { searchParams: PageProps<"/hadith/searc
       <p className="mb-2 text-sm text-muted-foreground">{t.search.hint}</p>
       {parsed.kind === "unsupported" && <Notice kind="info">{t.search.unsupported}</Notice>}
       {parsed.kind === "text" && <Results words={parsed.words} diacritics={parsed.diacritics} />}
-      {parsed.kind === "translation" && <Results words={[]} ruWords={parsed.words} diacritics={false} />}
+      {parsed.kind === "translation" && <Results words={parsed.words} language={parsed.language} diacritics={false} />}
     </>
   );
 }
 
-async function Results({ words, ruWords = [], diacritics }: { words: string[]; ruWords?: string[]; diacritics: boolean }) {
+// "language": the words are of a translation; without it they are Arabic.
+async function Results({ words, language, diacritics }: { words: string[]; language?: "ru" | "en"; diacritics: boolean }) {
   if (!isDatabaseConfigured()) return <Notice kind="warning">{messages.quran.noDatabase}</Notice>;
   const release = await acquireHeavyForSession();
   if (!release) return <Notice kind="info">{messages.load.busy}</Notice>;
   const result = await (
-    ruWords.length ? searchHadithTranslations(likePatterns(ruWords)) : searchHadith(likePatterns(words), diacritics)
+    language ? searchHadithTranslations(likePatterns(words), language) : searchHadith(likePatterns(words), diacritics)
   ).finally(release);
   if (result.total === 0) return <Notice kind="info">{t.search.nothing}</Notice>;
 
@@ -95,7 +96,7 @@ async function Results({ words, ruWords = [], diacritics }: { words: string[]; r
             </Link>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
             <p className="ar text-[1.3rem] leading-[2.1]" lang="ar" dir="rtl">
-              {highlight(hit.text, words, diacritics).map((piece, i) =>
+              {highlight(hit.text, language ? [] : words, diacritics).map((piece, i) =>
                 piece.match ? (
                   <mark key={i} className="rounded bg-highlight text-inherit">
                     {piece.text}
@@ -105,7 +106,7 @@ async function Results({ words, ruWords = [], diacritics }: { words: string[]; r
                 ),
               )}
             </p>
-            {hit.translation && <HadithTranslation translation={hit.translation} words={ruWords} />}
+            {hit.translation && <HadithTranslation translation={hit.translation} words={language ? words : []} found={language} />}
             </div>
           </li>
         ))}
