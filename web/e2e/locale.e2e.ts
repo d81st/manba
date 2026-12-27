@@ -1,12 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
+
+// The switch loads the page anew, so that words drawn before it do not stay in
+// the other language: the mark on the old document must go.
+async function switchTo(page: Page, language: string) {
+  await page.evaluate(() => document.body.setAttribute("data-before-switch", ""));
+  await page.getByRole("button", { name: language }).click();
+  await expect(page.locator("body[data-before-switch]")).toHaveCount(0);
+  await page.waitForLoadState();
+}
 
 test("the interface switches to English and back to Russian", async ({ page }) => {
   await signIn(page);
   // The login card stays in the document after the move to the home page, so the
   // same tagline exists twice. The check is about the one on screen.
   await expect(page.getByText("Энциклопедия ислама по первоисточникам").filter({ visible: true })).toBeVisible();
-  await page.getByRole("button", { name: "English" }).click();
+  await switchTo(page, "English");
   await expect(page.getByText("An encyclopedia of Islam from primary sources").filter({ visible: true })).toBeVisible();
   await page.goto("/quran/2");
   await expect(page.getByLabel("Ayah").filter({ visible: true })).toBeVisible();
@@ -34,6 +43,7 @@ test("the interface switches to English and back to Russian", async ({ page }) =
   await page.waitForURL(/\/topics\/arabia-expulsion/);
   await expect(page.locator("#circumstances").filter({ visible: true })).toContainText("— «And he deported all the Jews of Medina»");
   await page.goto("/quran/2");
-  await page.getByRole("button", { name: "Русский" }).click();
+  await switchTo(page, "Русский");
   await expect(page.getByLabel("Аят").filter({ visible: true })).toBeVisible();
+  await expect(page.getByLabel("Ayah")).toHaveCount(0);
 });
