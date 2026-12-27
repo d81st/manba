@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readSessionToken, SESSION_COOKIE, type Session } from "@/shared/auth/session";
 import { accountState, ownerSessionValid } from "@/shared/auth/accounts";
+import { visited } from "@/shared/stay-awake";
 
 // Paths reachable without a session. Everything else requires login.
 const PUBLIC_PATHS = ["/login", "/api/health", "/robots.txt"];
@@ -59,6 +60,9 @@ export async function proxy(request: NextRequest) {
     if (stale) response.cookies.delete(SESSION_COOKIE);
     return response;
   }
+
+  // Signed in means a person, not a robot: the free server stays up for them.
+  visited();
 
   if (pathname === "/login") return redirectTo(request, "/");
 
