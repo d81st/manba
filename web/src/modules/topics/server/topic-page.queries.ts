@@ -90,6 +90,9 @@ export async function quoteLinks(
   );
   const links: QuoteLinks[] = items.map(() => ({}));
   if (!rows.length) return links;
+  // «OFFSET 0» keeps the order: the fragment first, then its texts. Left to
+  // itself, the planner may search every text of the library for each quotation
+  // (0.04 s against 19 s), and which it takes changes as the library grows.
   const found = await db().query<{
     i: number;
     quote: string;
@@ -98,8 +101,12 @@ export async function quoteLinks(
     `SELECT q.i, q.quote,
             (SELECT x.address::text
              FROM unnest(q.addrs) WITH ORDINALITY AS u(ad, k)
-             JOIN addresses a ON a.address <@ u.ad::extensions.ltree
-             JOIN texts x ON x.address = a.address
+             CROSS JOIN LATERAL (
+               SELECT address, ordinal FROM addresses WHERE address <@ u.ad::extensions.ltree OFFSET 0
+             ) a
+             CROSS JOIN LATERAL (
+               SELECT address, version_id, content FROM texts WHERE address = a.address OFFSET 0
+             ) x
              JOIN text_versions v ON v.id = x.version_id AND v.is_primary AND v.status = 'published' AND v.language = 'ar'
              WHERE position(q.quote IN x.content) > 0
              ORDER BY u.k, a.ordinal
@@ -143,10 +150,10 @@ async function topicVersions(
        AND EXISTS (SELECT 1 FROM topic_positions tp
                    WHERE tp.topic_id = p.topic_id AND tp.locale = p.locale AND tp.holder = c.holder
                      AND position(c.quote IN tp.text) > 0)
-       AND EXISTS (SELECT 1 FROM addresses a
-                   JOIN texts x ON x.address = a.address
+       AND EXISTS (SELECT 1 FROM (SELECT address FROM addresses WHERE address <@ c.address OFFSET 0) a -- as in quoteLinks
+                   CROSS JOIN LATERAL (SELECT version_id, content FROM texts WHERE address = a.address OFFSET 0) x
                    JOIN text_versions v ON v.id = x.version_id AND v.is_primary AND v.status = 'published' AND v.language = 'ar'
-                   WHERE a.address <@ c.address AND position(c.quote IN x.content) > 0)
+                   WHERE position(c.quote IN x.content) > 0)
      WHERE p.topic_id = $1 AND p.locale = $2
      ORDER BY p.position, p.id`,
     [topicId, LOCALE],

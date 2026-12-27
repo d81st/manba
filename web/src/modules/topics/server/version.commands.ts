@@ -29,10 +29,10 @@ export async function saveVersionPoint(
            EXISTS (SELECT 1 FROM topic_positions p WHERE p.topic_id = $1 AND p.locale = $2 AND p.holder = $3
                    AND position($4 IN p.text) > 0) AS in_position,
            EXISTS (SELECT 1 FROM addresses WHERE address = $5::extensions.ltree) AS place,
-           EXISTS (SELECT 1 FROM addresses a
-                   JOIN texts x ON x.address = a.address
+           EXISTS (SELECT 1 FROM (SELECT address FROM addresses WHERE address <@ $5::extensions.ltree OFFSET 0) a -- as in quoteLinks
+                   CROSS JOIN LATERAL (SELECT version_id, content FROM texts WHERE address = a.address OFFSET 0) x
                    JOIN text_versions v ON v.id = x.version_id AND v.is_primary AND v.language = 'ar'
-                   WHERE a.address <@ $5::extensions.ltree AND position($4 IN x.content) > 0) AS in_source`,
+                   WHERE position($4 IN x.content) > 0) AS in_source`,
         [topicId, LOCALE, cell.holder, cell.quote, cell.address],
       );
       const { in_position, place, in_source } = check.rows[0];

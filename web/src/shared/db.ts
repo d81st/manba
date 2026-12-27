@@ -9,6 +9,8 @@ const SEARCH_PATH = "SET search_path TO public, library, extensions";
 // stuck searches would otherwise stop every page. The slowest honest query
 // (the galaxy of the library) takes a few seconds.
 const STATEMENT_TIMEOUT = "SET statement_timeout TO 20000";
+// The site's queries are short: compiling one takes longer (0.3 s) than running it.
+const NO_JIT = "SET jit TO off";
 
 export function isDatabaseConfigured() {
   return Boolean(process.env.DATABASE_URL);
@@ -29,6 +31,7 @@ export function db() {
       onConnect: async (client) => {
         await client.query(SEARCH_PATH);
         await client.query(STATEMENT_TIMEOUT);
+        await client.query(NO_JIT);
       },
     });
   }
