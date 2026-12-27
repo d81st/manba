@@ -3,7 +3,8 @@
 # have passed and once a day, for what was published in the admin panel; by
 # hand — Actions → «PDF files» → Run workflow. Files that did not change are
 # not printed again. Needs the secret DATABASE_URL (Settings → Secrets and
-# variables → Actions): the working database, as in d81st/manba-materials.
+# variables → Actions): the working database, the same address as in the
+# secret MANBA_DATABASE_URL of d81st/backups.
 # The site started here lives only as long as this job; its password is random.
 name: PDF files
 
