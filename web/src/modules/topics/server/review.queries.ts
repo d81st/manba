@@ -160,7 +160,11 @@ export async function getTopicReview(id: number): Promise<TopicReview | null> {
       return {
         text: `${topic.title}\n\n${topic.question}`,
         note: "",
-        addresses: [] as string[],
+        // The question may quote a text of any part of the topic.
+        addresses: [
+          ...topicAddresses,
+          ...topic.positions.flatMap((p) => parseRefs(p.refs).addresses),
+        ],
       };
     if (item.kind === "texts") return { text: "", note: "", addresses: [] };
     if (item.kind === "circumstances")
