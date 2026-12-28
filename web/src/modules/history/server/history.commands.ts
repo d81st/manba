@@ -1,6 +1,8 @@
 import "server-only";
 import type pg from "pg";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { InputProblem } from "@/shared/forms/input";
 import type { CheckedHistoryEvent } from "../history.validation";
 import { LOCALE } from "./history.sql";
@@ -8,13 +10,13 @@ import { getHistoryEventForEdit } from "./history.queries";
 import { quoteFound } from "@/modules/sira";
 import { passageForQuote } from "@/modules/sira/server";
 
-type Saved = { id?: number; problems: InputProblem[] };
+type Saved = SaveOutcome;
 
-export async function saveHistoryEvent(id: number | null, input: CheckedHistoryEvent, actor: string): Promise<Saved> {
+export async function saveHistoryEvent(id: number | null, input: CheckedHistoryEvent, actor: string, base: string | null = null): Promise<Saved> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
-    const result = await save(client, id, input, actor);
+    const result = await save(client, id, input, actor, base);
     await client.query(result.problems.length ? "ROLLBACK" : "COMMIT");
     return result;
   } catch (error) {
@@ -25,7 +27,9 @@ export async function saveHistoryEvent(id: number | null, input: CheckedHistoryE
   }
 }
 
-async function save(client: pg.PoolClient, id: number | null, input: CheckedHistoryEvent, actor: string): Promise<Saved> {
+async function save(client: pg.PoolClient, id: number | null, input: CheckedHistoryEvent, actor: string, base: string | null): Promise<Saved> {
+  const conflict = await conflictOf(client, "history_event", id, base);
+  if (conflict) return { problems: [], conflict };
   const problems: InputProblem[] = [];
   // Each address exists and each quote stands in the text there.
   for (const [i, d] of input.dates.entries()) {
@@ -83,5 +87,5 @@ async function save(client: pg.PoolClient, id: number | null, input: CheckedHist
      VALUES ('history_event', $1, $2, $3, $4, $5, $6)`,
     [String(eventId), id ? "updated" : "created", before ? JSON.stringify(before) : null, JSON.stringify(after), reason, actor],
   );
-  return { id: eventId!, problems: [] };
+  return { id: eventId!, problems: [], revision: await revisionIn(client, "history_event", eventId!) };
 }

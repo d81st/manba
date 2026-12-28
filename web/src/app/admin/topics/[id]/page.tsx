@@ -8,6 +8,7 @@ import { Page } from "@/shared/layout/page";
 import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf, revisionsOf } from "@/shared/forms/revision.server";
 import { TopicChecklistForm, TopicForm, VersionPointsEditor } from "@/modules/topics";
 import {
   getTopicForEdit,
@@ -55,6 +56,13 @@ async function EditTopic({
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const [revision, eventsRevision, placesRevision, pointRevisions] = await Promise.all([
+    revisionOf("topic", Number(raw)),
+    revisionOf("topic_sira_events", Number(raw)),
+    revisionOf("topic_places", Number(raw)),
+    revisionsOf("topic_version_point"),
+  ]);
   const topic = await getTopicForEdit(Number(raw));
   if (!topic) notFound();
   const [sides, terms, topics, choices, versions, eventLinks, placeLinks] = await Promise.all([
@@ -94,6 +102,7 @@ async function EditTopic({
         key={`${id}-${topic.status}`}
         id={id}
         initial={initial}
+        revision={revision}
         sides={sides}
         places={choices.places}
         termChoices={terms}
@@ -103,6 +112,8 @@ async function EditTopic({
       />
       <TopicChecklistForm
         id="events"
+        draftName={`topic_sira_events:${id}`}
+        revision={eventsRevision}
         linked={eventLinks.linked}
         items={eventLinks.events}
         action={saveTopicEventsAction.bind(null, id)}
@@ -110,12 +121,19 @@ async function EditTopic({
       />
       <TopicChecklistForm
         id="places"
+        draftName={`topic_places:${id}`}
+        revision={placesRevision}
         linked={placeLinks.linked}
         items={placeLinks.places}
         action={saveTopicPlacesAction.bind(null, id)}
         t={t.topicPlaces}
       />
-      <VersionPointsEditor topicId={id} points={versions.points} holders={versions.holders} t={t.versions} />
+      <VersionPointsEditor
+        topicId={id}
+        points={versions.points.map((point) => ({ ...point, revision: pointRevisions[point.id] ?? "0" }))}
+        holders={versions.holders}
+        t={t.versions}
+      />
     </>
   );
 }

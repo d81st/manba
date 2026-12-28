@@ -1,14 +1,21 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import { formatRefs } from "@/shared/addresses/refs";
 import type { InputProblem } from "@/shared/forms/input";
 import { type CheckedVideo } from "../video.validation";
 import { COLUMNS } from "./video.sql";
 
-export async function saveVideo(id: number | null, input: CheckedVideo, actor: string): Promise<{ id?: number; problems: InputProblem[] }> {
+export async function saveVideo(id: number | null, input: CheckedVideo, actor: string, base: string | null = null): Promise<SaveOutcome> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "video", id, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const problems: InputProblem[] = [];
     const known = await client.query<{ address: string }>(
       "SELECT address::text FROM addresses WHERE address = ANY($1::extensions.ltree[])",
@@ -66,8 +73,9 @@ export async function saveVideo(id: number | null, input: CheckedVideo, actor: s
        VALUES ('video', $1, $2, $3, $4, $5)`,
       [String(videoId), id ? "updated" : "created", before ? JSON.stringify(before) : null, JSON.stringify(input), actor],
     );
+    const revision = await revisionIn(client, "video", videoId!);
     await client.query("COMMIT");
-    return { id: videoId!, problems: [] };
+    return { id: videoId!, problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

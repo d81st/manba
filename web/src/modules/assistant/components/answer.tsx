@@ -57,7 +57,7 @@ export function Answer({
             <>
               <span>· {t.widened}:</span>
               {widened.map((a) => (
-                <bdi key={a} dir="rtl" lang="ar" className="ar text-base text-foreground">
+                <bdi key={a} dir="rtl" lang="ar" translate="no" className="ar text-base text-foreground">
                   {a}
                 </bdi>
               ))}
@@ -164,7 +164,7 @@ function SourceList({ hits }: { hits: SourceHit[] }) {
             {s.concepts.length > 1 && <span className="block">{t.matched.replace("{n}", String(s.concepts.length))}</span>}
           </Link>
           <div className="flex-1 space-y-1">
-            <p className={cn("ar", s.address.startsWith("quran.") ? "quran text-xl" : "text-lg", "leading-loose")} lang="ar" dir="rtl">
+            <p className={cn("ar", s.address.startsWith("quran.") ? "quran text-xl" : "text-lg", "leading-loose")} lang="ar" translate="no" dir="rtl">
               {s.text.length > 700 ? `${s.text.slice(0, 700).replace(/\s+\S*$/, "")} …` : s.text}
             </p>
             {s.translation && (

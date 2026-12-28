@@ -76,7 +76,7 @@ export function GlossaryList({ terms, t }: { terms: TermSummary[]; t: Messages["
                   href={`/glossary/${term.slug}`}
                   className="group/star flex h-full gap-4 border-b py-4 text-foreground no-underline"
                 >
-                  <span className="ar grid min-h-20 w-28 shrink-0 place-items-center rounded-lg bg-(--tint)/10 px-2 text-center text-2xl leading-normal text-(--tint) transition-colors group-hover/star:bg-(--tint) group-hover/star:text-(--tint-ink)" lang="ar">
+                  <span className="ar grid min-h-20 w-28 shrink-0 place-items-center rounded-lg bg-(--tint)/10 px-2 text-center text-2xl leading-normal text-(--tint) transition-colors group-hover/star:bg-(--tint) group-hover/star:text-(--tint-ink)" lang="ar" translate="no">
                     {term.arabic}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -120,7 +120,7 @@ function TermPath({ terms, t }: { terms: TermSummary[]; t: Messages["glossary"] 
               className="flex h-full flex-col items-center rounded-lg bg-card px-2 py-2 text-center text-foreground no-underline transition-transform hover:-translate-y-0.5"
             >
               <span className="text-xs tabular-nums text-muted-foreground">{term.basicOrder}</span>
-              <span className="ar text-2xl leading-loose text-(--tint)" lang="ar" dir="rtl">
+              <span className="ar text-2xl leading-loose text-(--tint)" lang="ar" translate="no" dir="rtl">
                 {term.arabic}
               </span>
               <span className="text-sm">{term.translation}</span>

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionsOf } from "@/shared/forms/revision.server";
 import { SideForm } from "@/modules/topics";
 import { listSides } from "@/modules/topics/server";
 
@@ -32,12 +33,13 @@ export default function SidesPage() {
 async function Sides() {
   await connection();
   await requireAdmin();
+  const revisions = await revisionsOf("position_side"); // before the records, as in the other editors
   const sides = await listSides();
   const nextPosition = Math.max(0, ...sides.map((s) => s.position)) + 1;
   return (
     <div className="mt-6 space-y-3">
       {sides.map((side) => (
-        <SideForm key={`${side.id}-${side.title}-${side.slug}-${side.position}`} side={side} nextPosition={nextPosition} t={t.sides} />
+        <SideForm key={`${side.id}-${side.title}-${side.slug}-${side.position}`} side={side} revision={revisions[side.id] ?? "0"} nextPosition={nextPosition} t={t.sides} />
       ))}
       <SideForm key={`new-${sides.length}`} side={null} nextPosition={nextPosition} t={t.sides} />
     </div>

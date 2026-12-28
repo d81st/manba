@@ -8,9 +8,10 @@ import { markSpecialistChecked, saveTopic } from "./topic.commands";
 import { getTopicForEdit } from "./topic.queries";
 import { getTopicReview } from "./review.queries";
 import { requireAdmin } from "@/shared/auth/auth";
+import { baseRevision, type SaveConflict } from "@/shared/forms/revision";
 import { saveReviewCheck, type ReviewDecision } from "./review.commands";
 
-export type ReviewCheckState = { saved?: ReviewDecision; failed?: boolean };
+export type ReviewCheckState = { saved?: ReviewDecision; failed?: boolean; conflict?: SaveConflict };
 
 const DECISIONS: ReviewDecision[] = ["check", "uncheck", "note"];
 const MAX_NOTE = 2000;
@@ -23,7 +24,8 @@ export async function saveReviewCheckAction(
   formData: FormData,
 ): Promise<ReviewCheckState> {
   const session = await requireAdmin();
-  const decision = DECISIONS.find((d) => d === formData.get("decision"));
+  // "Save mine instead" saves the remark; the mark is set by its own button.
+  const decision = formData.has("over") ? "note" : DECISIONS.find((d) => d === formData.get("decision"));
   const note = String(formData.get("note") ?? "")
     .trim()
     .slice(0, MAX_NOTE);
@@ -34,7 +36,9 @@ export async function saveReviewCheckAction(
     decision,
     note,
     session.login,
+    baseRevision(formData),
   );
+  if (typeof result === "object") return { conflict: result };
   if (result !== "saved") return { failed: true };
   refresh();
   return { saved: decision };

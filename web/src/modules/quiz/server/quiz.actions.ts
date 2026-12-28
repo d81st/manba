@@ -6,9 +6,9 @@ import { requireAdmin } from "@/shared/auth/auth";
 import { QUIZ_TAG } from "../quiz.constants";
 import { saveQuestion } from "./quiz.commands";
 import { checkQuestionInput } from "../quiz.validation";
-import type { InputProblem } from "@/shared/forms/input";
+import { baseRevision, editState, type EditState } from "@/shared/forms/revision";
 
-export type QuestionFormState = { problems: InputProblem[]; saved?: boolean };
+export type QuestionFormState = EditState;
 
 // The form sends its fields as one JSON value; everything is checked here again.
 export async function saveQuestionAction(id: number | null, _prev: QuestionFormState, formData: FormData): Promise<QuestionFormState> {
@@ -19,9 +19,9 @@ export async function saveQuestionAction(id: number | null, _prev: QuestionFormS
   } catch {}
   const { input, problems } = checkQuestionInput(raw);
   if (!input) return { problems };
-  const saved = await saveQuestion(id, input, session.login);
-  if (saved.problems.length) return { problems: saved.problems };
+  const saved = await saveQuestion(id, input, session.login, baseRevision(formData));
+  if (saved.conflict || saved.problems.length) return editState(saved);
   updateTag(QUIZ_TAG);
   if (!id) redirect(`/admin/tests/${saved.id}?saved=1`);
-  return { problems: [], saved: true };
+  return editState(saved);
 }

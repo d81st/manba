@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf } from "@/shared/forms/revision.server";
 import { PreviewLink } from "../../preview-link";
 import { StatusBadge } from "../../status-badge";
 import { getQuestionForEdit, listQuizChoices } from "@/modules/quiz/server";
@@ -36,6 +37,8 @@ async function EditQuestion({ params, searchParams }: Pick<PageProps<"/admin/tes
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const revision = await revisionOf("quiz_question", Number(raw));
   const question = await getQuestionForEdit(Number(raw));
   if (!question) notFound();
   const { topics, terms } = await listQuizChoices();
@@ -51,7 +54,7 @@ async function EditQuestion({ params, searchParams }: Pick<PageProps<"/admin/tes
           {t.preview}
         </PreviewLink>
       </div>
-      <QuestionForm key={`${id}-${question.status}`} id={id} initial={initial} topics={topics} terms={terms} saved={saved} messages={messages} />
+      <QuestionForm key={`${id}-${question.status}`} id={id} initial={initial} revision={revision} topics={topics} terms={terms} saved={saved} messages={messages} />
     </>
   );
 }

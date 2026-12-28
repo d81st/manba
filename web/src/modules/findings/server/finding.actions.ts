@@ -6,9 +6,9 @@ import { requireAdmin } from "@/shared/auth/auth";
 import { FINDINGS_TAG } from "../finding.constants";
 import { checkFindingInput } from "../finding.validation";
 import { saveFinding } from "./finding.commands";
-import type { InputProblem } from "@/shared/forms/input";
+import { baseRevision, editState, type EditState } from "@/shared/forms/revision";
 
-export type FindingFormState = { problems: InputProblem[]; saved?: boolean };
+export type FindingFormState = EditState;
 
 export async function saveFindingAction(id: number | null, _prev: FindingFormState, formData: FormData): Promise<FindingFormState> {
   const session = await requireAdmin();
@@ -18,9 +18,9 @@ export async function saveFindingAction(id: number | null, _prev: FindingFormSta
   } catch {}
   const { input, problems } = checkFindingInput(raw);
   if (!input) return { problems };
-  const saved = await saveFinding(id, input, session.login);
-  if (saved.problems.length) return { problems: saved.problems };
+  const saved = await saveFinding(id, input, session.login, baseRevision(formData));
+  if (saved.conflict || saved.problems.length) return editState(saved);
   updateTag(FINDINGS_TAG);
   if (!id) redirect(`/admin/findings/${saved.id}?saved=1`);
-  return { problems: [], saved: true };
+  return editState(saved);
 }

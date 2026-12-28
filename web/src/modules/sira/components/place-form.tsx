@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -13,7 +14,7 @@ import { FormNotes, messageOf, NumberInput } from "@/shared/forms/form-kit";
 
 const EMPTY: PlaceInput = { slug: "", name: "", nameAr: "", lat: null, lon: null, coordSource: "", reason: "" };
 
-export function PlaceForm({ id, initial, saved, messages }: { id: number | null; initial: PlaceInput | null; saved: boolean; messages: Messages }) {
+export function PlaceForm({ id, initial, revision, saved, messages }: { id: number | null; initial: PlaceInput | null; revision?: string; saved: boolean; messages: Messages }) {
   const t = messages.admin.sira;
   const [form, setForm] = useState<PlaceInput>(initial ?? EMPTY);
   const [state, action, pending] = useActionState<SiraFormState, FormData>(savePlaceAction.bind(null, id), { problems: [], saved });
@@ -25,11 +26,18 @@ export function PlaceForm({ id, initial, saved, messages }: { id: number | null;
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={JSON.stringify(form)} />
+      <Editing
+        name={`place:${id ?? "new"}`}
+        revision={revision}
+        payload={JSON.stringify(form)}
+        state={state}
+        onRestore={(data: PlaceInput) => setForm(data)}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
       <Card>
         <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
@@ -47,7 +55,7 @@ export function PlaceForm({ id, initial, saved, messages }: { id: number | null;
             <Input id="slug" value={form.slug} disabled={Boolean(id)} onChange={(e) => set("slug", e.target.value.toLowerCase())} />
           </Field>
           <Field id="nameAr" label={t.nameAr} error={problem("nameAr")}>
-            <Input id="nameAr" dir="rtl" lang="ar" className="ar text-lg" value={form.nameAr} onChange={(e) => set("nameAr", e.target.value)} />
+            <Input id="nameAr" dir="rtl" lang="ar" translate="no" className="ar text-lg" value={form.nameAr} onChange={(e) => set("nameAr", e.target.value)} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field id="lat" label={t.lat} error={problem("lat")}>

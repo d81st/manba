@@ -1,6 +1,8 @@
 import "server-only";
 import type pg from "pg";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { InputProblem } from "@/shared/forms/input";
 import { quoteFound, type CheckedEvent, type CheckedPerson, type PlaceInput } from "../sira.validation";
 import { LOCALE } from "./sira.sql";
@@ -36,7 +38,7 @@ async function log(
   );
 }
 
-type Saved = { id?: number; problems: InputProblem[] };
+type Saved = SaveOutcome;
 
 async function inTransaction(work: (client: pg.PoolClient) => Promise<Saved>): Promise<Saved> {
   const client = await db().connect();
@@ -61,8 +63,10 @@ async function wasPublished(client: pg.PoolClient, entity: string, id: number) {
   return Boolean(rowCount);
 }
 
-export async function saveEvent(id: number | null, input: CheckedEvent, actor: string): Promise<Saved> {
+export async function saveEvent(id: number | null, input: CheckedEvent, actor: string, base: string | null = null): Promise<Saved> {
   return inTransaction(async (client) => {
+    const conflict = await conflictOf(client, "sira_event", id, base);
+    if (conflict) return { problems: [], conflict };
     const problems = await checkQuotes(
       client,
       input.dates.map((d, i) => ({ address: d.address, quote: d.quote, field: `dates.${i}` })),
@@ -110,12 +114,14 @@ export async function saveEvent(id: number | null, input: CheckedEvent, actor: s
     }
     const { reason, ...after } = input;
     await log(client, "sira_event", eventId!, id ? "updated" : "created", before, after, reason, actor);
-    return { id: eventId!, problems: [] };
+    return { id: eventId!, problems: [], revision: await revisionIn(client, "sira_event", eventId!) };
   });
 }
 
-export async function savePerson(id: number | null, input: CheckedPerson, actor: string): Promise<Saved> {
+export async function savePerson(id: number | null, input: CheckedPerson, actor: string, base: string | null = null): Promise<Saved> {
   return inTransaction(async (client) => {
+    const conflict = await conflictOf(client, "sira_person", id, base);
+    if (conflict) return { problems: [], conflict };
     const problems = await checkQuotes(
       client,
       input.relations.map((r, i) => ({ address: r.address, quote: r.quote, field: `relations.${i}` })),
@@ -168,12 +174,14 @@ export async function savePerson(id: number | null, input: CheckedPerson, actor:
     }
     const { reason, ...after } = input;
     await log(client, "sira_person", personId!, id ? "updated" : "created", before, after, reason, actor);
-    return { id: personId!, problems: [] };
+    return { id: personId!, problems: [], revision: await revisionIn(client, "sira_person", personId!) };
   });
 }
 
-export async function savePlace(id: number | null, input: PlaceInput, actor: string): Promise<Saved> {
+export async function savePlace(id: number | null, input: PlaceInput, actor: string, base: string | null = null): Promise<Saved> {
   return inTransaction(async (client) => {
+    const conflict = await conflictOf(client, "place", id, base);
+    if (conflict) return { problems: [], conflict };
     const problems: InputProblem[] = [];
     const taken = await client.query("SELECT 1 FROM places WHERE slug = $1 AND id IS DISTINCT FROM $2", [input.slug, id]);
     if (taken.rowCount) problems.push({ field: "slug", code: "slugTaken" });
@@ -203,6 +211,6 @@ export async function savePlace(id: number | null, input: PlaceInput, actor: str
     );
     const { reason, ...after } = input;
     await log(client, "place", placeId!, id ? "updated" : "created", before, after, reason, actor);
-    return { id: placeId!, problems: [] };
+    return { id: placeId!, problems: [], revision: await revisionIn(client, "place", placeId!) };
   });
 }

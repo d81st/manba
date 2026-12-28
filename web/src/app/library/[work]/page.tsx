@@ -74,7 +74,7 @@ async function Contents({ params }: { params: PageProps<"/library/[work]">["para
                 {tafsir && section.number === 0 ? "" : section.number}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="ar text-lg leading-[2.4]" lang="ar" dir="rtl">
+                <span className="ar text-lg leading-[2.4]" lang="ar" translate="no" dir="rtl">
                   {section.title}
                 </span>
                 <span className="text-xs tabular-nums text-muted-foreground">

@@ -140,7 +140,7 @@ function DateLine({ date }: { date: HistoryDate }) {
       {date.holder && <span className="text-muted-foreground"> · {date.holder}</span>}
       {" · "}
       <Link href={bookPath(work, path)}>{formatBookRef(date.address)}</Link>
-      <p className="ar mt-1 text-base leading-loose" lang="ar" dir="rtl">
+      <p className="ar mt-1 text-base leading-loose" lang="ar" translate="no" dir="rtl">
         {date.quote}
       </p>
       {date.note && <p className="text-xs text-muted-foreground">{date.note}</p>}

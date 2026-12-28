@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/shared/auth/auth";
+import { baseRevision } from "@/shared/forms/revision";
 import { checkPhraseInput } from "../phrases.validation";
 import { publishPhrases, savePhrase } from "./phrases.commands";
 
@@ -27,7 +28,7 @@ export async function savePhraseAction(formData: FormData) {
     status: text("status"),
     hard: formData.get("hard") === "on",
   });
-  const failed = problem ?? (await savePhrase(id, input, session.login)).problem;
+  const failed = problem ?? (await savePhrase(id, input, session.login, baseRevision(formData))).problem;
   if (failed) redirect(`${PAGE}?error=${failed}`);
   revalidatePath("/", "layout");
   redirect(`${PAGE}?saved=1#${input.slug}`);

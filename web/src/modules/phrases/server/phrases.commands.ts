@@ -1,10 +1,11 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf } from "@/shared/forms/revision.server";
 import { type PhraseInput, plainWords } from "../phrases.validation";
 
 // ============ Admin: the phrases (migration 122) ============
 
-export async function savePhrase(id: number | null, input: PhraseInput, actor: string): Promise<{ problem?: string }> {
+export async function savePhrase(id: number | null, input: PhraseInput, actor: string, base: string | null = null): Promise<{ problem?: string }> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
@@ -12,6 +13,7 @@ export async function savePhrase(id: number | null, input: PhraseInput, actor: s
       await client.query("ROLLBACK");
       return { problem };
     };
+    if (await conflictOf(client, "phrase", id, base)) return await undo("conflict");
     const taken = await client.query("SELECT 1 FROM phrases WHERE slug = $1 AND id IS DISTINCT FROM $2", [input.slug, id]);
     if (taken.rowCount) return await undo("slugTaken");
     const texts = await client.query<{ address: string; content: string }>(

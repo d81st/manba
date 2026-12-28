@@ -7,6 +7,7 @@ import { Page } from "@/shared/layout/page";
 import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf } from "@/shared/forms/revision.server";
 import { getVideoForEdit } from "@/modules/videos/server";
 import { VideoForm } from "@/modules/videos";
 
@@ -35,6 +36,8 @@ async function EditVideo({ params, searchParams }: Pick<PageProps<"/admin/videos
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const revision = await revisionOf("video", Number(raw));
   const video = await getVideoForEdit(Number(raw));
   if (!video) notFound();
   const saved = (await searchParams).saved === "1";
@@ -51,7 +54,7 @@ async function EditVideo({ params, searchParams }: Pick<PageProps<"/admin/videos
         {linkState === "unavailable" && <Badge variant="destructive">{t.unavailable}</Badge>}
         {checkedAt && <span>{t.checkedAt.replace("{date}", checkedAt)}</span>}
       </p>
-      <VideoForm key={`${id}-${initial.status}`} id={id} initial={initial} saved={saved} messages={messages} />
+      <VideoForm key={`${id}-${initial.status}`} id={id} initial={initial} revision={revision} saved={saved} messages={messages} />
     </>
   );
 }

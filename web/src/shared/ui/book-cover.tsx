@@ -22,7 +22,7 @@ export function BookOnShelf({ href, title, titleAr, note, place }: { href: strin
               <path d={starPath(30, 30, 28)} />
               <path d={starPath(30, 30, 20)} />
             </svg>
-            <span className={cn("ar relative text-center leading-relaxed text-balance", titleAr.length > 24 ? "text-base" : titleAr.length > 13 ? "text-lg" : "text-2xl")} lang="ar" dir="rtl">
+            <span className={cn("ar relative text-center leading-relaxed text-balance", titleAr.length > 24 ? "text-base" : titleAr.length > 13 ? "text-lg" : "text-2xl")} lang="ar" translate="no" dir="rtl">
               {titleAr}
             </span>
           </span>

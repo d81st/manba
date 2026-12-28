@@ -87,7 +87,7 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
         <div className="relative isolate mb-3 overflow-hidden rounded-xl border-4 border-double border-primary/50 bg-primary/8 px-4 py-6 text-center">
           <Motif name="khatam" className="absolute inset-y-0 start-0 -z-10 h-full w-1/3 text-primary opacity-35 mask-r-from-10%" />
           <Motif name="khatam" className="absolute inset-y-0 end-0 -z-10 h-full w-1/3 text-primary opacity-35 mask-l-from-10%" />
-          <p className="quran text-5xl leading-normal text-primary sm:text-6xl" lang="ar" dir="rtl">
+          <p className="quran text-5xl leading-normal text-primary sm:text-6xl" lang="ar" translate="no" dir="rtl">
             {sura.names.ar}
           </p>
           <h1 className="mt-2 font-display text-2xl font-semibold">
@@ -133,7 +133,7 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
         {sura.segments.map((segment) =>
           segment.level === "basmala" ? (
             <li key={segment.address} className="pt-5 pb-2">
-              <p className="quran text-center text-[1.6rem] leading-loose" lang="ar" dir="rtl">
+              <p className="quran text-center text-[1.6rem] leading-loose" lang="ar" translate="no" dir="rtl">
                 {segment.text}
               </p>
               <Translations segment={segment} chosen={chosen} className="text-center text-sm text-muted-foreground" />
@@ -159,7 +159,7 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
                 </Link>
               </span>
               <div className="flex flex-1 flex-col gap-2">
-                <p className="quran text-[1.55rem] leading-[2.3] sm:text-[1.75rem]" lang="ar" dir="rtl">
+                <p className="quran text-[1.55rem] leading-[2.3] sm:text-[1.75rem]" lang="ar" translate="no" dir="rtl">
                   {segment.text}
                 </p>
                 <Translations segment={segment} chosen={chosen} className="leading-relaxed" />

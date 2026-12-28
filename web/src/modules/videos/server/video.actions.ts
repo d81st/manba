@@ -7,9 +7,9 @@ import { VIDEOS_TAG } from "../video.constants";
 import { checkVideoInput } from "../video.validation";
 import { checkLinks } from "./video-links";
 import { saveVideo } from "./video.commands";
-import type { InputProblem } from "@/shared/forms/input";
+import { baseRevision, editState, type EditState } from "@/shared/forms/revision";
 
-export type VideoFormState = { problems: InputProblem[]; saved?: boolean };
+export type VideoFormState = EditState;
 
 export async function saveVideoAction(id: number | null, _prev: VideoFormState, formData: FormData): Promise<VideoFormState> {
   const session = await requireAdmin();
@@ -19,11 +19,11 @@ export async function saveVideoAction(id: number | null, _prev: VideoFormState, 
   } catch {}
   const { input, problems } = checkVideoInput(raw);
   if (!input) return { problems };
-  const saved = await saveVideo(id, input, session.login);
-  if (saved.problems.length) return { problems: saved.problems };
+  const saved = await saveVideo(id, input, session.login, baseRevision(formData));
+  if (saved.conflict || saved.problems.length) return editState(saved);
   updateTag(VIDEOS_TAG);
   if (!id) redirect(`/admin/videos/${saved.id}?saved=1`);
-  return { problems: [], saved: true };
+  return editState(saved);
 }
 
 export type CheckState = { checked?: number; unavailable?: number };

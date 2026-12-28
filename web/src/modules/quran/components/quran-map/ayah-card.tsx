@@ -12,11 +12,13 @@ export function AyahCard({
   card,
   cardSura,
   cardText,
+  onGo,
   t,
 }: {
   card: Card;
   cardSura: MapSura;
   cardText: string | undefined;
+  onGo: () => void;
   t: MapStrings;
 }) {
   const m = t.map;
@@ -36,7 +38,7 @@ export function AyahCard({
       </strong>{" "}
       · {cardSura.name}
     </p>
-    <p className="quran my-1 line-clamp-3 text-[1.35rem] leading-loose" lang="ar" dir="rtl">
+    <p className="quran my-1 line-clamp-3 text-[1.35rem] leading-loose" lang="ar" translate="no" dir="rtl">
       {cardText ?? m.card.loading}
     </p>
     <p className="mb-1 text-xs text-muted-foreground">
@@ -45,7 +47,7 @@ export function AyahCard({
     </p>
     {card.pinned && (
       <Button asChild size="sm" variant="outline">
-        <Link href={`/quran/${card.sura}#${card.sura}-${card.ayah}`} className="no-underline">
+        <Link href={`/quran/${card.sura}#${card.sura}-${card.ayah}`} replace onNavigate={onGo} className="no-underline">
           <ExternalLink />
           {m.card.open}
         </Link>

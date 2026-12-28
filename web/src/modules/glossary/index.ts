@@ -7,7 +7,6 @@ export type {
   PublicTerm,
   RefAyah,
   RelationKind,
-  SaveResult,
   TermForEdit,
   TermSummary,
 } from "./term.types";

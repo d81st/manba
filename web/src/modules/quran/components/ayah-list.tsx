@@ -36,7 +36,7 @@ export function AyahList({
             <span className="block">{ref.suraName}</span>
           </Link>
           <div className={cn("min-w-0 flex-1 space-y-3", muted && "text-muted-foreground")}>
-            <p className={cn("quran leading-[2.2]", compact ? "text-xl" : "text-2xl")} lang="ar" dir="rtl">
+            <p className={cn("quran leading-[2.2]", compact ? "text-xl" : "text-2xl")} lang="ar" translate="no" dir="rtl">
               {ref.text}
             </p>
             <AyahTranslations ayah={ref} marked={i === marked} compact={compact} />

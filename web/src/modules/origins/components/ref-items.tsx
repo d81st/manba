@@ -30,7 +30,7 @@ export function RefItems({ items, className }: { items: RefItem[]; className?: s
                 {item.label}
               </Link>
               <div className="min-w-0 flex-1 space-y-3">
-                <p className="quran text-2xl leading-[2.2]" lang="ar" dir="rtl">
+                <p className="quran text-2xl leading-[2.2]" lang="ar" translate="no" dir="rtl">
                   {item.text}
                 </p>
                 <AyahTranslations ayah={item} />

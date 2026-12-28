@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf } from "@/shared/forms/revision.server";
 import { type Analysis, missKey } from "../assistant.analysis";
 
 // Counts a question with no answer by its words only (migration 024).
@@ -15,10 +16,14 @@ export async function recordMiss(analysis: Analysis) {
 
 // ============ Admin ============
 
-export async function saveSynonym(id: number | null, input: { phrase: string; forms: string[]; note: string }, actor: string) {
+export async function saveSynonym(id: number | null, input: { phrase: string; forms: string[]; note: string }, actor: string, base: string | null = null) {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    if (await conflictOf(client, "assistant_synonym", id, base)) {
+      await client.query("ROLLBACK");
+      return { problems: [{ field: "", code: "conflict" }] };
+    }
     const taken = await client.query("SELECT 1 FROM assistant_synonyms WHERE phrase = $1 AND id IS DISTINCT FROM $2", [input.phrase, id]);
     if (taken.rowCount) {
       await client.query("ROLLBACK");

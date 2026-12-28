@@ -3,6 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useTransition } from "react";
+import { FormDraft } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
@@ -10,7 +11,7 @@ import type { Messages } from "@/shared/i18n";
 import { deleteVersionPointAction, saveVersionPointAction, type VersionPointFormState } from "../server/version.actions";
 
 type T = Messages["admin"]["versions"];
-type Point = { id: number; label: string; position: number; cells: { holder: string; quote: string; ref: string }[] };
+type Point = { id: number; revision: string; label: string; position: number; cells: { holder: string; quote: string; ref: string }[] };
 
 // «Версии рядом» of one topic: a form per question, a row per position, and
 // a form that adds a question. Saved on its own, apart from the topic form.
@@ -82,11 +83,18 @@ function PointForm({
       // clears the fields afterwards, and a refused quotation should stay to be corrected.
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
       className="space-y-3 rounded-xl border bg-card p-4"
     >
+      <FormDraft
+        name={`topic_version_point:${point?.id ?? `new-${topicId}`}`}
+        revision={state.revision ?? point?.revision}
+        saved={state.saved && state}
+        refused={Boolean(state.conflict || state.problems?.length)}
+        conflict={state.conflict}
+      />
       <div className="grid gap-2 sm:grid-cols-[1fr_7rem]">
         <label className="space-y-1 text-sm">
           <span className="text-muted-foreground">{t.label}</span>
@@ -110,7 +118,7 @@ function PointForm({
               </div>
               <label className="space-y-1 text-sm">
                 <span className="text-muted-foreground">{t.quote}</span>
-                <Textarea name="quote" dir="rtl" lang="ar" className="ar text-base" defaultValue={cell?.quote ?? ""} rows={2} />
+                <Textarea name="quote" dir="rtl" lang="ar" translate="no" className="ar text-base" defaultValue={cell?.quote ?? ""} rows={2} />
               </label>
               <label className="space-y-1 text-sm">
                 <span className="text-muted-foreground">{t.ref}</span>

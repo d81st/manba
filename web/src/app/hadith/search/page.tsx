@@ -95,7 +95,7 @@ async function Results({ words, language, diacritics }: { words: string[]; langu
               {hit.workTitle} {refLabel(schemeOf(hit.work), hit.path, hit.variants)}
             </Link>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="ar text-[1.3rem] leading-[2.1]" lang="ar" dir="rtl">
+            <p className="ar text-[1.3rem] leading-[2.1]" lang="ar" translate="no" dir="rtl">
               {highlight(hit.text, language ? [] : words, diacritics).map((piece, i) =>
                 piece.match ? (
                   <mark key={i} className="rounded bg-highlight text-inherit">

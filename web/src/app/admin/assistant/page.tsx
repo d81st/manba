@@ -10,6 +10,8 @@ import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { FormDraft } from "@/shared/forms/editing";
+import { revisionsOf } from "@/shared/forms/revision.server";
 import { deleteSynonymAction, saveSynonymAction } from "@/modules/assistant/server";
 import { listMisses, listSynonyms } from "@/modules/assistant/server";
 import type { Synonym } from "@/modules/assistant";
@@ -42,11 +44,14 @@ export default function AdminAssistantPage({ searchParams }: PageProps<"/admin/a
   );
 }
 
-function SynonymForm({ synonym }: { synonym?: Synonym }) {
+function SynonymForm({ synonym, revision, saved, refused }: { synonym?: Synonym; revision?: string; saved: boolean; refused: boolean }) {
   const key = synonym ? `-${synonym.id}` : "";
   return (
     <form action={saveSynonymAction} className="grid gap-3 sm:grid-cols-[1fr_2fr]">
-      {synonym && <input type="hidden" name="id" value={synonym.id} />}
+      <div className="sm:col-span-2 empty:hidden">
+        {synonym && <input type="hidden" name="id" value={synonym.id} />}
+        <FormDraft name={`assistant_synonym:${synonym?.id ?? "new"}`} revision={revision} saved={saved} refused={refused} />
+      </div>
       <div className="space-y-1">
         <Label htmlFor={`phrase${key}`}>{t.phrase}</Label>
         <Input id={`phrase${key}`} name="phrase" defaultValue={synonym?.phrase ?? ""} required />
@@ -72,8 +77,10 @@ async function Synonyms({ searchParams }: Pick<PageProps<"/admin/assistant">, "s
   await connection();
   await requireAdmin();
   const params = await searchParams;
+  const revisions = await revisionsOf("assistant_synonym"); // before the records, as in the other editors
   const [synonyms, misses] = await Promise.all([listSynonyms(), listMisses()]);
-  const error = typeof params.error === "string" ? (t.errors as Record<string, string>)[params.error] ?? t.errors.invalid : null;
+  const saved = params.saved === "1" && !params.error;
+  const error = params.error === "conflict" ? messages.forms.editing.conflictPage : typeof params.error === "string" ? (t.errors as Record<string, string>)[params.error] ?? t.errors.invalid : null;
   return (
     <>
       {error && (
@@ -87,7 +94,7 @@ async function Synonyms({ searchParams }: Pick<PageProps<"/admin/assistant">, "s
         </Alert>
       )}
       <section className="mt-6 rounded-xl border bg-card p-4">
-        <SynonymForm />
+        <SynonymForm key={synonyms.length} saved={saved} refused={Boolean(error)} />
       </section>
       <section className="mt-6">
         {synonyms.length === 0 ? (
@@ -105,7 +112,7 @@ async function Synonyms({ searchParams }: Pick<PageProps<"/admin/assistant">, "s
                     {s.note && <span className="text-sm text-muted-foreground"> · {s.note}</span>}
                   </summary>
                   <div className="mt-3 space-y-3">
-                    <SynonymForm synonym={s} />
+                    <SynonymForm synonym={s} revision={revisions[s.id] ?? "0"} saved={saved} refused={Boolean(error)} />
                     <form action={deleteSynonymAction}>
                       <input type="hidden" name="id" value={s.id} />
                       <Button type="submit" variant="outline" size="sm">

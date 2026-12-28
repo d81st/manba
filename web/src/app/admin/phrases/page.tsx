@@ -7,6 +7,8 @@ import { ANSWER_STATUSES } from "@/modules/assistant";
 import { phrasePath, type PhraseRecord } from "@/modules/phrases";
 import { listPhraseRecords, publishPhrasesAction, savePhraseAction } from "@/modules/phrases/server";
 import { requireAdmin } from "@/shared/auth/auth";
+import { FormDraft } from "@/shared/forms/editing";
+import { revisionsOf } from "@/shared/forms/revision.server";
 import { getMessages } from "@/shared/i18n";
 import { Page } from "@/shared/layout/page";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -41,9 +43,11 @@ async function Phrases({ searchParams }: Pick<PageProps<"/admin/phrases">, "sear
   await connection();
   await requireAdmin();
   const params = await searchParams;
+  const revisions = await revisionsOf("phrase"); // before the records, as in the other editors
   const phrases = await listPhraseRecords();
   const waiting = phrases.filter((a) => a.status === "review").length;
-  const error = typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
+  const saved = params.saved === "1" && !params.error;
+  const error = params.error === "conflict" ? messages.forms.editing.conflictPage : typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
   return (
     <>
       {error && (
@@ -85,20 +89,20 @@ async function Phrases({ searchParams }: Pick<PageProps<"/admin/phrases">, "sear
             </div>
             <details className="mt-2">
               <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
-              <PhraseForm phrase={a} />
+              <PhraseForm phrase={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>
         ))}
       </ul>
       <section className="mt-6 rounded-xl border bg-card p-4">
         <h2 className="text-lg font-semibold">{t.add}</h2>
-        <PhraseForm />
+        <PhraseForm key={phrases.length} saved={saved} refused={Boolean(error)} />
       </section>
     </>
   );
 }
 
-function PhraseForm({ phrase }: { phrase?: PhraseRecord }) {
+function PhraseForm({ phrase, revision, saved, refused }: { phrase?: PhraseRecord; revision?: string; saved: boolean; refused: boolean }) {
   const id = (name: string) => `${name}-${phrase?.id ?? "new"}`;
   const text = (name: keyof typeof t.fields, value: string, rows?: number) => (
     <div className="space-y-1">
@@ -114,6 +118,7 @@ function PhraseForm({ phrase }: { phrase?: PhraseRecord }) {
   return (
     <form action={savePhraseAction} className="mt-3 space-y-3">
       {phrase && <input type="hidden" name="id" value={phrase.id} />}
+      <FormDraft name={`phrase:${phrase?.id ?? "new"}`} revision={revision} saved={saved} refused={refused} />
       {text("excerpt", phrase?.excerpt ?? "", 2)}
       {text("address", phrase?.address ?? "")}
       {text("slug", phrase?.slug ?? "")}

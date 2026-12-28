@@ -1,19 +1,21 @@
 import "server-only";
 import type pg from "pg";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { InputProblem } from "@/shared/forms/input";
 import { formatAnyRefs } from "../parallel.refs";
 import { type CheckedParallel, PARALLEL_REF_FIELDS, REF_ROLES } from "../parallel.validation";
 import { getParallelForEdit } from "./parallel.queries";
 import { LOCALE } from "./parallel.sql";
 
-type Saved = { id?: number; problems: InputProblem[] };
+type Saved = SaveOutcome;
 
-export async function saveParallel(id: number | null, input: CheckedParallel, actor: string): Promise<Saved> {
+export async function saveParallel(id: number | null, input: CheckedParallel, actor: string, base: string | null = null): Promise<Saved> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
-    const result = await save(client, id, input, actor);
+    const result = await save(client, id, input, actor, base);
     await client.query(result.problems.length ? "ROLLBACK" : "COMMIT");
     return result;
   } catch (error) {
@@ -24,7 +26,9 @@ export async function saveParallel(id: number | null, input: CheckedParallel, ac
   }
 }
 
-async function save(client: pg.PoolClient, id: number | null, input: CheckedParallel, actor: string): Promise<Saved> {
+async function save(client: pg.PoolClient, id: number | null, input: CheckedParallel, actor: string, base: string | null): Promise<Saved> {
+  const conflict = await conflictOf(client, "parallel", id, base);
+  if (conflict) return { problems: [], conflict };
   const problems: InputProblem[] = [];
   const all = [...new Set(PARALLEL_REF_FIELDS.flatMap((f) => input.refs[f]))];
   const missing = await client.query<{ a: string }>(
@@ -90,5 +94,5 @@ async function save(client: pg.PoolClient, id: number | null, input: CheckedPara
      VALUES ('parallel', $1, $2, $3, $4, $5, $6)`,
     [String(parallelId), id ? "updated" : "created", before ? JSON.stringify(before) : null, JSON.stringify(after), reason, actor],
   );
-  return { id: parallelId!, problems: [] };
+  return { id: parallelId!, problems: [], revision: await revisionIn(client, "parallel", parallelId!) };
 }

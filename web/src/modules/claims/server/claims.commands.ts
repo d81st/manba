@@ -1,10 +1,11 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf } from "@/shared/forms/revision.server";
 import type { ClaimInput } from "../claims.validation";
 
 // ============ Admin: the claims (migration 121) ============
 
-export async function saveClaim(id: number | null, input: ClaimInput, actor: string): Promise<{ problem?: string }> {
+export async function saveClaim(id: number | null, input: ClaimInput, actor: string, base: string | null = null): Promise<{ problem?: string }> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
@@ -12,6 +13,7 @@ export async function saveClaim(id: number | null, input: ClaimInput, actor: str
       await client.query("ROLLBACK");
       return { problem };
     };
+    if (await conflictOf(client, "claim", id, base)) return await undo("conflict");
     const taken = await client.query("SELECT 1 FROM claims WHERE slug = $1 AND id IS DISTINCT FROM $2", [input.slug, id]);
     if (taken.rowCount) return await undo("slugTaken");
     // The addresses must be in the library: a claim never points at nothing.

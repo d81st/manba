@@ -1,10 +1,11 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf } from "@/shared/forms/revision.server";
 import type { AnswerInput } from "../assistant.validation";
 
 // ============ Admin: prepared answers (migration 118) ============
 
-export async function saveAnswer(id: number | null, input: AnswerInput, actor: string): Promise<{ problem?: string }> {
+export async function saveAnswer(id: number | null, input: AnswerInput, actor: string, base: string | null = null): Promise<{ problem?: string }> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
@@ -12,6 +13,7 @@ export async function saveAnswer(id: number | null, input: AnswerInput, actor: s
       await client.query("ROLLBACK");
       return { problem };
     };
+    if (await conflictOf(client, "assistant_answer", id, base)) return await undo("conflict");
     const taken = await client.query("SELECT 1 FROM assistant_answers WHERE slug = $1 AND id IS DISTINCT FROM $2", [input.slug, id]);
     if (taken.rowCount) return await undo("slugTaken");
     // The addresses must be in the library: an answer never points at nothing.

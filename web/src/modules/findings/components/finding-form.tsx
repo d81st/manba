@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -27,7 +28,7 @@ const EMPTY: FindingInput = {
   reason: "",
 };
 
-export function FindingForm({ id, initial, saved, messages }: { id: number | null; initial: FindingInput | null; saved: boolean; messages: Messages }) {
+export function FindingForm({ id, initial, revision, saved, messages }: { id: number | null; initial: FindingInput | null; revision?: string; saved: boolean; messages: Messages }) {
   const t = messages.admin.findings;
   const [form, setForm] = useState<FindingInput>(initial ?? EMPTY);
   const [state, action, pending] = useActionState<FindingFormState, FormData>(saveFindingAction.bind(null, id), { problems: [], saved });
@@ -39,11 +40,18 @@ export function FindingForm({ id, initial, saved, messages }: { id: number | nul
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={JSON.stringify(form)} />
+      <Editing
+        name={`finding:${id ?? "new"}`}
+        revision={revision}
+        payload={JSON.stringify(form)}
+        state={state}
+        onRestore={(data: FindingInput) => setForm(data)}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
       <Card>
         <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">

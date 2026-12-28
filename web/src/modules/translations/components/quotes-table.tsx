@@ -18,7 +18,7 @@ export function QuotesTable({ rows }: { rows: QuoteRow[] }) {
         <ol className="divide-y">
           {rows.map(({ quote, ru, en }) => (
             <li key={quote} className="space-y-2 py-3">
-              <p lang="ar" dir="rtl" className="ar text-base leading-loose">
+              <p lang="ar" translate="no" dir="rtl" className="ar text-base leading-loose">
                 {quote}
               </p>
               <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">

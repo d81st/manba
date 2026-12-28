@@ -1,20 +1,26 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { SideInput } from "../topic.validation";
 import { LOCALE } from "./topic.sql";
-import type { InputProblem } from "@/shared/forms/input";
 
-export async function saveSide(id: number | null, input: SideInput, actor: string): Promise<InputProblem[]> {
+export async function saveSide(id: number | null, input: SideInput, actor: string, base: string | null = null): Promise<SaveOutcome> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "position_side", id, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const taken = await client.query("SELECT 1 FROM position_sides WHERE slug = $1 AND id IS DISTINCT FROM $2", [
       input.slug,
       id,
     ]);
     if (taken.rowCount) {
       await client.query("ROLLBACK");
-      return [{ field: "slug", code: "slugTaken" }];
+      return { problems: [{ field: "slug", code: "slugTaken" }] };
     }
     const before = id
       ? (
@@ -27,7 +33,7 @@ export async function saveSide(id: number | null, input: SideInput, actor: strin
       : null;
     if (id && !before) {
       await client.query("ROLLBACK");
-      return [{ field: "", code: "notFound" }];
+      return { problems: [{ field: "", code: "notFound" }] };
     }
     let sideId = id;
     if (sideId) {
@@ -53,8 +59,9 @@ export async function saveSide(id: number | null, input: SideInput, actor: strin
        VALUES ('position_side', $1, $2, $3, $4, $5)`,
       [String(sideId), id ? "updated" : "created", before ? JSON.stringify(before) : null, JSON.stringify(input), actor],
     );
+    const revision = await revisionIn(client, "position_side", sideId!);
     await client.query("COMMIT");
-    return [];
+    return { problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

@@ -37,7 +37,7 @@ export default function BookSectionPage({ params, searchParams }: PageProps<"/li
 // Paragraphs of the source, separated by a blank line.
 function ArabicText({ text }: { text: string }) {
   return (
-    <div className="flex-1" lang="ar" dir="rtl">
+    <div className="flex-1" lang="ar" translate="no" dir="rtl">
       {text.split(/\n\s*\n/).map((paragraph, i) => (
         <p key={i} className="ar text-[1.3rem] leading-[2.1] sm:text-[1.4rem]">
           <VerseLine text={paragraph} />
@@ -129,7 +129,7 @@ async function SectionText({
               : `${t.book.surah} ${section.number}`
             : `${t.book.section} ${section.number}`}
         </p>
-        <h1 className="ar text-3xl leading-loose" lang="ar" dir="rtl">
+        <h1 className="ar text-3xl leading-loose" lang="ar" translate="no" dir="rtl">
           {section.title || (tafsir && section.number > 0 ? book.sections.find((s) => s.number === section.number)?.title : "")}
         </h1>
       </header>
@@ -149,7 +149,7 @@ async function SectionText({
           {chapter.title && (
             <h2
               className={`ar font-semibold leading-loose text-primary ${tafsir && section.number > 0 ? "quran text-2xl" : "text-xl"}`}
-              lang="ar"
+              lang="ar" translate="no"
               dir="rtl"
             >
               {chapter.title}

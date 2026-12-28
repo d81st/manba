@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { getMessages } from "@/shared/i18n";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Field, NativeSelect } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
@@ -23,6 +24,7 @@ export function MoveForm({
   parents: { id: number; depth: number; label: string }[];
 }) {
   const [state, action, pending] = useActionState<DebateFormState, FormData>(postMoveAction, {});
+  const outcome = useMemo(() => ({ saved: state.sent }), [state]);
   const [kind, setKind] = useState<MoveKind>("question");
   const [parent, setParent] = useState("");
   const [body, setBody] = useState("");
@@ -31,6 +33,20 @@ export function MoveForm({
     <form action={action} className="mt-4 flex max-w-xl flex-col gap-5 rounded-xl border bg-card p-4">
       <h2 className="text-lg font-semibold">{t.move}</h2>
       <input type="hidden" name="id" value={debateId} />
+      {/* The number of moves is the revision: a new one means this text was posted. */}
+      <Editing
+        name={`debate_move:${debateId}`}
+        revision={String(parents.length)}
+        payload={JSON.stringify({ kind, parent, body, address })}
+        state={outcome}
+        onRestore={(data: { kind: MoveKind; parent: string; body: string; address: string }) => {
+          setKind(data.kind);
+          setParent(data.parent);
+          setBody(data.body);
+          setAddress(data.address);
+        }}
+        own
+      />
       {state.sent && <p role="status">{t.sent}</p>}
       <FormProblem code={state.problem} />
       {/* The kind of move as a choice of three, each with what it means. */}

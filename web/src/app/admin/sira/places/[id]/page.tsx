@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf } from "@/shared/forms/revision.server";
 import { getPlaceForEdit } from "@/modules/sira/server";
 import { PlaceForm } from "@/modules/sira";
 
@@ -34,6 +35,8 @@ async function EditPlace({ params, searchParams }: Pick<PageProps<"/admin/sira/p
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const revision = await revisionOf("place", Number(raw));
   const place = await getPlaceForEdit(Number(raw));
   if (!place) notFound();
   const saved = (await searchParams).saved === "1";
@@ -41,7 +44,7 @@ async function EditPlace({ params, searchParams }: Pick<PageProps<"/admin/sira/p
   return (
     <>
       <h1 className="mt-3 text-2xl font-semibold">{place.name}</h1>
-      <PlaceForm key={id} id={id} initial={initial} saved={saved} messages={messages} />
+      <PlaceForm key={id} id={id} initial={initial} revision={revision} saved={saved} messages={messages} />
     </>
   );
 }

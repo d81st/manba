@@ -38,7 +38,7 @@ export default function BookPage({ params, searchParams }: PageProps<"/hadith/[w
 // Paragraphs of the source, separated by a blank line.
 function ArabicText({ text, className }: { text: string; className?: string }) {
   return (
-    <div className={className} lang="ar" dir="rtl">
+    <div className={className} lang="ar" translate="no" dir="rtl">
       {text.split(/\n\s*\n/).map((paragraph, i) => (
         <p key={i} className="ar text-[1.3rem] leading-[2.1] sm:text-[1.4rem]">
           <VerseLine text={paragraph} />
@@ -114,7 +114,7 @@ async function BookText({
       </nav>
       <header className="flex flex-col gap-1 border-b pt-3 pb-4">
         <p className="text-sm text-muted-foreground">{book.number === 0 ? t.preface : `${t.book} ${book.number}`}</p>
-        <h1 className="ar text-3xl leading-loose" lang="ar" dir="rtl">
+        <h1 className="ar text-3xl leading-loose" lang="ar" translate="no" dir="rtl">
           {book.title}
         </h1>
       </header>
@@ -132,7 +132,7 @@ async function BookText({
       {book.chapters.map((chapter) => (
         <section key={chapter.index} className="border-b py-4">
           {chapter.title && (
-            <h2 className="ar text-xl font-semibold leading-loose text-primary" lang="ar" dir="rtl">
+            <h2 className="ar text-xl font-semibold leading-loose text-primary" lang="ar" translate="no" dir="rtl">
               {chapter.title}
             </h2>
           )}

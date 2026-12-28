@@ -3,10 +3,11 @@
 import { Bookmark } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { getMessages } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { Modal } from "@/shared/ui/modal";
 import { currentPlace, type Place } from "../bookmark.place";
 import { MAX_NOTE, MAX_TITLE } from "../bookmark.validation";
 import { type BookmarkFormState, saveBookmarkAction } from "../server/bookmark.actions";
@@ -18,16 +19,19 @@ const t = getMessages().bookmarks;
 // screen) and proposes a name for it; the reader may change the name and add a note.
 export function BookmarkButton() {
   const pathname = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<Place>({ page: "", title: "" });
-  // A new form (and a clean state) every time the window is opened.
+  // A window closed by mistake keeps what was typed about the same place.
   const [round, setRound] = useState(0);
+  const [saved, setSaved] = useState(false);
   if (pathname === "/login" || pathname.startsWith("/account/password") || pathname === "/bookmarks") return null;
 
-  function open() {
-    setPlace(currentPlace());
-    setRound((n) => n + 1);
-    dialog.current?.showModal();
+  function show() {
+    const now = currentPlace();
+    if (saved || now.page !== place.page) setRound((n) => n + 1);
+    setPlace(now);
+    setSaved(false);
+    setOpen(true);
   }
 
   return (
@@ -36,35 +40,56 @@ export function BookmarkButton() {
         type="button"
         variant="outline"
         size="icon"
-        className="fixed end-3 bottom-16 z-40 size-10 rounded-full bg-card shadow-md print:hidden"
+        className="fixed end-3 bottom-16 z-40 size-10 rounded-full bg-card shadow-md in-data-keyboard:hidden print:hidden"
         aria-label={t.button}
         title={t.button}
-        onClick={open}
+        onClick={show}
       >
         <Bookmark />
       </Button>
-      <dialog
-        ref={dialog}
-        aria-label={t.dialogTitle}
-        className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/40"
-        onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-      >
-        <BookmarkForm key={round} place={place} onClose={() => dialog.current?.close()} />
-      </dialog>
+      <Modal open={open} onClose={() => setOpen(false)} label={t.dialogTitle} className="w-[min(32rem,calc(100vw-2rem))]">
+        {(leave) => <BookmarkForm key={round} place={place} onSaved={() => setSaved(true)} onClose={() => setOpen(false)} leave={leave} />}
+      </Modal>
     </>
   );
 }
 
-function BookmarkForm({ place, onClose }: { place: Place; onClose: () => void }) {
+function BookmarkForm({
+  place,
+  onSaved,
+  onClose,
+  leave,
+}: {
+  place: Place;
+  onSaved: () => void;
+  onClose: () => void;
+  leave: () => void;
+}) {
   const [state, action, pending] = useActionState<BookmarkFormState, FormData>(saveBookmarkAction, {});
+  const done = useRef(onSaved);
+  useEffect(() => {
+    if (state.saved) done.current();
+  }, [state.saved]);
+  // The link takes the place of the step the window added to the history.
+  const go = () => {
+    leave();
+    onClose();
+  };
   return (
-    <form action={action} className="flex flex-col gap-3 p-5">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="flex flex-col gap-3 p-5"
+    >
       <h2 className="text-lg font-semibold">{t.dialogTitle}</h2>
       {state.saved ? (
         <>
           <p role="status">{t.saved}</p>
           <div className="flex items-center justify-between gap-2">
-            <Link href="/bookmarks" onClick={onClose}>
+            <Link href="/bookmarks" replace onNavigate={go}>
               {t.all}
             </Link>
             <Button type="button" onClick={onClose}>
@@ -92,7 +117,7 @@ function BookmarkForm({ place, onClose }: { place: Place; onClose: () => void })
             </p>
           )}
           <div className="flex items-center justify-between gap-2">
-            <Link href="/bookmarks" className="text-sm" onClick={onClose}>
+            <Link href="/bookmarks" replace className="text-sm" onNavigate={go}>
               {t.all}
             </Link>
             <span className="flex gap-2">

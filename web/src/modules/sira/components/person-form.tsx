@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -24,6 +25,7 @@ const EMPTY_RELATION: PersonRelationInput = { other: "", kind: "parent", directi
 export function PersonForm({
   id,
   initial,
+  revision,
   people,
   topics,
   saved,
@@ -31,6 +33,7 @@ export function PersonForm({
 }: {
   id: number | null;
   initial: PersonInput | null;
+  revision?: string;
   people: { slug: string; name: string }[];
   topics: { id: number; name: string }[];
   saved: boolean;
@@ -54,11 +57,21 @@ export function PersonForm({
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      <Editing
+        name={`sira_person:${id ?? "new"}`}
+        revision={revision}
+        payload={payload}
+        state={state}
+        onRestore={({ relations: rows, ...rest }: PersonInput) => {
+          setForm({ ...rest, relations: [] });
+          setRelations(rows.map((r) => ({ ...r, key: nextKey++ })));
+        }}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
 
       <Card>
@@ -87,7 +100,7 @@ export function PersonForm({
             />
           </Field>
           <Field id="nameAr" label={t.nameAr} error={problem("nameAr")}>
-            <Input id="nameAr" dir="rtl" lang="ar" className="ar text-lg" value={form.nameAr} onChange={(e) => set("nameAr", e.target.value)} />
+            <Input id="nameAr" dir="rtl" lang="ar" translate="no" className="ar text-lg" value={form.nameAr} onChange={(e) => set("nameAr", e.target.value)} />
           </Field>
           <Field id="status" label={t.status}>
             <ChoiceSelect
@@ -98,7 +111,7 @@ export function PersonForm({
             />
           </Field>
           <Field id="forms" label={t.forms} hint={t.formsHint}>
-            <Textarea id="forms" dir="rtl" lang="ar" rows={3} className="ar text-lg" value={form.forms} onChange={(e) => set("forms", e.target.value)} />
+            <Textarea id="forms" dir="rtl" lang="ar" translate="no" rows={3} className="ar text-lg" value={form.forms} onChange={(e) => set("forms", e.target.value)} />
           </Field>
           <Field id="topic" label={t.card}>
             <ChoiceSelect id="topic" value={form.topic} none={t.noCard} choices={topics.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => set("topic", v)} />
@@ -167,7 +180,7 @@ export function PersonForm({
                 <Textarea
                   id={`quote-${r.key}`}
                   dir="rtl"
-                  lang="ar"
+                  lang="ar" translate="no"
                   rows={2}
                   className="ar text-lg"
                   value={r.quote}

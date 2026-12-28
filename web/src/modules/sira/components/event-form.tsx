@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -46,6 +47,7 @@ const EMPTY_DATE: EventDateInput = {
 export function EventForm({
   id,
   initial,
+  revision,
   places,
   topics,
   saved,
@@ -53,6 +55,7 @@ export function EventForm({
 }: {
   id: number | null;
   initial: EventInput | null;
+  revision?: string;
   places: { slug: string; name: string }[];
   topics: { id: number; name: string }[];
   saved: boolean;
@@ -74,11 +77,21 @@ export function EventForm({
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      <Editing
+        name={`sira_event:${id ?? "new"}`}
+        revision={revision}
+        payload={payload}
+        state={state}
+        onRestore={({ dates: rows, ...rest }: EventInput) => {
+          setForm({ ...rest, dates: [] });
+          setDates(rows.map((d) => ({ ...d, key: nextKey++ })));
+        }}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
 
       <Card>
@@ -170,7 +183,7 @@ export function EventForm({
                 <Textarea
                   id={`quote-${d.key}`}
                   dir="rtl"
-                  lang="ar"
+                  lang="ar" translate="no"
                   rows={2}
                   className="ar text-lg"
                   value={d.quote}

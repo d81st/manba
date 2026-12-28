@@ -6,6 +6,8 @@ import { StatusBadge } from "@/app/admin/status-badge";
 import { ANSWER_SECTIONS, ANSWER_STATUSES, type AnswerRecord, askPath } from "@/modules/assistant";
 import { listAnswers, publishAnswersAction, refsText, saveAnswerAction } from "@/modules/assistant/server";
 import { requireAdmin } from "@/shared/auth/auth";
+import { FormDraft } from "@/shared/forms/editing";
+import { revisionsOf } from "@/shared/forms/revision.server";
 import { getMessages } from "@/shared/i18n";
 import { Page } from "@/shared/layout/page";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -43,9 +45,11 @@ async function Answers({ searchParams }: Pick<PageProps<"/admin/assistant/answer
   await connection();
   await requireAdmin();
   const params = await searchParams;
+  const revisions = await revisionsOf("assistant_answer"); // before the records, as in the other editors
   const answers = await listAnswers();
   const waiting = answers.filter((a) => a.status === "review").length;
-  const error = typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
+  const saved = params.saved === "1" && !params.error;
+  const error = params.error === "conflict" ? messages.forms.editing.conflictPage : typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
   return (
     <>
       {error && (
@@ -86,20 +90,20 @@ async function Answers({ searchParams }: Pick<PageProps<"/admin/assistant/answer
             </div>
             <details className="mt-2">
               <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
-              <AnswerForm answer={a} />
+              <AnswerForm answer={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>
         ))}
       </ul>
       <section className="mt-6 rounded-xl border bg-card p-4">
         <h2 className="text-lg font-semibold">{t.add}</h2>
-        <AnswerForm />
+        <AnswerForm key={answers.length} saved={saved} refused={Boolean(error)} />
       </section>
     </>
   );
 }
 
-function AnswerForm({ answer }: { answer?: AnswerRecord }) {
+function AnswerForm({ answer, revision, saved, refused }: { answer?: AnswerRecord; revision?: string; saved: boolean; refused: boolean }) {
   const id = (name: string) => `${name}-${answer?.id ?? "new"}`;
   const text = (name: keyof typeof t.fields, value: string, rows?: number) => (
     <div className="space-y-1">
@@ -115,6 +119,7 @@ function AnswerForm({ answer }: { answer?: AnswerRecord }) {
   return (
     <form action={saveAnswerAction} className="mt-3 space-y-3">
       {answer && <input type="hidden" name="id" value={answer.id} />}
+      <FormDraft name={`assistant_answer:${answer?.id ?? "new"}`} revision={revision} saved={saved} refused={refused} />
       {text("question", answer?.question ?? "")}
       {text("questionEn", answer?.questionEn ?? "")}
       {text("slug", answer?.slug ?? "")}

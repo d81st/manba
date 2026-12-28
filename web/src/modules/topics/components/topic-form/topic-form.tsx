@@ -3,6 +3,7 @@
 import { CircleAlert, Trash2 } from "lucide-react";
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { deleteTopicAction, saveTopicAction, type TopicFormState } from "../../server/topic.actions";
 import type { TopicInput } from "../../topic.validation";
@@ -37,6 +38,7 @@ const EMPTY: TopicInput = {
 export function TopicForm({
   id,
   initial,
+  revision,
   sides,
   places,
   termChoices,
@@ -46,6 +48,7 @@ export function TopicForm({
 }: {
   id: number | null;
   initial: TopicInput | null;
+  revision?: string;
   sides: { id: number; title: string }[];
   places: { slug: string; name: string }[];
   termChoices: Choice[];
@@ -94,11 +97,21 @@ export function TopicForm({
         // Submitted by hand: a form `action` makes React reset the form afterwards,
         // and the reset would also reset the selects back to their first values.
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      <Editing
+        name={`topic:${id ?? "new"}`}
+        revision={revision}
+        payload={payload}
+        state={state}
+        onRestore={(data: TopicInput) => {
+          setForm(data);
+          setPositions(withKeys(data.positions));
+        }}
+      />
 
       {state.problems.length > 0 && (
         <Alert variant="destructive">
@@ -137,7 +150,7 @@ export function TopicForm({
         </Alert>
       )}
       {/* The save button stays at the foot of the screen while the form scrolls. */}
-      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-(--keyboard,0px) z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 ps-4 pe-16 py-3 backdrop-blur xl:pe-4">
         <div className="flex items-center gap-3">
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? f.saving : f.save}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { activeLocale, getMessages } from "@/shared/i18n";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Field, NativeSelect } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
@@ -14,11 +15,24 @@ const t = getMessages().debates;
 
 export function ProposeForm() {
   const [state, action, pending] = useActionState<DebateFormState, FormData>(proposeDebateAction, {});
+  // A new answer of the server each time: a posted question leads to its own page.
+  const outcome = useMemo(() => ({ saved: false, code: state.problem }), [state]);
   const [question, setQuestion] = useState("");
   const [partner, setPartner] = useState("");
   const [topic, setTopic] = useState("");
   return (
     <form action={action} className="mt-6 flex max-w-xl flex-col gap-5">
+      <Editing
+        name="debate:new"
+        payload={JSON.stringify({ question, partner, topic })}
+        state={outcome}
+        onRestore={(data: { question: string; partner: string; topic: string }) => {
+          setQuestion(data.question);
+          setPartner(data.partner);
+          setTopic(data.topic);
+        }}
+        own
+      />
       <FormProblem code={state.problem} />
       <Field id="question" label={t.question} hint={t.questionHint}>
         <Textarea

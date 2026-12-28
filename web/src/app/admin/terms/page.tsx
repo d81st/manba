@@ -100,7 +100,7 @@ async function TermsTable({ searchParams }: { searchParams: PageProps<"/admin/te
                     </span>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    <span className="ar text-lg" lang="ar">
+                    <span className="ar text-lg" lang="ar" translate="no">
                       {term.arabic}
                     </span>
                   </TableCell>

@@ -48,7 +48,7 @@ test.describe("«Откуда эта фраза?»", () => {
     await row.getByRole("button", { name: "Сохранить" }).click();
     await expect(page.getByText("Такой фразы нет в русском переводе")).toBeVisible();
     await expect(row).toContainText("Доброе слово и прощение лучше пожертвования");
-    await row.getByText("Изменить", { exact: true }).click();
+    await row.locator("[data-draft]").getByRole("button", { name: "Удалить" }).click();
     await row.getByRole("button", { name: "Сохранить" }).click();
     await expect(page.getByText("Сохранено.")).toBeVisible();
     await row.getByRole("button", { name: "Опубликовать" }).click();

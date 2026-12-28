@@ -46,7 +46,7 @@ function Move({
               <p className="mt-1 text-xs text-muted-foreground">{levels(node.quote)}</p>
               <blockquote
                 className={`${node.address.startsWith("quran.") ? "quran" : "ar"} mt-2 text-xl leading-loose`}
-                lang="ar"
+                lang="ar" translate="no"
                 dir="rtl"
               >
                 {node.quote.text}

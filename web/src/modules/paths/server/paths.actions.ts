@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/shared/auth/auth";
+import { baseRevision } from "@/shared/forms/revision";
 import { checkPathInput } from "../paths.validation";
 import { publishPaths, savePath } from "./paths.commands";
 
@@ -26,7 +27,7 @@ export async function savePathAction(formData: FormData) {
     status: text("status"),
     hard: formData.get("hard") === "on",
   });
-  const failed = problem ?? (await savePath(id, input, session.login)).problem;
+  const failed = problem ?? (await savePath(id, input, session.login, baseRevision(formData))).problem;
   if (failed) redirect(`${PAGE}?error=${failed}`);
   revalidatePath("/", "layout");
   redirect(`${PAGE}?saved=1#${input.slug}`);

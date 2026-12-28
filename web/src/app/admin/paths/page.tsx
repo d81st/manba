@@ -7,6 +7,8 @@ import { ANSWER_STATUSES } from "@/modules/assistant";
 import { pathHref, type PathRecord } from "@/modules/paths";
 import { listPathRecords, publishPathsAction, savePathAction } from "@/modules/paths/server";
 import { requireAdmin } from "@/shared/auth/auth";
+import { FormDraft } from "@/shared/forms/editing";
+import { revisionsOf } from "@/shared/forms/revision.server";
 import { getMessages } from "@/shared/i18n";
 import { Page } from "@/shared/layout/page";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -41,9 +43,11 @@ async function Paths({ searchParams }: Pick<PageProps<"/admin/paths">, "searchPa
   await connection();
   await requireAdmin();
   const params = await searchParams;
+  const revisions = await revisionsOf("path"); // before the records, as in the other editors
   const paths = await listPathRecords();
   const waiting = paths.filter((a) => a.status === "review").length;
-  const error = typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
+  const saved = params.saved === "1" && !params.error;
+  const error = params.error === "conflict" ? messages.forms.editing.conflictPage : typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
   return (
     <>
       {error && (
@@ -85,20 +89,20 @@ async function Paths({ searchParams }: Pick<PageProps<"/admin/paths">, "searchPa
             </div>
             <details className="mt-2">
               <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
-              <PathForm path={a} />
+              <PathForm path={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>
         ))}
       </ul>
       <section className="mt-6 rounded-xl border bg-card p-4">
         <h2 className="text-lg font-semibold">{t.add}</h2>
-        <PathForm />
+        <PathForm key={paths.length} saved={saved} refused={Boolean(error)} />
       </section>
     </>
   );
 }
 
-function PathForm({ path }: { path?: PathRecord }) {
+function PathForm({ path, revision, saved, refused }: { path?: PathRecord; revision?: string; saved: boolean; refused: boolean }) {
   const id = (name: string) => `${name}-${path?.id ?? "new"}`;
   const text = (name: keyof typeof t.fields, value: string, rows?: number) => (
     <div className="space-y-1">
@@ -114,6 +118,7 @@ function PathForm({ path }: { path?: PathRecord }) {
   return (
     <form action={savePathAction} className="mt-3 space-y-3">
       {path && <input type="hidden" name="id" value={path.id} />}
+      <FormDraft name={`path:${path?.id ?? "new"}`} revision={revision} saved={saved} refused={refused} />
       {text("title", path?.title ?? "")}
       {text("titleEn", path?.titleEn ?? "")}
       {text("slug", path?.slug ?? "")}

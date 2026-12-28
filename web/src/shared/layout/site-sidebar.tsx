@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Input } from "@/shared/ui/input";
+import { useBackClose } from "@/shared/ui/use-back-close";
 import { cn } from "@/shared/ui/utils";
 import { activeHref, filterNav, type NavGroup } from "./site-nav";
 
@@ -23,7 +24,8 @@ function NavTree({ groups, labels, onNavigate }: { groups: NavGroup[]; labels: L
     return (
       <Link
         href={href}
-        onClick={onNavigate}
+        onNavigate={onNavigate}
+        replace={Boolean(onNavigate)} // in the menu of a phone: instead of the step the menu added
         aria-current={current ? "page" : undefined}
         className={cn(
           "block rounded-md px-2 py-1.5 text-sm no-underline hover:bg-accent",
@@ -94,6 +96,7 @@ export function MobileMenu({ groups, labels, children }: { groups: NavGroup[]; l
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
+  const leave = useBackClose(open, () => setOpenOn(null));
   useEffect(() => {
     if (!open) return;
     const close = (e: KeyboardEvent) => e.key === "Escape" && setOpenOn(null);
@@ -114,7 +117,7 @@ export function MobileMenu({ groups, labels, children }: { groups: NavGroup[]; l
       {open && (
         <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={labels.sections}>
           <button type="button" aria-label={labels.close} className="absolute inset-0 bg-foreground/30" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 start-0 w-80 max-w-[85vw] overflow-y-auto border-e bg-background p-4 shadow-lg">
+          <div className="absolute top-0 bottom-(--keyboard,0px) start-0 w-80 max-w-[85vw] overflow-y-auto border-e bg-background p-4 shadow-lg">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-medium">{labels.sections}</span>
               <button
@@ -126,7 +129,14 @@ export function MobileMenu({ groups, labels, children }: { groups: NavGroup[]; l
                 <X className="size-5" />
               </button>
             </div>
-            <NavTree groups={groups} labels={labels} onNavigate={() => setOpen(false)} />
+            <NavTree
+              groups={groups}
+              labels={labels}
+              onNavigate={() => {
+                leave();
+                setOpen(false);
+              }}
+            />
             {children && <div className="mt-6 flex flex-wrap items-center gap-3 border-t pt-4">{children}</div>}
           </div>
         </div>

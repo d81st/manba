@@ -12,7 +12,6 @@ export type {
   MainPassage,
   PublicPosition,
   PublicTopic,
-  SaveResult,
   Side,
   TopicAyah,
   TopicForEdit,

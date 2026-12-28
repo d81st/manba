@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
+import { FormDraft } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import type { TopicChecklistState } from "../server/topic.actions";
 
@@ -10,13 +11,17 @@ type Labels = { title: string; hint: string; save: string; saved: string; failed
 // Prophet's life a topic is about, the places it names. Each box sends "item".
 export function TopicChecklistForm({
   id,
+  draftName,
   linked,
+  revision,
   items,
   action: save,
   t,
 }: {
   id: string;
+  draftName: string;
   linked: number[];
+  revision: string;
   items: { id: number; title: string; status: string }[];
   action: (prev: TopicChecklistState, formData: FormData) => Promise<TopicChecklistState>;
   t: Labels;
@@ -31,7 +36,15 @@ export function TopicChecklistForm({
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t.empty}</p>
       ) : (
-        <form action={action} className="space-y-3 rounded-xl border bg-card p-4">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+            startTransition(() => action(data));
+          }}
+          className="space-y-3 rounded-xl border bg-card p-4"
+        >
+          <FormDraft name={draftName} revision={state.revision ?? revision} saved={state.saved && state} refused={Boolean(state.conflict || state.problems?.length)} conflict={state.conflict} />
           <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <li key={item.id}>

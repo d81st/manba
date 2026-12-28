@@ -13,7 +13,7 @@ export function PlaceSection({ place: { place, events } }: { place: TopicPlace }
       <SectionHeading>{t.place}</SectionHeading>
       <p>
         {place.name}{" "}
-        <span className="ar text-lg" lang="ar" dir="rtl">
+        <span className="ar text-lg" lang="ar" translate="no" dir="rtl">
           {place.nameAr}
         </span>
         {place.lat !== null && (

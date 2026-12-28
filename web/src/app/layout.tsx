@@ -5,6 +5,8 @@ import { BookmarkButton, ReadingTracker } from "@/modules/bookmarks";
 import { ReportButton } from "@/modules/reports";
 import { getMessages } from "@/shared/i18n";
 import { LOCALE_COOKIE } from "@/shared/i18n/locale";
+import { KeyboardInset } from "@/shared/layout/keyboard-inset";
+import { translatorGuard } from "@/shared/layout/translator-guard";
 import { requestLocale } from "@/shared/i18n/locale-reader.server";
 import { DocumentLang } from "@/shared/layout/document-lang";
 import { QuoteHighlight } from "@/shared/content/quote-highlight";
@@ -30,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" dir="ltr" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: localeBoot }} />
+        <script dangerouslySetInnerHTML={{ __html: localeBoot + translatorGuard }} />
         {/* The shell stays language-neutral. The page itself waits for the
             language cookie, so the words are the ones of this request. */}
         <Suspense fallback={null}>
@@ -46,6 +48,7 @@ async function Localized({ children }: { children: ReactNode }) {
   return (
     <div lang={locale} data-locale={locale}>
       <DocumentLang locale={locale} />
+      <KeyboardInset />
       {children}
       <Suspense fallback={null}>
         <BookmarkButton />

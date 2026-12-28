@@ -1,10 +1,11 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf } from "@/shared/forms/revision.server";
 import type { PathInput } from "../paths.validation";
 
 // ============ Admin: the paths (migration 123) ============
 
-export async function savePath(id: number | null, input: PathInput, actor: string): Promise<{ problem?: string }> {
+export async function savePath(id: number | null, input: PathInput, actor: string, base: string | null = null): Promise<{ problem?: string }> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
@@ -12,6 +13,7 @@ export async function savePath(id: number | null, input: PathInput, actor: strin
       await client.query("ROLLBACK");
       return { problem };
     };
+    if (await conflictOf(client, "path", id, base)) return await undo("conflict");
     const taken = await client.query("SELECT 1 FROM paths WHERE slug = $1 AND id IS DISTINCT FROM $2", [input.slug, id]);
     if (taken.rowCount) return await undo("slugTaken");
     // The addresses must be in the library: a step never points at nothing.

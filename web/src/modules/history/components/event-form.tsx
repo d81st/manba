@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -36,12 +37,14 @@ const EMPTY_DATE: HistoryDateInput = {
 export function HistoryEventForm({
   id,
   initial,
+  revision,
   topics,
   saved,
   messages,
 }: {
   id: number | null;
   initial: HistoryEventInput | null;
+  revision?: string;
   topics: { id: number; name: string }[];
   saved: boolean;
   messages: Messages;
@@ -67,11 +70,21 @@ export function HistoryEventForm({
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      <Editing
+        name={`history_event:${id ?? "new"}`}
+        revision={revision}
+        payload={payload}
+        state={state}
+        onRestore={({ dates: rows, ...rest }: HistoryEventInput) => {
+          setForm({ ...rest, dates: [] });
+          setDates(rows.map((d) => ({ ...d, key: nextKey++ })));
+        }}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
 
       <Card>
@@ -151,7 +164,7 @@ export function HistoryEventForm({
                 <Textarea
                   id={`quote-${d.key}`}
                   dir="rtl"
-                  lang="ar"
+                  lang="ar" translate="no"
                   rows={2}
                   className="ar text-lg"
                   value={d.quote}

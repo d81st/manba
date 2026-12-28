@@ -1,7 +1,8 @@
 import "server-only";
 import type pg from "pg";
 import { db } from "@/shared/db";
-import type { SaveResult } from "../topic.types";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { TopicInput } from "../topic.validation";
 import { getTopicForEdit } from "./topic.queries";
 import { LOCALE, type RefRole } from "./topic.sql";
@@ -40,10 +41,16 @@ export async function saveTopic(
   id: number | null,
   input: TopicInput,
   actor: string,
-): Promise<SaveResult> {
+  base: string | null = null,
+): Promise<SaveOutcome> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "topic", id, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const problems: InputProblem[] = [];
 
     const before = id ? await getTopicForEdit(id) : null;
@@ -248,8 +255,9 @@ export async function saveTopic(
         actor,
       ],
     );
+    const revision = await revisionIn(client, "topic", topicId!);
     await client.query("COMMIT");
-    return { id: topicId, problems: [] };
+    return { id: topicId!, problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -313,17 +321,23 @@ export async function saveTopicEvents(
   topicId: number,
   eventIds: number[],
   actor: string,
-): Promise<boolean> {
+  base: string | null = null,
+): Promise<SaveOutcome | null> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "topic_sira_events", topicId, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const topic = await client.query(
       "SELECT 1 FROM topics WHERE id = $1 FOR UPDATE",
       [topicId],
     );
     if (!topic.rowCount) {
       await client.query("ROLLBACK");
-      return false;
+      return null;
     }
     const before = await client.query<{ id: number }>(
       "SELECT event_id::int AS id FROM topic_sira_events WHERE topic_id = $1 ORDER BY event_id",
@@ -347,8 +361,9 @@ export async function saveTopicEvents(
         actor,
       ],
     );
+    const revision = await revisionIn(client, "topic_sira_events", topicId);
     await client.query("COMMIT");
-    return true;
+    return { problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -362,17 +377,23 @@ export async function saveTopicPlaces(
   topicId: number,
   placeIds: number[],
   actor: string,
-): Promise<boolean> {
+  base: string | null = null,
+): Promise<SaveOutcome | null> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "topic_places", topicId, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const topic = await client.query(
       "SELECT 1 FROM topics WHERE id = $1 FOR UPDATE",
       [topicId],
     );
     if (!topic.rowCount) {
       await client.query("ROLLBACK");
-      return false;
+      return null;
     }
     const before = await client.query<{ id: number }>(
       "SELECT place_id::int AS id FROM topic_places WHERE topic_id = $1 ORDER BY place_id",
@@ -395,8 +416,9 @@ export async function saveTopicPlaces(
         actor,
       ],
     );
+    const revision = await revisionIn(client, "topic_places", topicId);
     await client.query("COMMIT");
-    return true;
+    return { problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

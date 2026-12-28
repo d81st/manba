@@ -125,7 +125,7 @@ export function PeopleGraph({
         ) : (
           <>
             <h2 className="font-semibold">{person.name}</h2>
-            <p className="ar text-lg" lang="ar" dir="rtl">
+            <p className="ar text-lg" lang="ar" translate="no" dir="rtl">
               {person.nameAr}
             </p>
             {person.card && (
@@ -151,7 +151,7 @@ export function PeopleGraph({
                         {kindLabel(r)}: {other?.name}
                       </button>
                       {r.draft && <span className="ms-1 text-xs text-muted-foreground">({t.draft})</span>}
-                      <p className="ar mt-1 text-base leading-relaxed" lang="ar" dir="rtl">
+                      <p className="ar mt-1 text-base leading-relaxed" lang="ar" translate="no" dir="rtl">
                         {r.quote}
                       </p>
                       <p className="text-xs text-muted-foreground">

@@ -1,19 +1,21 @@
 import "server-only";
 import type pg from "pg";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import { formatRefs } from "@/shared/addresses/refs";
 import type { InputProblem } from "@/shared/forms/input";
 import type { CheckedQuestion } from "../quiz.validation";
 import { LOCALE } from "./quiz.sql";
 import { getQuestionForEdit } from "./quiz.queries";
 
-type Saved = { id?: number; problems: InputProblem[] };
+type Saved = SaveOutcome;
 
-export async function saveQuestion(id: number | null, input: CheckedQuestion, actor: string): Promise<Saved> {
+export async function saveQuestion(id: number | null, input: CheckedQuestion, actor: string, base: string | null = null): Promise<Saved> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
-    const result = await save(client, id, input, actor);
+    const result = await save(client, id, input, actor, base);
     await client.query(result.problems.length ? "ROLLBACK" : "COMMIT");
     return result;
   } catch (error) {
@@ -24,7 +26,9 @@ export async function saveQuestion(id: number | null, input: CheckedQuestion, ac
   }
 }
 
-async function save(client: pg.PoolClient, id: number | null, input: CheckedQuestion, actor: string): Promise<Saved> {
+async function save(client: pg.PoolClient, id: number | null, input: CheckedQuestion, actor: string, base: string | null): Promise<Saved> {
+  const conflict = await conflictOf(client, "quiz_question", id, base);
+  if (conflict) return { problems: [], conflict };
   const problems: InputProblem[] = [];
   if (input.addresses.length) {
     const { rows } = await client.query<{ address: string }>(
@@ -87,5 +91,5 @@ async function save(client: pg.PoolClient, id: number | null, input: CheckedQues
      VALUES ('quiz_question', $1, $2, $3, $4, $5, $6)`,
     [String(questionId), id ? "updated" : "created", before ? JSON.stringify(before) : null, JSON.stringify(after), reason, actor],
   );
-  return { id: questionId!, problems: [] };
+  return { id: questionId!, problems: [], revision: await revisionIn(client, "quiz_question", questionId!) };
 }

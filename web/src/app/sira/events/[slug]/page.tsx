@@ -57,7 +57,7 @@ async function Event({ params, searchParams }: Pick<PageProps<"/sira/events/[slu
         <dd>
           {place ? (
             <Link href={`/sira/map${suffix}#${place.slug}`}>
-              {place.name} <span className="ar" lang="ar" dir="rtl">{place.nameAr}</span>
+              {place.name} <span className="ar" lang="ar" translate="no" dir="rtl">{place.nameAr}</span>
             </Link>
           ) : (
             <span className="text-muted-foreground">{t.event.noPlace}</span>
@@ -105,7 +105,7 @@ async function Event({ params, searchParams }: Pick<PageProps<"/sira/events/[slu
                 {d.holder && <span className="text-muted-foreground">· {d.holder}</span>}
                 {d.variant && <Badge variant="outline">{t.variant}</Badge>}
               </div>
-              <p className="ar mt-2 text-xl leading-loose" lang="ar" dir="rtl">
+              <p className="ar mt-2 text-xl leading-loose" lang="ar" translate="no" dir="rtl">
                 {d.quote}
               </p>
               <p className="mt-2 text-sm">

@@ -5,6 +5,7 @@ import { requireSession } from "@/shared/auth/auth";
 import { isDatabaseConfigured } from "@/shared/db";
 import { activeLocale, getMessages } from "@/shared/i18n";
 import { Badge } from "@/shared/ui/badge";
+import { DraftSent } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { canSee, isParticipant, uncheckedIds } from "../debate.rules";
 import {
@@ -53,6 +54,7 @@ export async function DebateView({ id }: { id: number }) {
 
   return (
     <>
+      {mine && <DraftSent name="debate:new" own />}
       <nav className="mt-6 text-sm">
         <Link href="/debates">← {t.back}</Link>
       </nav>

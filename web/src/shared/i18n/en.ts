@@ -82,6 +82,18 @@ export const en: Messages = {
     showPassword: "Show the password",
     readMore: "Read more",
     readLess: "Show less",
+    editing: {
+      draft: "There is an unsaved edit of {when}. Bring it back?",
+      draftStale: "The record on the site has changed since: compare first.",
+      take: "Bring the edit back",
+      drop: "Delete it",
+      conflict: "While you were editing, {who} saved this record, {when}. Your edit was not written, so as not to erase theirs.",
+      conflictHint: "Your text is still here. Open the fresh record, compare, and decide what to keep.",
+      conflictPage: "While you were editing, someone else saved this record. Your edit was not written: the fresh record is below, and a button in its form brings your text back.",
+      someone: "someone else",
+      fresh: "Open the fresh record",
+      over: "Save mine instead",
+    },
   },
   nav: {
     signOut: "Sign out",

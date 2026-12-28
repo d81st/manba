@@ -144,7 +144,7 @@ async function Periods() {
                         </span>
                         <span
                           className="ar flex-1 text-lg text-foreground"
-                          lang="ar"
+                          lang="ar" translate="no"
                           dir="rtl"
                         >
                           {section.title}

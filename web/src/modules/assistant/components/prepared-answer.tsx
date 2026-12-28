@@ -142,7 +142,7 @@ function Text({ hit, quran }: { hit: SourceHit; quran: boolean }) {
   const translated = Boolean(hit.translation || hit.hadithTranslation);
   return (
     <div className="space-y-2">
-      <p className={cn("ar leading-loose", (translated ? !quran : hit.text.length > LONG) && "line-clamp-6", quran ? "quran text-xl" : "text-lg")} lang="ar" dir="rtl">
+      <p className={cn("ar leading-loose", (translated ? !quran : hit.text.length > LONG) && "line-clamp-6", quran ? "quran text-xl" : "text-lg")} lang="ar" translate="no" dir="rtl">
         {hit.text}
       </p>
       {hit.translation && (

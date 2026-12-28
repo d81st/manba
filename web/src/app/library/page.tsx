@@ -32,7 +32,7 @@ export default function LibraryPage() {
           <span className="block font-display text-2xl font-semibold">{t.quran}</span>
           <span className="text-sm opacity-85">{t.quranHint}</span>
         </span>
-        <span aria-hidden className="quran hidden text-5xl leading-none sm:block" lang="ar">
+        <span aria-hidden className="quran hidden text-5xl leading-none sm:block" lang="ar" translate="no">
           القرآن
         </span>
       </Link>

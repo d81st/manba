@@ -125,7 +125,7 @@ async function Results({
                 {book.category === "tafsir" ? (hit.section === 0 ? t.introduction : `${t.surah} ${hit.section}`) : `${t.section} ${hit.section}`}
               </span>
             </span>
-            <div className="flex-1" lang="ar" dir="rtl">
+            <div className="flex-1" lang="ar" translate="no" dir="rtl">
               <p className="ar mb-1 text-sm text-muted-foreground">{hit.sectionTitle}</p>
               <p className="ar text-[1.3rem] leading-[2.1]">
                 {highlight(hit.text, words, diacritics).map((piece, i) =>

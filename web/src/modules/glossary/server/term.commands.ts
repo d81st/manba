@@ -1,9 +1,10 @@
 import "server-only";
 import type pg from "pg";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { InputProblem } from "@/shared/forms/input";
 import { formatRefs, parseRefs } from "@/shared/addresses/refs";
-import type { SaveResult } from "../term.types";
 import type { TermInput } from "../term.validation";
 import { getTermForEdit } from "./term.queries";
 import { INVERSE, LOCALE } from "./term.sql";
@@ -23,10 +24,15 @@ async function missingAddresses(client: pg.PoolClient, addresses: string[]) {
 }
 
 // Creates (id = null) or updates a term in one transaction, with a journal entry.
-export async function saveTerm(id: number | null, input: TermInput, actor: string): Promise<SaveResult> {
+export async function saveTerm(id: number | null, input: TermInput, actor: string, base: string | null = null): Promise<SaveOutcome> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "term", id, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const problems: InputProblem[] = [];
 
     const before = id ? await getTermForEdit(id) : null;
@@ -130,8 +136,9 @@ export async function saveTerm(id: number | null, input: TermInput, actor: strin
         actor,
       ],
     );
+    const revision = await revisionIn(client, "term", termId!);
     await client.query("COMMIT");
-    return { id: termId, problems: [] };
+    return { id: termId!, problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

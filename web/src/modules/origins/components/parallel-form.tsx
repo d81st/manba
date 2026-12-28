@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -34,7 +35,7 @@ const EMPTY: ParallelInput = {
   reason: "",
 };
 
-export function ParallelForm({ id, initial, saved, messages }: { id: number | null; initial: ParallelInput | null; saved: boolean; messages: Messages }) {
+export function ParallelForm({ id, initial, revision, saved, messages }: { id: number | null; initial: ParallelInput | null; revision?: string; saved: boolean; messages: Messages }) {
   const t = messages.admin.origins;
   const o = messages.origins;
   const [form, setForm] = useState<ParallelInput>(initial ?? EMPTY);
@@ -62,11 +63,18 @@ export function ParallelForm({ id, initial, saved, messages }: { id: number | nu
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={JSON.stringify(form)} />
+      <Editing
+        name={`parallel:${id ?? "new"}`}
+        revision={revision}
+        payload={JSON.stringify(form)}
+        state={state}
+        onRestore={(data: ParallelInput) => setForm(data)}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
       <Card>
         <CardHeader>

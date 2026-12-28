@@ -7,6 +7,8 @@ import { ANSWER_SECTIONS, ANSWER_STATUSES } from "@/modules/assistant";
 import { claimPath, type ClaimRecord, VERDICTS } from "@/modules/claims";
 import { claimRefsText, listClaimRecords, publishClaimsAction, saveClaimAction } from "@/modules/claims/server";
 import { requireAdmin } from "@/shared/auth/auth";
+import { FormDraft } from "@/shared/forms/editing";
+import { revisionsOf } from "@/shared/forms/revision.server";
 import { getMessages } from "@/shared/i18n";
 import { Page } from "@/shared/layout/page";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -41,9 +43,11 @@ async function Claims({ searchParams }: Pick<PageProps<"/admin/claims">, "search
   await connection();
   await requireAdmin();
   const params = await searchParams;
+  const revisions = await revisionsOf("claim"); // before the records, as in the other editors
   const claims = await listClaimRecords();
   const waiting = claims.filter((a) => a.status === "review").length;
-  const error = typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
+  const saved = params.saved === "1" && !params.error;
+  const error = params.error === "conflict" ? messages.forms.editing.conflictPage : typeof params.error === "string" ? ((t.errors as Record<string, string>)[params.error] ?? t.errors.invalid) : null;
   return (
     <>
       {error && (
@@ -85,20 +89,20 @@ async function Claims({ searchParams }: Pick<PageProps<"/admin/claims">, "search
             </div>
             <details className="mt-2">
               <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
-              <ClaimForm claim={a} />
+              <ClaimForm claim={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>
         ))}
       </ul>
       <section className="mt-6 rounded-xl border bg-card p-4">
         <h2 className="text-lg font-semibold">{t.add}</h2>
-        <ClaimForm />
+        <ClaimForm key={claims.length} saved={saved} refused={Boolean(error)} />
       </section>
     </>
   );
 }
 
-function ClaimForm({ claim }: { claim?: ClaimRecord }) {
+function ClaimForm({ claim, revision, saved, refused }: { claim?: ClaimRecord; revision?: string; saved: boolean; refused: boolean }) {
   const id = (name: string) => `${name}-${claim?.id ?? "new"}`;
   const text = (name: keyof typeof t.fields, value: string, rows?: number) => (
     <div className="space-y-1">
@@ -114,6 +118,7 @@ function ClaimForm({ claim }: { claim?: ClaimRecord }) {
   return (
     <form action={saveClaimAction} className="mt-3 space-y-3">
       {claim && <input type="hidden" name="id" value={claim.id} />}
+      <FormDraft name={`claim:${claim?.id ?? "new"}`} revision={revision} saved={saved} refused={refused} />
       {text("claim", claim?.claim ?? "")}
       {text("claimEn", claim?.claimEn ?? "")}
       {text("slug", claim?.slug ?? "")}

@@ -103,7 +103,7 @@ function ArabicRuns({ text }: { text: string }) {
   for (const m of text.matchAll(ARABIC_RUN)) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     parts.push(
-      <bdi key={m.index} dir="rtl" lang="ar" className="ar">
+      <bdi key={m.index} dir="rtl" lang="ar" translate="no" className="ar">
         {m[0]}
       </bdi>,
     );

@@ -16,7 +16,7 @@ const PREVIEW = 260;
 
 function Paragraphs({ text }: { text: string }) {
   return (
-    <div lang="ar" dir="rtl">
+    <div lang="ar" translate="no" dir="rtl">
       {text.split(/\n\s*\n/).map((paragraph, j) => (
         <p key={j} className="ar text-lg leading-[2.1]">
           <VerseLine text={paragraph} />
@@ -53,7 +53,7 @@ export function HadithRefList({
                 {item.text.length > LONG ? (
                   <details className="group">
                     <summary className="cursor-pointer list-none">
-                      <span className="ar block text-lg leading-[2.1] group-open:hidden" lang="ar" dir="rtl">
+                      <span className="ar block text-lg leading-[2.1] group-open:hidden" lang="ar" translate="no" dir="rtl">
                         {item.text.slice(0, PREVIEW).replace(/\s+\S*$/, "")} …
                       </span>
                       <span className="text-sm text-primary group-open:hidden">{t.showWhole}</span>

@@ -71,7 +71,7 @@ async function CollectionBooks({ params }: { params: PageProps<"/hadith/[work]">
                 {book.number === 0 ? "" : book.number}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="ar text-lg leading-[2.4]" lang="ar" dir="rtl">
+                <span className="ar text-lg leading-[2.4]" lang="ar" translate="no" dir="rtl">
                   {book.title}
                 </span>
                 <span className="text-xs tabular-nums text-muted-foreground">

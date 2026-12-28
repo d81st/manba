@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -14,7 +15,7 @@ import { FormNotes, messageOf } from "@/shared/forms/form-kit";
 
 const EMPTY: VideoInput = { url: "", title: "", channel: "", language: "", note: "", refs: "", topics: "", status: "draft" };
 
-export function VideoForm({ id, initial, saved, messages }: { id: number | null; initial: VideoInput | null; saved: boolean; messages: Messages }) {
+export function VideoForm({ id, initial, revision, saved, messages }: { id: number | null; initial: VideoInput | null; revision?: string; saved: boolean; messages: Messages }) {
   const t = messages.admin.videos;
   const [form, setForm] = useState<VideoInput>(initial ?? EMPTY);
   const [state, action, pending] = useActionState<VideoFormState, FormData>(saveVideoAction.bind(null, id), { problems: [], saved });
@@ -26,11 +27,18 @@ export function VideoForm({ id, initial, saved, messages }: { id: number | null;
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={JSON.stringify(form)} />
+      <Editing
+        name={`video:${id ?? "new"}`}
+        revision={revision}
+        payload={JSON.stringify(form)}
+        state={state}
+        onRestore={(data: VideoInput) => setForm(data)}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
       <Card>
         <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">

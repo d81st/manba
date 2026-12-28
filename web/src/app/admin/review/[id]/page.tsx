@@ -244,7 +244,7 @@ function Entry({
                 key={q.quote}
                 className="flex flex-wrap items-baseline gap-x-2"
               >
-                <span lang="ar" dir="rtl" className="quran text-base">
+                <span lang="ar" translate="no" dir="rtl" className="quran text-base">
                   {q.quote}
                 </span>
                 {q.translation && <span>«{q.translation.text}»</span>}
@@ -273,6 +273,7 @@ function Entry({
       )}
       <ReviewItemForm
         id={`item-${index}`}
+        draftName={`topic_review:${topicId}:${entry.key}`}
         checked={entry.state === "checked"}
         note={entry.check?.note ?? ""}
         action={saveReviewCheckAction.bind(null, topicId, entry.key)}

@@ -5,9 +5,9 @@ import { requireAdmin } from "@/shared/auth/auth";
 import { TOPICS_TAG } from "../topic.constants";
 import { checkSideInput } from "../topic.validation";
 import { saveSide } from "./side.commands";
-import type { InputProblem } from "@/shared/forms/input";
+import { baseRevision, editState, type EditState } from "@/shared/forms/revision";
 
-export type SideFormState = { problems: InputProblem[]; saved?: boolean };
+export type SideFormState = EditState;
 
 export async function saveSideAction(id: number | null, _prev: SideFormState, formData: FormData): Promise<SideFormState> {
   const session = await requireAdmin();
@@ -17,9 +17,9 @@ export async function saveSideAction(id: number | null, _prev: SideFormState, fo
     position: formData.get("position"),
   });
   if (!input) return { problems };
-  const saveProblems = await saveSide(id, input, session.login);
-  if (saveProblems.length) return { problems: saveProblems };
+  const saved = await saveSide(id, input, session.login, baseRevision(formData));
+  if (saved.conflict || saved.problems.length) return editState(saved);
   // Side names appear on published topic pages.
   updateTag(TOPICS_TAG);
-  return { problems: [], saved: true };
+  return editState(saved);
 }

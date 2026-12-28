@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -35,6 +36,7 @@ const EMPTY: QuestionInput = {
 export function QuestionForm({
   id,
   initial,
+  revision,
   topics,
   terms,
   saved,
@@ -42,6 +44,7 @@ export function QuestionForm({
 }: {
   id: number | null;
   initial: QuestionInput | null;
+  revision?: string;
   topics: { id: number; name: string }[];
   terms: { id: number; name: string }[];
   saved: boolean;
@@ -65,11 +68,21 @@ export function QuestionForm({
       className="mt-6 space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      <Editing
+        name={`quiz_question:${id ?? "new"}`}
+        revision={revision}
+        payload={payload}
+        state={state}
+        onRestore={(data: QuestionInput) => {
+          setForm(data);
+          setOptions(data.options.map((o) => ({ ...o, key: nextKey++ })));
+        }}
+      />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
 
       <Card>

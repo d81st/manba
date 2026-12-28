@@ -7,9 +7,9 @@ import { TOPICS_TAG } from "../topic.constants";
 import { checkTopicInput } from "../topic.validation";
 import { deleteDraftTopic, saveTopic, saveTopicEvents, saveTopicPlaces } from "./topic.commands";
 import { SIRA_TAG } from "@/modules/sira";
-import type { InputProblem } from "@/shared/forms/input";
+import { baseRevision, editState, type EditState } from "@/shared/forms/revision";
 
-export type TopicFormState = { problems: InputProblem[]; saved?: boolean };
+export type TopicFormState = EditState;
 
 // The form sends its fields as one JSON value; everything is checked here again.
 export async function saveTopicAction(
@@ -27,13 +27,13 @@ export async function saveTopicAction(
   const { input, problems } = checkTopicInput(raw);
   if (!input || problems.length) return { problems };
 
-  const result = await saveTopic(id, input, session.login);
-  if (result.problems.length) return { problems: result.problems };
+  const result = await saveTopic(id, input, session.login, baseRevision(formData));
+  if (result.conflict || result.problems.length) return editState(result);
   updateTag(TOPICS_TAG);
   // The timeline of the sira counts the published topics of each event.
   updateTag(SIRA_TAG);
   if (!id) redirect(`/admin/topics/${result.id}?saved=1`);
-  return { problems: [], saved: true };
+  return editState(result);
 }
 
 export async function deleteTopicAction(id: number): Promise<{ ok: boolean }> {
@@ -44,7 +44,7 @@ export async function deleteTopicAction(id: number): Promise<{ ok: boolean }> {
   redirect("/admin/topics");
 }
 
-export type TopicChecklistState = { saved?: boolean; failed?: boolean };
+export type TopicChecklistState = Partial<EditState> & { failed?: boolean };
 export type TopicEventsState = TopicChecklistState;
 
 // The events of the Prophet's life a topic is about: the ticked boxes "event".
@@ -54,11 +54,12 @@ export async function saveTopicEventsAction(topicId: number, _prev: TopicEventsS
     .getAll("item")
     .map((v) => Number(v))
     .filter((n) => Number.isInteger(n) && n > 0);
-  const ok = await saveTopicEvents(topicId, [...new Set(ids)], session.login);
-  if (!ok) return { failed: true };
+  const result = await saveTopicEvents(topicId, [...new Set(ids)], session.login, baseRevision(formData));
+  if (!result) return { failed: true };
+  if (result.conflict) return editState(result);
   updateTag(TOPICS_TAG);
   updateTag(SIRA_TAG);
-  return { saved: true };
+  return editState(result);
 }
 
 // The places a topic names: the ticked boxes "item".
@@ -68,8 +69,9 @@ export async function saveTopicPlacesAction(topicId: number, _prev: TopicCheckli
     .getAll("item")
     .map((v) => Number(v))
     .filter((n) => Number.isInteger(n) && n > 0);
-  const ok = await saveTopicPlaces(topicId, [...new Set(ids)], session.login);
-  if (!ok) return { failed: true };
+  const result = await saveTopicPlaces(topicId, [...new Set(ids)], session.login, baseRevision(formData));
+  if (!result) return { failed: true };
+  if (result.conflict) return editState(result);
   updateTag(TOPICS_TAG);
-  return { saved: true };
+  return editState(result);
 }

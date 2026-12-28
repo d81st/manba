@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf } from "@/shared/forms/revision.server";
 import { StatusBadge } from "../../status-badge";
 import { getTermForEdit, listTermChoices } from "@/modules/glossary/server";
 import { TermForm } from "@/modules/glossary";
@@ -41,6 +42,8 @@ async function EditTerm({
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const revision = await revisionOf("term", Number(raw));
   const term = await getTermForEdit(Number(raw));
   if (!term) notFound();
   const choices = await listTermChoices();
@@ -51,7 +54,7 @@ async function EditTerm({
     <>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{term.translation}</h1>
-        <span className="ar text-2xl" lang="ar">
+        <span className="ar text-2xl" lang="ar" translate="no">
           {term.arabic}
         </span>
         <StatusBadge status={term.status} />
@@ -66,6 +69,7 @@ async function EditTerm({
         key={`${id}-${term.status}`}
         id={id}
         initial={initial}
+        revision={revision}
         choices={choices}
         relatedNames={relatedNames}
         saved={saved}

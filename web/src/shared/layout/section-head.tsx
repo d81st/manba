@@ -37,7 +37,7 @@ export function SectionHead({
           <span
             aria-hidden={word ? undefined : true}
             className={cn("quran text-(--tint)", word ? "text-4xl leading-loose text-balance" : "hidden text-5xl leading-none select-none sm:block")}
-            lang="ar"
+            lang="ar" translate="no"
             dir="rtl"
           >
             {word ?? look.word}

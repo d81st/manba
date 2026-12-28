@@ -43,7 +43,7 @@ export function ClaimAnswer({ claim, guess }: { claim: Claim; guess: Verdict | n
         {claim.searched && (
           <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
             {t.searched}:{" "}
-            <span className="ar text-lg text-foreground" lang="ar">
+            <span className="ar text-lg text-foreground" lang="ar" translate="no">
               {claim.searched}
             </span>
             . {t.searchedHint}

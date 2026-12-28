@@ -1,13 +1,20 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { InputProblem } from "@/shared/forms/input";
 import type { CheckedFinding } from "../finding.validation";
 import { getFinding } from "./finding.queries";
 
-export async function saveFinding(id: number | null, input: CheckedFinding, actor: string): Promise<{ id?: number; problems: InputProblem[] }> {
+export async function saveFinding(id: number | null, input: CheckedFinding, actor: string, base: string | null = null): Promise<SaveOutcome> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "finding", id, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const problems: InputProblem[] = [];
     if (input.foundAddress) {
       const known = await client.query("SELECT 1 FROM addresses WHERE address = $1::extensions.ltree", [input.foundAddress]);
@@ -56,8 +63,9 @@ export async function saveFinding(id: number | null, input: CheckedFinding, acto
        VALUES ('finding', $1, $2, $3, $4, $5, $6)`,
       [String(findingId), id ? "updated" : "created", before ? JSON.stringify(before) : null, JSON.stringify(after), reason, actor],
     );
+    const revision = await revisionIn(client, "finding", findingId!);
     await client.query("COMMIT");
-    return { id: findingId!, problems: [] };
+    return { id: findingId!, problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

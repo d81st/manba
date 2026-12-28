@@ -6,9 +6,9 @@ import { requireAdmin } from "@/shared/auth/auth";
 import { HISTORY_TAG } from "../history.constants";
 import { saveHistoryEvent } from "./history.commands";
 import { checkHistoryEventInput } from "../history.validation";
-import type { InputProblem } from "@/shared/forms/input";
+import { baseRevision, editState, type EditState } from "@/shared/forms/revision";
 
-export type HistoryFormState = { problems: InputProblem[]; saved?: boolean };
+export type HistoryFormState = EditState;
 
 // The form sends its fields as one JSON value; everything is checked here again.
 export async function saveHistoryAction(id: number | null, _prev: HistoryFormState, formData: FormData): Promise<HistoryFormState> {
@@ -19,9 +19,9 @@ export async function saveHistoryAction(id: number | null, _prev: HistoryFormSta
   } catch {}
   const { input, problems } = checkHistoryEventInput(raw);
   if (!input) return { problems };
-  const saved = await saveHistoryEvent(id, input, session.login);
-  if (saved.problems.length) return { problems: saved.problems };
+  const saved = await saveHistoryEvent(id, input, session.login, baseRevision(formData));
+  if (saved.conflict || saved.problems.length) return editState(saved);
   updateTag(HISTORY_TAG);
   if (!id) redirect(`/admin/history/${saved.id}?saved=1`);
-  return { problems: [], saved: true };
+  return editState(saved);
 }

@@ -2,7 +2,6 @@ import type { QuoteRow } from "@/modules/translations";
 import type { ListedAyah } from "@/modules/quran";
 import type { TopicInput } from "./topic.validation";
 import type { Passage } from "./topic.passages";
-import type { InputProblem } from "@/shared/forms/input";
 import type { SiraEvent, SiraPlace } from "@/modules/sira";
 import type { HadithRef } from "@/modules/hadith";
 
@@ -30,7 +29,6 @@ export type TopicSummary = {
 
 export type TopicForEdit = TopicInput & { id: number };
 
-export type SaveResult = { id?: number; problems: InputProblem[] };
 
 // ---- The public topic page ----
 

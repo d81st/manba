@@ -109,7 +109,7 @@ async function Results({ parsed }: { parsed: ReturnType<typeof parseQuery> }) {
               <span className="block">{hit.suraName}</span>
             </Link>
             <div className="flex flex-1 flex-col gap-2">
-              <p className="quran text-[1.55rem] leading-[2.3] sm:text-[1.75rem]" lang="ar" dir="rtl">
+              <p className="quran text-[1.55rem] leading-[2.3] sm:text-[1.75rem]" lang="ar" translate="no" dir="rtl">
                 {highlight(hit.text, words, diacritics, hit.alt).map((piece, i) =>
                   piece.match ? (
                     <mark key={i} className="rounded bg-highlight text-inherit">

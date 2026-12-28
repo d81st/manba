@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
+import { FormDraft } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/field";
 import { Textarea } from "@/shared/ui/textarea";
@@ -20,12 +21,14 @@ type Labels = {
 // sends what to do: mark as checked, take the mark off, or save the remark alone.
 export function ReviewItemForm({
   id,
+  draftName,
   checked,
   note,
   action: save,
   t,
 }: {
   id: string;
+  draftName: string;
   checked: boolean;
   note: string;
   action: (prev: ReviewCheckState, formData: FormData) => Promise<ReviewCheckState>;
@@ -33,7 +36,21 @@ export function ReviewItemForm({
 }) {
   const [state, action, pending] = useActionState<ReviewCheckState, FormData>(save, {});
   return (
-    <form action={action} className="space-y-3">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+        startTransition(() => action(data));
+      }}
+      className="space-y-3"
+    >
+      <FormDraft
+        name={draftName}
+        revision={`=${note}`}
+        saved={state.saved && state}
+        refused={Boolean(state.failed || state.conflict)}
+        conflict={state.conflict}
+      />
       <Field id={`${id}-note`} label={t.note} hint={t.noteHint}>
         <Textarea id={`${id}-note`} name="note" defaultValue={note} rows={2} maxLength={2000} />
       </Field>

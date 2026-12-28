@@ -100,7 +100,7 @@ async function Cities({ searchParams }: Pick<PageProps<"/cities">, "searchParams
                     <span className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="font-display text-lg font-semibold group-hover/star:text-(--tint)">{city.title}</span>
                       {place && (
-                        <span className="ar text-2xl leading-normal text-(--tint)" lang="ar" dir="rtl">
+                        <span className="ar text-2xl leading-normal text-(--tint)" lang="ar" translate="no" dir="rtl">
                           {place.nameAr}
                         </span>
                       )}

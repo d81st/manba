@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Messages } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { useBackClose } from "@/shared/ui/use-back-close";
 import type { MapSura } from "../../quran.types";
 import { cellPosition, fittingCell, hitTest, layoutMap, type Layout } from "../../quran.map-layout";
 import { AyahCard } from "./ayah-card";
@@ -119,6 +120,21 @@ export function QuranMap({ suras, t }: { suras: MapSura[]; t: Messages["quran"] 
     [layout, loadText],
   );
 
+  // The card pinned by a tap is a window: "back" closes it, and going to the
+  // ayah takes the place of the step it added to the history.
+  const pinned = Boolean(card?.pinned);
+  const leave = useBackClose(pinned, () => {
+    setCard(null);
+    setFocus(null);
+  });
+  const goTo = (point: Point) => {
+    const path = `/quran/${point.sura}#${point.sura}-${point.ayah}`;
+    if (!pinned) return router.push(path);
+    leave();
+    setCard(null);
+    router.replace(path);
+  };
+
   const pointAt = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!layout) return null;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -144,7 +160,7 @@ export function QuranMap({ suras, t }: { suras: MapSura[]; t: Messages["quran"] 
       return;
     }
     // Mouse: open the ayah. Touch and pen: show the card, which has the link.
-    if (event.pointerType === "mouse") router.push(`/quran/${hit.sura}#${hit.sura}-${hit.ayah}`);
+    if (event.pointerType === "mouse") goTo(hit);
     else showCard(hit, true);
   };
 
@@ -165,7 +181,7 @@ export function QuranMap({ suras, t }: { suras: MapSura[]; t: Messages["quran"] 
       const neighbour = ordered[index + (event.key === "ArrowDown" ? 1 : -1)];
       if (neighbour) next = { sura: neighbour.sura, ayah: 1 };
     } else if (event.key === "Enter" && focus) {
-      router.push(`/quran/${focus.sura}#${focus.sura}-${focus.ayah}`);
+      goTo(focus);
       return;
     } else if (event.key === "Escape") {
       setCard(null);
@@ -265,7 +281,7 @@ export function QuranMap({ suras, t }: { suras: MapSura[]; t: Messages["quran"] 
           onPointerLeave={() => !card?.pinned && (setCard(null), setFocus(null))}
           onKeyDown={onKeyDown}
         />
-        {card && cardSura && <AyahCard card={card} cardSura={cardSura} cardText={cardText} t={t} />}
+        {card && cardSura && <AyahCard card={card} cardSura={cardSura} cardText={cardText} onGo={leave} t={t} />}
       </div>
     </section>
   );

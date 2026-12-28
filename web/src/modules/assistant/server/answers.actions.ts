@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/shared/auth/auth";
+import { baseRevision } from "@/shared/forms/revision";
 import { checkAnswerInput } from "../assistant.validation";
 import { publishAnswers, saveAnswer } from "./answers.commands";
 
@@ -30,7 +31,7 @@ export async function saveAnswerAction(formData: FormData) {
     context: text("context"),
     hard: formData.get("hard") === "on",
   });
-  const failed = problem ?? (await saveAnswer(id, input, session.login)).problem;
+  const failed = problem ?? (await saveAnswer(id, input, session.login, baseRevision(formData))).problem;
   if (failed) redirect(`${PAGE}?error=${failed}`);
   revalidatePath("/", "layout");
   redirect(`${PAGE}?saved=1#${input.slug}`);

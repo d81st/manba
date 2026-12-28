@@ -1,7 +1,11 @@
 import "server-only";
 import { db } from "@/shared/db";
+import type { SaveConflict } from "@/shared/forms/revision";
 import { reviewItems } from "../topic.review";
 import { getTopicForEdit } from "./topic.queries";
+
+// The remark itself is its revision: another one written meanwhile is not erased.
+export const noteRevision = (note: string) => `=${note.replace(/\r\n?/g, "\n")}`;
 
 export type ReviewDecision = "check" | "uncheck" | "note";
 
@@ -14,7 +18,8 @@ export async function saveReviewCheck(
   decision: ReviewDecision,
   note: string,
   actor: string,
-): Promise<"saved" | "notFound"> {
+  base: string,
+): Promise<"saved" | "notFound" | SaveConflict> {
   const topic = await getTopicForEdit(topicId);
   const item = topic ? reviewItems(topic).find((i) => i.key === key) : undefined;
   if (!item) return "notFound";
@@ -22,11 +27,16 @@ export async function saveReviewCheck(
   try {
     await client.query("BEGIN");
     const before = (
-      await client.query<{ fingerprint: string; checked: boolean; note: string }>(
-        "SELECT fingerprint, checked, note FROM topic_review_checks WHERE topic_id = $1 AND item = $2 FOR UPDATE",
+      await client.query<{ fingerprint: string; checked: boolean; note: string; actor: string; updated_at: Date }>(
+        "SELECT fingerprint, checked, note, actor, updated_at FROM topic_review_checks WHERE topic_id = $1 AND item = $2 FOR UPDATE",
         [topicId, key],
       )
     ).rows[0];
+    const now = noteRevision(before?.note ?? "");
+    if (now !== noteRevision(base.replace(/^=/, "")) && now !== noteRevision(note)) {
+      await client.query("ROLLBACK");
+      return { by: before?.actor ?? "", at: before?.updated_at.toISOString() ?? "", revision: now };
+    }
     const checked = decision === "check" ? true : decision === "uncheck" ? false : (before?.checked ?? false);
     // A remark alone keeps what was checked; a mark records what is there now.
     const fingerprint = decision === "note" && before ? before.fingerprint : item.fingerprint;

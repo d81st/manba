@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf } from "@/shared/forms/revision.server";
 import { formatBookRef } from "@/shared/addresses/book-query";
 import { PreviewLink } from "../../../preview-link";
 import { StatusBadge } from "../../../status-badge";
@@ -37,6 +38,8 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<"/admin/sira/e
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const revision = await revisionOf("sira_event", Number(raw));
   const event = await getEventForEdit(Number(raw));
   if (!event) notFound();
   const choices = await listChoices();
@@ -52,7 +55,7 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<"/admin/sira/e
           {t.preview}
         </PreviewLink>
       </div>
-      <EventForm key={`${id}-${event.status}`} id={id} initial={initial} places={choices.places} topics={choices.topics} saved={saved} messages={messages} />
+      <EventForm key={`${id}-${event.status}`} id={id} initial={initial} revision={revision} places={choices.places} topics={choices.topics} saved={saved} messages={messages} />
     </>
   );
 }

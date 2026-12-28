@@ -2,12 +2,12 @@
 
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/shared/auth/auth";
-import type { InputProblem } from "@/shared/forms/input";
+import { baseRevision, editState, type EditState } from "@/shared/forms/revision";
 import { TOPICS_TAG } from "../topic.constants";
 import { checkVersionPointInput } from "../topic.versions";
 import { deleteVersionPoint, saveVersionPoint } from "./version.commands";
 
-export type VersionPointFormState = { problems: InputProblem[]; saved?: boolean; deleted?: boolean };
+export type VersionPointFormState = EditState & { deleted?: boolean };
 
 // The form sends one row per position: holder[], quote[] and ref[] in the same order.
 export async function saveVersionPointAction(
@@ -26,10 +26,10 @@ export async function saveVersionPointAction(
     cells: holders.map((holder, i) => ({ holder, quote: quotes[i] ?? "", ref: refs[i] ?? "" })),
   });
   if (!input) return { problems };
-  const saveProblems = await saveVersionPoint(topicId, pointId, input, session.login);
-  if (saveProblems.length) return { problems: saveProblems };
+  const saved = await saveVersionPoint(topicId, pointId, input, session.login, baseRevision(formData));
+  if (saved.conflict || saved.problems.length) return editState(saved);
   updateTag(TOPICS_TAG);
-  return { problems: [], saved: true };
+  return editState(saved);
 }
 
 export async function deleteVersionPointAction(topicId: number, pointId: number): Promise<VersionPointFormState> {

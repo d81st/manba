@@ -41,7 +41,7 @@ export function MainCard({
         <Input
           id="arabic"
           dir="rtl"
-          lang="ar"
+          lang="ar" translate="no"
           className="ar text-xl"
           value={form.arabic}
           onChange={(e) => set("arabic", e.target.value)}

@@ -1,5 +1,7 @@
 import "server-only";
 import { db } from "@/shared/db";
+import { conflictOf, revisionIn } from "@/shared/forms/revision.server";
+import type { SaveOutcome } from "@/shared/forms/revision";
 import type { InputProblem } from "@/shared/forms/input";
 import type { VersionPointInput } from "../topic.versions";
 import { LOCALE } from "./topic.sql";
@@ -12,14 +14,20 @@ export async function saveVersionPoint(
   pointId: number | null,
   input: VersionPointInput,
   actor: string,
-): Promise<InputProblem[]> {
+  base: string | null = null,
+): Promise<SaveOutcome> {
   const client = await db().connect();
   try {
     await client.query("BEGIN");
+    const conflict = await conflictOf(client, "topic_version_point", pointId, base);
+    if (conflict) {
+      await client.query("ROLLBACK");
+      return { problems: [], conflict };
+    }
     const topic = await client.query("SELECT 1 FROM topics WHERE id = $1 FOR UPDATE", [topicId]);
     if (!topic.rowCount) {
       await client.query("ROLLBACK");
-      return [{ field: "", code: "notFound" }];
+      return { problems: [{ field: "", code: "notFound" }] };
     }
     const problems: InputProblem[] = [];
     for (const cell of input.cells) {
@@ -42,7 +50,7 @@ export async function saveVersionPoint(
     }
     if (problems.length) {
       await client.query("ROLLBACK");
-      return problems;
+      return { problems };
     }
     const before = pointId
       ? (
@@ -58,7 +66,7 @@ export async function saveVersionPoint(
       : null;
     if (pointId && !before) {
       await client.query("ROLLBACK");
-      return [{ field: "", code: "notFound" }];
+      return { problems: [{ field: "", code: "notFound" }] };
     }
     let id = pointId;
     if (id) {
@@ -82,8 +90,9 @@ export async function saveVersionPoint(
        VALUES ('topic_version_point', $1, $2, $3, $4, $5)`,
       [String(id), pointId ? "updated" : "created", before ? JSON.stringify(before) : null, JSON.stringify({ topicId, label: input.label, position: input.position, cells: input.cells.map(({ holder, quote, address }) => ({ holder, quote, address })) }), actor],
     );
+    const revision = await revisionIn(client, "topic_version_point", id!);
     await client.query("COMMIT");
-    return [];
+    return { problems: [], revision };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

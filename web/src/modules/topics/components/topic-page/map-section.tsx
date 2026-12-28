@@ -87,7 +87,7 @@ export function MapSection({ places }: { places: SiraPlace[] }) {
         {places.map((place) => (
           <li key={place.slug} id={`place-${place.slug}`} className="scroll-mt-4">
             {place.name}{" "}
-            <span className="ar text-base" lang="ar" dir="rtl">
+            <span className="ar text-base" lang="ar" translate="no" dir="rtl">
               {place.nameAr}
             </span>
             {place.lat === null && <span className="text-muted-foreground"> ({t.noCoords})</span>}

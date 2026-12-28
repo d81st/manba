@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf } from "@/shared/forms/revision.server";
 import { formatBookRef } from "@/shared/addresses/book-query";
 import { PreviewLink } from "../../../preview-link";
 import { StatusBadge } from "../../../status-badge";
@@ -37,6 +38,8 @@ async function EditPerson({ params, searchParams }: Pick<PageProps<"/admin/sira/
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const revision = await revisionOf("sira_person", Number(raw));
   const person = await getPersonForEdit(Number(raw));
   if (!person) notFound();
   const choices = await listChoices();
@@ -61,7 +64,7 @@ async function EditPerson({ params, searchParams }: Pick<PageProps<"/admin/sira/
           {t.preview}
         </PreviewLink>
       </div>
-      <PersonForm key={`${id}-${person.status}`} id={id} initial={initial} people={choices.people} topics={choices.topics} saved={saved} messages={messages} />
+      <PersonForm key={`${id}-${person.status}`} id={id} initial={initial} revision={revision} people={choices.people} topics={choices.topics} saved={saved} messages={messages} />
     </>
   );
 }

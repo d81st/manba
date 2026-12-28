@@ -10,7 +10,7 @@ export function PlaceCard({ place, events, suffix }: { place: SiraPlace; events:
     >
       <h3 className="flex flex-wrap items-baseline justify-between gap-2 font-medium">
         <span>{place.name}</span>
-        <span className="ar text-lg font-normal" lang="ar" dir="rtl">
+        <span className="ar text-lg font-normal" lang="ar" translate="no" dir="rtl">
           {place.nameAr}
         </span>
       </h3>

@@ -50,7 +50,7 @@ async function SuraList() {
               <SuraMeta sura={sura} showBasis={false} className="text-xs" />
               <SuraLength sura={sura} />
             </span>
-            <span className="quran text-2xl leading-relaxed" lang="ar" dir="rtl">
+            <span className="quran text-2xl leading-relaxed" lang="ar" translate="no" dir="rtl">
               {sura.names.ar}
             </span>
           </Link>

@@ -3,6 +3,7 @@
 import { CircleAlert, CircleCheck, Trash2 } from "lucide-react";
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
+import { Editing } from "@/shared/forms/editing";
 import { Button } from "@/shared/ui/button";
 import type { InputProblem } from "@/shared/forms/input";
 import { deleteTermAction, saveTermAction, type TermFormState } from "../../server/term.actions";
@@ -34,6 +35,7 @@ const EMPTY: TermInput = {
 export function TermForm({
   id,
   initial,
+  revision,
   choices,
   relatedNames,
   saved,
@@ -41,6 +43,7 @@ export function TermForm({
 }: {
   id: number | null;
   initial: TermInput | null;
+  revision?: string;
   choices: { id: number; name: string }[];
   relatedNames: Record<number, string>;
   saved: boolean;
@@ -83,11 +86,21 @@ export function TermForm({
         // Submitted by hand: a form `action` makes React reset the form afterwards,
         // and the reset would also reset the selects back to their first values.
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
         startTransition(() => action(data));
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      <Editing
+        name={`term:${id ?? "new"}`}
+        revision={revision}
+        payload={payload}
+        state={state}
+        onRestore={(data: TermInput) => {
+          setForm(data);
+          setDefinitions(withKeys(data.definitions));
+        }}
+      />
 
       {state.problems.length > 0 && (
         <Alert variant="destructive">

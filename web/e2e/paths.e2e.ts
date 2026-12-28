@@ -55,8 +55,11 @@ test.describe("«Путь за 5 минут»", () => {
     await steps.fill(`${before}\nЛишний шаг | 300:1`);
     await row.getByRole("button", { name: "Сохранить" }).click();
     await expect(page.getByText("Проверьте шаги")).toBeVisible();
-    await row.getByText("Изменить", { exact: true }).click();
+    // The form is open again with the text of the site; the refused one is offered back.
     await expect(row.getByLabel("Шаги")).toHaveValue(before);
+    await row.getByRole("button", { name: "Вернуть правку" }).click();
+    await expect(row.getByLabel("Шаги")).toHaveValue(/Лишний шаг/);
+    await row.getByLabel("Шаги").fill(before);
     await row.getByRole("button", { name: "Сохранить" }).click();
     await expect(page.getByText("Сохранено.")).toBeVisible();
     await row.getByRole("button", { name: "Опубликовать" }).click();

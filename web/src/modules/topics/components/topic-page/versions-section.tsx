@@ -74,7 +74,7 @@ function Cell({ cell }: { cell: VersionCell | null }) {
   return (
     <>
       <Link href={cell.href} title={t.quoteLink} className="quote-link">
-        <bdi dir="rtl" lang="ar" className="ar text-base leading-loose">
+        <bdi dir="rtl" lang="ar" translate="no" className="ar text-base leading-loose">
           {cell.quote}
         </bdi>
       </Link>

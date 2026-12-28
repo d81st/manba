@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/shared/auth/auth";
+import { baseRevision } from "@/shared/forms/revision";
 import { deleteSynonym, saveSynonym } from "./synonym.commands";
 import { checkSynonymInput } from "../assistant.analysis";
 
@@ -17,7 +18,7 @@ export async function saveSynonymAction(formData: FormData) {
     note: String(formData.get("note") ?? ""),
   });
   if (problems.length) redirect(`/admin/assistant?error=${problems[0].code}`);
-  const saved = await saveSynonym(id, input, session.login);
+  const saved = await saveSynonym(id, input, session.login, baseRevision(formData));
   if (saved.problems.length) redirect(`/admin/assistant?error=${saved.problems[0].code}`);
   revalidatePath("/admin/assistant");
   redirect("/admin/assistant?saved=1");

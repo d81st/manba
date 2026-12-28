@@ -141,7 +141,7 @@ function MarkedText({ side, other }: { side: PairSide; other: PairSide }) {
       <Link href={side.href} className="text-sm font-medium">
         {side.label}
       </Link>
-      <div lang="ar" dir="rtl">
+      <div lang="ar" translate="no" dir="rtl">
         {side.text.split(/\n\s*\n/).map((paragraph, i) => (
           <p key={i} className="ar text-lg leading-[2]">
             {markShared(paragraph, other.text).map((piece, k) =>

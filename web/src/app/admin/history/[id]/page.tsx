@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Page } from "@/shared/layout/page";
 import { getMessages } from "@/shared/i18n";
 import { requireAdmin } from "@/shared/auth/auth";
+import { revisionOf } from "@/shared/forms/revision.server";
 import { formatBookRef } from "@/shared/addresses/book-query";
 import { PreviewLink } from "../../preview-link";
 import { StatusBadge } from "../../status-badge";
@@ -37,6 +38,8 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<"/admin/histor
   await requireAdmin();
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
+  // Read before the record: a save in between shows as a conflict, not as a loss.
+  const revision = await revisionOf("history_event", Number(raw));
   const event = await getHistoryEventForEdit(Number(raw));
   if (!event) notFound();
   const topics = await listHistoryTopics();
@@ -56,7 +59,7 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<"/admin/histor
           {t.preview}
         </PreviewLink>
       </div>
-      <HistoryEventForm key={`${id}-${event.status}`} id={id} initial={initial} topics={topics} saved={saved} messages={messages} />
+      <HistoryEventForm key={`${id}-${event.status}`} id={id} initial={initial} revision={revision} topics={topics} saved={saved} messages={messages} />
     </>
   );
 }
