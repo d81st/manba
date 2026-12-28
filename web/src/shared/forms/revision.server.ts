@@ -24,8 +24,9 @@ type Reader = Pick<pg.PoolClient, "query">;
 async function read(client: Reader, entity: EditedEntity, id: number): Promise<SaveConflict> {
   const last = (
     await client.query<{ id: string; actor: string; created_at: Date }>(
-      `SELECT id::text, actor, created_at FROM change_log
-       WHERE entity = $1 AND entity_id = $2 AND action IN ${SAVES} ORDER BY id DESC LIMIT 1`,
+      // "l.id": a bare "id" here would be the text of the first column, and "99" > "825".
+      `SELECT l.id::text, l.actor, l.created_at FROM change_log l
+       WHERE l.entity = $1 AND l.entity_id = $2 AND l.action IN ${SAVES} ORDER BY l.id DESC LIMIT 1`,
       [entity, String(id)],
     )
   ).rows[0];
