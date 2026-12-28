@@ -2359,6 +2359,7 @@ const WORKING = [
   { part: 17, name: "hadith-17.tsv", title: "семнадцатая часть", reason: "Рабочие переводы текстов темы о намазе (вторая половина: молиться, как молился пророк; соединение двух молитв), с пометкой (просьба автора 27.12.2026)" },
   { part: 18, name: "hadith-18.tsv", title: "восемнадцатая часть", reason: "Рабочие переводы текстов темы о закяте (первая половина: предписание закята, письмо Абу Бакра, главы «аль-Кафи» о закяте и о пятой части), с пометкой (просьба автора 27.12.2026)" },
   { part: 19, name: "hadith-19.tsv", title: "девятнадцатая часть", reason: "Рабочие переводы текстов темы о закяте (вторая половина: милостыня разговения и наименьшее количество, с которого берут закят), с пометкой (просьба автора 28.12.2026)" },
+  { part: 20, name: "hadith-20.tsv", title: "двадцатая часть", reason: "Рабочие переводы текстов трёх тем о войне: хадисы, на которые ссылается вторая сторона, с пометкой (просьба автора 28.12.2026)" },
   {
     part: 1, name: "hadith.tsv", title: "на английский", language: "en",
     reason: "Рабочие английские переводы тех же хадисов рядом с русскими, с пометкой (решение автора 23.12.2026)",
@@ -2418,6 +2419,10 @@ const WORKING = [
   {
     part: 15, name: "hadith-15.tsv", title: "на английский, пятнадцатая часть", language: "en",
     reason: "Рабочие английские переводы текстов темы о закяте (вторая половина: милостыня разговения и наименьшее количество, с которого берут закят), с пометкой (просьба автора 28.12.2026)",
+  },
+  {
+    part: 16, name: "hadith-16.tsv", title: "на английский, шестнадцатая часть", language: "en",
+    reason: "Рабочие английские переводы текстов трёх тем о войне: хадисы, на которые ссылается вторая сторона, с пометкой (просьба автора 28.12.2026)",
   },
 ].map(({ part, name, title, reason, language = "ru" }) => ({
   key: `working:${language}:hadith-${part}`,
@@ -2504,14 +2509,14 @@ const DRAFTS_AFTER_IMPORT = [
   "097_topic_places.sql",
   "098_gharaniq_draft.sql",
   "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql", "126_last_illness_words.sql", "130_quotes_drafts.sql",
-  "133_arabia_expulsion_draft.sql", "138_hijaz_quote.sql",
+  "133_arabia_expulsion_draft.sql", "138_hijaz_quote.sql", "139_war_topics_sides.sql",
 ];
 
 // The Russian and the English of the Arabic quotations of topics
 // (docs/TRANSLATION.md). A file is one batch: a new key replaces its rows.
 const QUOTES = [
-  { language: "ru", key: "working:ru:quotes:6" },
-  { language: "en", key: "working:en:quotes:3" },
+  { language: "ru", key: "working:ru:quotes:7" },
+  { language: "en", key: "working:en:quotes:4" },
 ];
 
 async function importQuoteTranslations(client: pg.Client, { language, key }: (typeof QUOTES)[number]) {

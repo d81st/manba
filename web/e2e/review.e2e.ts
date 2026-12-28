@@ -26,6 +26,9 @@ test("a draft's item is checked, a remark saved, and an edit sends it back for a
   await page.waitForURL(/\/admin\/review\/\d+$/);
   const main = page.locator("main").filter({ visible: true });
   await expect(main.getByRole("heading", { name: title })).toBeVisible();
+  // Opened by its address too: a wrong nesting shows only then.
+  await page.reload();
+  await page.waitForLoadState("networkidle");
   const question = main.locator("#item-1");
   await expect(
     question.getByRole("heading", { name: "1. Название и вопрос" }),
