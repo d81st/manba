@@ -44,6 +44,7 @@ test("the second of two editors does not erase the first in silence", async ({ p
   await signIn(page);
   const path = await newTopic(page, "Вымышленная тема: двое правят");
   const other = await context.newPage();
+  const errors = collectErrors(other);
   await open(page, path);
   await open(other, path);
   await page.fill("#question", "Правка первого");
@@ -65,6 +66,7 @@ test("the second of two editors does not erase the first in silence", async ({ p
   await expect(other.getByRole("status").filter({ hasText: "Сохранено" })).toBeVisible();
   await page.reload();
   await expect(page.locator("#question")).toHaveValue("Правка второго");
+  expect(errors).toEqual([]);
 });
 
 test("a plain form of the panel: a refused text is not lost either", async ({ page, context }) => {

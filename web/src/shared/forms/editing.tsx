@@ -21,7 +21,10 @@ function ConflictNote({ conflict }: { conflict: SaveConflict }) {
   const pathname = usePathname();
   const note = useRef<HTMLDivElement>(null);
   // The save button may be far below: bring the news into view.
-  useEffect(() => note.current?.scrollIntoView({ block: "center" }), [conflict]);
+  // In braces: a new Chrome returns a promise here, and React would call it as a clean-up.
+  useEffect(() => {
+    note.current?.scrollIntoView({ block: "center" });
+  }, [conflict]);
   return (
     <Alert ref={note} variant="destructive" data-conflict>
       <CircleAlert className="size-4" />
@@ -180,7 +183,9 @@ function dropSent(name: string, own: boolean) {
 
 // On the page a new record is opened at after it was sent.
 export function DraftSent({ name, own = false }: { name: string; own?: boolean }) {
-  useEffect(() => dropSent(name, own), [name, own]);
+  useEffect(() => {
+    dropSent(name, own);
+  }, [name, own]);
   return null;
 }
 
