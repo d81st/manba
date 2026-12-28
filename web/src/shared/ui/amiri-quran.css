@@ -1,0 +1,12 @@
+/* The Arabic part of Amiri Quran. The file holds "(" without ")", so a browser
+   cannot mirror it and draws the opening bracket of Arabic text the wrong way
+   round: the font is limited to its other characters, and brackets come in
+   pairs from the next font. The same range stands in epub.book.ts. */
+@font-face {
+  font-family: "Amiri Quran";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../../node_modules/@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0020-0021, U+00A0, U+060C, U+0615, U+0617-061B, U+061E-061F, U+0621-063A, U+0640-0658, U+065C, U+0660-0669, U+066E-0671, U+067A, U+06A1, U+06BA, U+06CC, U+06D6-06ED, U+06F0-06F9, U+08F0-08F3, U+200C-200E, U+FD3E-FD3F, U+FDFA, U+FDFD;
+}

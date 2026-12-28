@@ -1,5 +1,5 @@
 // The font of the Arabic word; the browser loads it only where it is used.
-import "@fontsource/amiri-quran/arabic-400.css";
+import "@/shared/ui/amiri-quran.css";
 import { Lead } from "@/shared/ui/lead";
 import { Motif } from "@/shared/ui/motif";
 import { cn } from "@/shared/ui/utils";

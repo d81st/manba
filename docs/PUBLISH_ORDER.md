@@ -28,15 +28,18 @@
 - [ ] [Исаф и Наиля](https://manba-c7zo.onrender.com/admin/review/48)
 - [ ] [Аллат, аль-Узза и Манат](https://manba-c7zo.onrender.com/admin/review/47)
 - [ ] [Как отличали достоверный хадис от выдуманного](https://manba-c7zo.onrender.com/admin/review/67) — полезна и для чтения остальных
+- [ ] [Оценки аль-Хакима в «аль-Мустадраке»](https://manba-c7zo.onrender.com/admin/review/61) — после предыдущей
 - [ ] [Искажение прежних Писаний: текст или смысл?](https://manba-c7zo.onrender.com/admin/review/65)
 - [ ] [Даджаль и нисхождение Исы](https://manba-c7zo.onrender.com/admin/review/46)
 - [ ] [Предопределение и свобода воли](https://manba-c7zo.onrender.com/admin/review/62)
 - [ ] [Атрибуты Аллаха: Трон, «рука», нисхождение](https://manba-c7zo.onrender.com/admin/review/63)
+- [ ] [Кум](https://manba-c7zo.onrender.com/admin/review/24)
 - [ ] [Иоанн Дамаскин об исмаильтянах](https://manba-c7zo.onrender.com/admin/review/31) — взгляд христианского автора, тон резкий
 
 ## Шаг 4. «Ислам и наука»
 
 - [ ] [Пророческая медицина](https://manba-c7zo.onrender.com/admin/review/64)
+- [ ] [Земля на нуне в толковании 68:1](https://manba-c7zo.onrender.com/admin/review/45)
 - [ ] [Железо «ниспослано»](https://manba-c7zo.onrender.com/admin/review/44)
 - [ ] [Горы — «колышки»](https://manba-c7zo.onrender.com/admin/review/50)
 - [ ] [Небо «расширяется»](https://manba-c7zo.onrender.com/admin/review/49)
@@ -87,7 +90,5 @@
 
 | Что | Чего не хватает |
 | --- | --- |
-| Оценки аль-Хакима, Земля на нуне | Позиция второй стороны |
-| Кум | Позиции двух сторон и примечание о том, каких источников нет |
 | Брак с несовершеннолетними | Две цитаты — из заголовка главы аль-Бухари, а заголовки глав в библиотеку не загружены |
 | Шесть связей «Истоков» | Обе трактовки: традиции и исследователей |

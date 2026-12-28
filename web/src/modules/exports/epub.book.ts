@@ -17,7 +17,7 @@ export type EpubMeta = DocumentMeta & {
 
 type Chapter = { file: string; title: string; level: HeadingLevel; html: string[] };
 
-const STYLE = `@font-face { font-family: "Amiri Quran"; src: url(fonts/amiri-quran.woff2); }
+const STYLE = `@font-face { font-family: "Amiri Quran"; src: url(fonts/amiri-quran.woff2); unicode-range: U+0020-0021, U+00A0, U+060C, U+0615, U+0617-061B, U+061E-061F, U+0621-063A, U+0640-0658, U+065C, U+0660-0669, U+066E-0671, U+067A, U+06A1, U+06BA, U+06CC, U+06D6-06ED, U+06F0-06F9, U+08F0-08F3, U+200C-200E, U+FD3E-FD3F, U+FDFA, U+FDFD; }
 body { line-height: 1.45; margin: 0 4%; }
 h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.1em 0 .4em; text-align: start; page-break-after: avoid; break-after: avoid; }
 h1 { font-size: 1.6em; } h2 { font-size: 1.35em; } h3 { font-size: 1.15em; } h4, h5, h6 { font-size: 1em; }

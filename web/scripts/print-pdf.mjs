@@ -12,7 +12,7 @@ import pg from "pg";
 const URL_ = process.env.PRINT_URL ?? "http://localhost:3210";
 const OUT = process.env.PRINT_OUT; // a folder to leave copies in, for a look
 // Raise it when this script changes the look of the files: all are printed again.
-const LOOK = 1;
+const LOOK = 2;
 
 // Fonts of the packages the site already uses, written into the page: the
 // file must not depend on what the machine has.
@@ -31,7 +31,9 @@ function fontStyle() {
       return face("Print Latin", `${inter}/${path}`, `font-weight:100 900;font-style:${style};${range}`);
     }),
   );
-  return [...faces, face("Print Arabic", "@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2")].join("\n");
+  // Without its lonely "(": the reason is in the style sheet of the site.
+  const arabic = readFileSync(new URL("../src/shared/ui/amiri-quran.css", import.meta.url), "utf8").match(/unicode-range:[^;}]+/)[0];
+  return [...faces, face("Print Arabic", "@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2", arabic)].join("\n");
 }
 
 const bar = (content) =>

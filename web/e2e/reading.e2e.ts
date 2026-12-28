@@ -252,6 +252,18 @@ test.describe("reading", () => {
     await expect(hit.locator("p[lang=ru] mark").first()).toContainText(/намерени/i);
   });
 
+  test("the font of Arabic text does not draw a bracket without its pair", async ({ page }) => {
+    await page.goto("/quran/1");
+    // The file has "(" and no ")": it must not be asked for either.
+    const ranges = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((font) => /Amiri Quran/.test(font.family)).map((font) => font.unicodeRange);
+    });
+    expect(ranges).toHaveLength(1);
+    expect(ranges[0]).toContain("U+6");
+    expect(ranges[0]).not.toMatch(/U\+(0|28)\b/);
+  });
+
   test("a section has its own head, and a book on the shelf opens", async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto("/library");
