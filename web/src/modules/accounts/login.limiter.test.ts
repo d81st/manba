@@ -26,15 +26,22 @@ describe("isLocked", () => {
 });
 
 describe("clientAddress", () => {
-  it("uses the last forwarded hop, which the platform appends", () => {
-    expect(clientAddress("203.0.113.5, 198.51.100.10")).toBe("198.51.100.10");
-    expect(clientAddress("  spoofed , 198.51.100.10  ")).toBe("198.51.100.10");
+  const from = (headers: Record<string, string>, onRender = false) => clientAddress(new Headers(headers), onRender);
+
+  it("on Render trusts Cloudflare only: a made-up hop does not matter", () => {
+    const headers = { "x-forwarded-for": "1.1.1.1, 203.0.113.5, 10.0.0.9", "cf-connecting-ip": "203.0.113.5" };
+    expect(from(headers, true)).toBe("203.0.113.5");
+    expect(from(headers)).toBe("10.0.0.9");
   });
 
-  it("keeps a single address and falls back when the header is empty", () => {
-    expect(clientAddress("203.0.113.5")).toBe("203.0.113.5");
-    expect(clientAddress(null, "198.51.100.10")).toBe("198.51.100.10");
-    expect(clientAddress("", "  ")).toBe("local");
-    expect(clientAddress(undefined)).toBe("local");
+  it("uses the last forwarded hop, which the platform appends", () => {
+    expect(from({ "x-forwarded-for": "203.0.113.5, 198.51.100.10" })).toBe("198.51.100.10");
+    expect(from({ "x-forwarded-for": "  spoofed , 198.51.100.10  " }, true)).toBe("198.51.100.10");
+  });
+
+  it("falls back when the header is empty", () => {
+    expect(from({ "x-real-ip": "198.51.100.10" })).toBe("198.51.100.10");
+    expect(from({ "x-real-ip": "  " })).toBe("local");
+    expect(from({})).toBe("local");
   });
 });

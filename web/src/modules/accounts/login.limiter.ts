@@ -29,14 +29,16 @@ export function isLocked(counts: FailureCounts, knownLogin = false) {
   return counts.total >= MAX_TOTAL;
 }
 
-// The platform appends the real client address at the end of X-Forwarded-For.
-// The first value is whatever the client sent, so it is not the address.
-export function clientAddress(forwarded: string | null | undefined, realIp?: string | null) {
-  const hops = (forwarded ?? "")
+// On Render the client address is the one Cloudflare sets in CF-Connecting-IP; a
+// value sent by the client never gets through. The last X-Forwarded-For hop there can
+// be Render's own proxy, and then every visitor would share one address counter.
+// Elsewhere: the last hop, which the platform appends. The first is client-written.
+export function clientAddress(headers: { get(name: string): string | null }, onRender = process.env.RENDER === "true") {
+  const cloudflare = onRender ? headers.get("cf-connecting-ip")?.trim() : "";
+  if (cloudflare) return cloudflare;
+  const hops = (headers.get("x-forwarded-for") ?? "")
     .split(",")
     .map((part) => part.trim())
     .filter(Boolean);
-  if (hops.length > 0) return hops[hops.length - 1];
-  const real = realIp?.trim();
-  return real || "local";
+  return hops.at(-1) || headers.get("x-real-ip")?.trim() || "local";
 }

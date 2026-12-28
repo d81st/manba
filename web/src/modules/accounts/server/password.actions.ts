@@ -15,7 +15,7 @@ export async function changePasswordAction(_prev: PasswordState, formData: FormD
   const session = await requireSession();
   if (!session.uid) return { problem: "mainAdmin" };
   const headerList = await headers();
-  const address = clientAddress(headerList.get("x-forwarded-for"), headerList.get("x-real-ip"));
+  const address = clientAddress(headerList);
   // A wrong current password is the same kind of guess as a wrong login, and
   // checking it costs a slow hash. The login lock stops both.
   if (await isLoginLocked(address, session.login)) return { problem: "locked" };

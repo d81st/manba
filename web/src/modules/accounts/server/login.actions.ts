@@ -30,7 +30,7 @@ export async function login(
   if (!isConfigured()) return { error: t.notConfigured, login };
 
   const headerList = await headers();
-  const address = clientAddress(headerList.get("x-forwarded-for"), headerList.get("x-real-ip"));
+  const address = clientAddress(headerList);
   if (await isLoginLocked(address, login)) return { error: t.locked, login };
 
   // The main administrator from the server settings, then the accounts.
