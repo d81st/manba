@@ -4,6 +4,7 @@ import { Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { useBackClose } from "@/shared/ui/use-back-close";
 import { cn } from "@/shared/ui/utils";
@@ -114,6 +115,19 @@ export function MobileMenu({ groups, labels, children }: { groups: NavGroup[]; l
         <Menu className="size-4" />
         {labels.menu}
       </button>
+      {/* Down the page the header is far away: the same menu from the corner. */}
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="corner-button fixed end-3 bottom-29 z-40 size-10 rounded-full bg-card shadow-md in-data-keyboard:hidden print:hidden not-in-data-below:hidden"
+        aria-label={labels.menu}
+        title={labels.menu}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <Menu />
+      </Button>
       {open && (
         <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={labels.sections}>
           <button type="button" aria-label={labels.close} className="absolute inset-0 bg-foreground/30" onClick={() => setOpen(false)} />

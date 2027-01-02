@@ -43,7 +43,7 @@ export function HadithRefList({
           id={itemId?.(ref.address)}
           className="flex scroll-mt-4 flex-col gap-1 border-b py-3 target:border-primary target:ring-2 target:ring-ring/40 sm:flex-row sm:items-baseline sm:gap-4"
         >
-          <Link href={ref.href} className="min-w-24 shrink-0 text-xs tabular-nums text-muted-foreground no-underline">
+          <Link href={ref.href} className="tap min-w-24 shrink-0 text-xs tabular-nums text-muted-foreground no-underline">
             {ref.title}
           </Link>
           <div className="flex-1 space-y-3">

@@ -184,6 +184,54 @@
   }
 }
 
+/* A phone with the large-screen setting is narrower than any plain phone (295
+   or 256 px): everything shrinks with it, so to the eye the size stays. */
+@media (max-width: 359px) {
+  html {
+    font-size: max(12px, 4.45vw);
+  }
+}
+/* An iPhone zooms the page in when the letters of a box are under 16 px. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* The round buttons in the corner (shared/layout/corner-buttons.tsx). */
+@media (width < 64rem) {
+  .corner-button {
+    transition:
+      transform 0.25s,
+      opacity 0.25s;
+  }
+  [data-away] .corner-button:not(:focus-visible) {
+    transform: translateX(calc(100% + 1rem));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Small links and buttons that stand alone: to a finger they are larger than
+   they look. */
+@media (pointer: coarse) {
+  main nav.text-sm:not([aria-label]) a,
+  .tap {
+    position: relative;
+  }
+  main nav.text-sm:not([aria-label]) a::after,
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.25rem;
+  }
+  main nav.text-sm:not([aria-label]) a.rounded-full::after {
+    inset: -0.25rem;
+  }
+}
+
 /* Arabic source text: right to left with its own font. */
 .ar,
 [lang="ar"] {

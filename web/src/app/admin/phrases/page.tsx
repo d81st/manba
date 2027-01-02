@@ -75,7 +75,7 @@ async function Phrases({ searchParams }: Pick<PageProps<"/admin/phrases">, "sear
               <span className="text-sm text-muted-foreground">{a.address}</span>
               <StatusBadge status={a.status} />
               {/* Opened from here the phrase looks as the reader will see it. */}
-              <Link href={phrasePath(a.slug, "show")} className="text-sm">
+              <Link href={phrasePath(a.slug, "show")} className="tap text-sm">
                 {t.look}
               </Link>
               {a.status === "review" && (
@@ -88,7 +88,7 @@ async function Phrases({ searchParams }: Pick<PageProps<"/admin/phrases">, "sear
               )}
             </div>
             <details className="mt-2">
-              <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
+              <summary className="tap cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
               <PhraseForm phrase={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>

@@ -80,7 +80,7 @@ export function ParallelForm({ id, initial, revision, saved, messages }: { id: n
         <CardHeader>
           <CardTitle>{t.main}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="title" label={t.titleField} hint={t.titleHint} error={problem("title")}>
             <Input
               id="title"
@@ -104,7 +104,7 @@ export function ParallelForm({ id, initial, revision, saved, messages }: { id: n
         <CardHeader>
           <CardTitle>{t.sides}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {text("islamRefs", t.islamRefs, t.islamRefsHint, 2)}
           {text("externalRefs", t.externalRefs, t.externalRefsHint, 2)}
         </CardContent>
@@ -113,7 +113,7 @@ export function ParallelForm({ id, initial, revision, saved, messages }: { id: n
         <CardHeader>
           <CardTitle>{t.basisTitle}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {choice("basis", t.basis, BASES, o.bases)}
           {text("basisRefs", t.basisRefs, t.basisRefsHint, 2)}
           {text("basisNote", t.basisNote, t.basisNoteHint, 4)}
@@ -124,7 +124,7 @@ export function ParallelForm({ id, initial, revision, saved, messages }: { id: n
           <CardTitle>{t.readings}</CardTitle>
           <p className="text-sm text-muted-foreground">{t.readingsHint}</p>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {text("traditionReading", t.traditionReading, undefined, 5)}
           {text("traditionRefs", t.traditionRefs, t.islamRefsHint, 2)}
           {text("traditionNote", t.traditionNote, undefined, 2)}
@@ -134,7 +134,7 @@ export function ParallelForm({ id, initial, revision, saved, messages }: { id: n
         </CardContent>
       </Card>
       <Card>
-        <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2">
           {text("reason", t.reason, t.reasonHint, 2)}
         </CardContent>
       </Card>

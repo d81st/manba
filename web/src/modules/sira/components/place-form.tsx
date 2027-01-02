@@ -40,7 +40,7 @@ export function PlaceForm({ id, initial, revision, saved, messages }: { id: numb
       />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
       <Card>
-        <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2">
           <Field id="name" label={t.name} error={problem("name")}>
             <Input
               id="name"

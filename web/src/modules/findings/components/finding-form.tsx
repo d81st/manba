@@ -54,7 +54,7 @@ export function FindingForm({ id, initial, revision, saved, messages }: { id: nu
       />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
       <Card>
-        <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2">
           <Field id="claimedSource" label={t.claimedSource} hint={t.claimedSourceHint} error={problem("claimedSource")}>
             <Input id="claimedSource" value={form.claimedSource} onChange={(e) => set("claimedSource", e.target.value)} />
           </Field>

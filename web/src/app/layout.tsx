@@ -5,6 +5,7 @@ import { BookmarkButton, ReadingTracker } from "@/modules/bookmarks";
 import { ReportButton } from "@/modules/reports";
 import { getMessages } from "@/shared/i18n";
 import { LOCALE_COOKIE } from "@/shared/i18n/locale";
+import { CornerButtons } from "@/shared/layout/corner-buttons";
 import { KeyboardInset } from "@/shared/layout/keyboard-inset";
 import { translatorGuard } from "@/shared/layout/translator-guard";
 import { requestLocale } from "@/shared/i18n/locale-reader.server";
@@ -49,6 +50,7 @@ async function Localized({ children }: { children: ReactNode }) {
     <div lang={locale} data-locale={locale}>
       <DocumentLang locale={locale} />
       <KeyboardInset />
+      <CornerButtons />
       {children}
       <Suspense fallback={null}>
         <BookmarkButton />

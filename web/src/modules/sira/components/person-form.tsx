@@ -78,7 +78,7 @@ export function PersonForm({
         <CardHeader>
           <CardTitle>{t.main}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="name" label={t.name} error={problem("name")}>
             <Input
               id="name"

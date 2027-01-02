@@ -76,7 +76,7 @@ async function Answers({ searchParams }: Pick<PageProps<"/admin/assistant/answer
               <span className="font-medium">{a.question}</span>
               <StatusBadge status={a.status} />
               {/* Opened from here the answer looks as the reader will see it. */}
-              <Link href={askPath(a.question)} className="text-sm">
+              <Link href={askPath(a.question)} className="tap text-sm">
                 {t.look}
               </Link>
               {a.status === "review" && (
@@ -89,7 +89,7 @@ async function Answers({ searchParams }: Pick<PageProps<"/admin/assistant/answer
               )}
             </div>
             <details className="mt-2">
-              <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
+              <summary className="tap cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
               <AnswerForm answer={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>

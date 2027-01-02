@@ -41,7 +41,7 @@ export function VideoForm({ id, initial, revision, saved, messages }: { id: numb
       />
       <FormNotes problems={state.problems} saved={state.saved} pending={pending} t={t} />
       <Card>
-        <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2">
           <Field id="url" label={t.url} hint={t.urlHint} error={problem("url")} wide>
             <Input id="url" value={form.url} onChange={(e) => set("url", e.target.value)} />
           </Field>

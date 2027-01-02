@@ -40,7 +40,7 @@ export function BookmarkButton() {
         type="button"
         variant="outline"
         size="icon"
-        className="fixed end-3 bottom-16 z-40 size-10 rounded-full bg-card shadow-md in-data-keyboard:hidden print:hidden"
+        className="corner-button fixed end-3 bottom-16 z-40 size-10 rounded-full bg-card shadow-md in-data-keyboard:hidden print:hidden"
         aria-label={t.button}
         title={t.button}
         onClick={show}

@@ -89,7 +89,7 @@ export function QuestionForm({
         <CardHeader>
           <CardTitle>{t.main}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="prompt" label={t.prompt} error={problem("prompt")} wide>
             <Textarea id="prompt" rows={3} value={form.prompt} onChange={(e) => set("prompt", e.target.value)} />
           </Field>

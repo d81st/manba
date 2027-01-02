@@ -98,7 +98,7 @@ export function EventForm({
         <CardHeader>
           <CardTitle>{t.main}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="title" label={t.nameField} error={problem("title")}>
             <Input
               id="title"

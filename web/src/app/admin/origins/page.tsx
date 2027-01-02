@@ -37,9 +37,9 @@ export default function OriginsAdminPage() {
         </Button>
       </div>
       <Lead className="mt-1">{t.intro}</Lead>
-      <p className="mt-2 text-sm">
+      <div className="mt-2 text-sm">
         <PreviewLink href="/origins">{t.preview}</PreviewLink>
-      </p>
+      </div>
       <Suspense fallback={<p className="mt-6 text-muted-foreground">…</p>}>
         <List />
       </Suspense>

@@ -43,7 +43,7 @@ export function MainCard({
           {f.main}
         </CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="title" label={f.title} error={errorOf("title")}>
           <Input
             id="title"

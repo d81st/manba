@@ -91,7 +91,7 @@ export function HistoryEventForm({
         <CardHeader>
           <CardTitle>{s.main}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="title" label={s.nameField} error={problem("title")}>
             <Input
               id="title"

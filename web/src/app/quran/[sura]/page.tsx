@@ -174,7 +174,7 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
 
       <nav className="flex justify-between gap-4 pb-6">
         {number > 1 ? (
-          <Link href={`/quran/${number - 1}`} className="inline-flex items-center gap-1">
+          <Link href={`/quran/${number - 1}`} className="tap inline-flex items-center gap-1">
             <ArrowLeft className="size-4" />
             {t.previous}
           </Link>
@@ -182,7 +182,7 @@ async function SuraText({ params }: { params: PageProps<"/quran/[sura]">["params
           <span />
         )}
         {number < 114 && (
-          <Link href={`/quran/${number + 1}`} className="inline-flex items-center gap-1">
+          <Link href={`/quran/${number + 1}`} className="tap inline-flex items-center gap-1">
             {t.next}
             <ArrowRight className="size-4" />
           </Link>

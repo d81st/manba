@@ -28,12 +28,12 @@ export default function SiraAdminPage() {
       </nav>
       <h1 className="mt-3 text-2xl font-semibold">{t.title}</h1>
       <Lead className="mt-1">{t.intro}</Lead>
-      <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
+      <div className="mt-2 flex flex-wrap gap-x-4 text-sm">
         <PreviewLink href="/sira/timeline">{messages.sira.views.timeline}</PreviewLink>
         <PreviewLink href="/sira/map">{messages.sira.views.map}</PreviewLink>
         <PreviewLink href="/sira/people">{messages.sira.views.people}</PreviewLink>
         <span className="text-muted-foreground">— {t.preview}</span>
-      </p>
+      </div>
       <Suspense fallback={<p className="mt-6 text-muted-foreground">…</p>}>
         <Lists />
       </Suspense>

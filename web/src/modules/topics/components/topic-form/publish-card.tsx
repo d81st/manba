@@ -31,7 +31,7 @@ export function PublishCard({
           {f.publishTitle}
         </CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="status" label={f.status}>
           <Select value={form.status} onValueChange={(value) => set("status", value as TopicInput["status"])}>
             <SelectTrigger id="status">

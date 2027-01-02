@@ -55,12 +55,12 @@ export function MapControls({
     </div>
 
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex min-w-0 items-center gap-2 text-sm">
         <Label htmlFor="map-order" className="font-normal">
           {m.order}
         </Label>
         <Select value={order} onValueChange={(value) => setOrder(value as Order)}>
-          <SelectTrigger id="map-order" className="w-56">
+          <SelectTrigger id="map-order" className="w-56 min-w-0 shrink">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

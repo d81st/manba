@@ -75,7 +75,7 @@ async function Paths({ searchParams }: Pick<PageProps<"/admin/paths">, "searchPa
               <span className="text-sm text-muted-foreground">{messages.paths.minutes.replace("{n}", String(a.minutes))}</span>
               <StatusBadge status={a.status} />
               {/* Opened from here the path looks as the reader will see it. */}
-              <Link href={pathHref(a.slug)} className="text-sm">
+              <Link href={pathHref(a.slug)} className="tap text-sm">
                 {t.look}
               </Link>
               {a.status === "review" && (
@@ -88,7 +88,7 @@ async function Paths({ searchParams }: Pick<PageProps<"/admin/paths">, "searchPa
               )}
             </div>
             <details className="mt-2">
-              <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
+              <summary className="tap cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
               <PathForm path={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>

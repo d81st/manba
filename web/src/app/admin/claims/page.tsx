@@ -75,7 +75,7 @@ async function Claims({ searchParams }: Pick<PageProps<"/admin/claims">, "search
               <span className="text-sm text-muted-foreground">{messages.claims.guesses[a.verdict]}</span>
               <StatusBadge status={a.status} />
               {/* Opened from here the claim looks as the reader will see it. */}
-              <Link href={claimPath(a.slug, "show")} className="text-sm">
+              <Link href={claimPath(a.slug, "show")} className="tap text-sm">
                 {t.look}
               </Link>
               {a.status === "review" && (
@@ -88,7 +88,7 @@ async function Claims({ searchParams }: Pick<PageProps<"/admin/claims">, "search
               )}
             </div>
             <details className="mt-2">
-              <summary className="cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
+              <summary className="tap cursor-pointer text-sm text-muted-foreground">{t.edit}</summary>
               <ClaimForm claim={a} revision={revisions[a.id] ?? "0"} saved={saved} refused={Boolean(error)} />
             </details>
           </li>
