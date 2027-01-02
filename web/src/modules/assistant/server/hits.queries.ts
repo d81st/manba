@@ -31,8 +31,10 @@ export async function textRows(addresses: string[]): Promise<Map<string, TextRow
             w.authority_sunni AS sunni, w.authority_shia AS shia
      FROM unnest($1::extensions.ltree[]) AS u(ad)
      -- Descendants through addresses, whose GiST index serves <@ (texts has none).
-     JOIN addresses a ON a.address <@ u.ad
-     JOIN texts t ON t.address = a.address
+     -- «OFFSET 0» keeps the order, as in quoteLinks: left to itself, the planner
+     -- reads every Arabic text of the library (4 s against 0.01 s).
+     CROSS JOIN LATERAL (SELECT address FROM addresses WHERE address <@ u.ad OFFSET 0) a
+     CROSS JOIN LATERAL (SELECT address, version_id, content FROM texts WHERE address = a.address OFFSET 0) t
      JOIN text_versions v ON v.id = t.version_id AND v.status = 'published' AND v.is_primary AND v.language = 'ar'
      JOIN works w ON w.id = v.work_id
      ORDER BY u.ad, t.address`,

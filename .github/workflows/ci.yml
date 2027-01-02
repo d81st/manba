@@ -61,7 +61,8 @@ jobs:
       - name: Source imports load once and stay immutable
         run: |
           npm run db:import
-          npm run db:import | grep -q "already loaded"
+          # Read to the end: grep -q would stop the second import halfway.
+          npm run db:import | grep "already loaded" > /dev/null
           Q="SET search_path TO public, library, extensions;"
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id = 'quran.ar.hafs'")" = 6348
           test "$(psql "$DATABASE_URL" -tAq -c "$Q SELECT count(*) FROM texts WHERE version_id = 'quran.ar.hafs-simple'")" = 6348

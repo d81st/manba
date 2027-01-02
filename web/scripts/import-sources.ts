@@ -2605,9 +2605,10 @@ async function main() {
     for (const src of DISPUTE_BOOKS) await importOpenitiHadith(client, src);
     await importOpenitiHadith(client, MUSANNAF);
     await importOpenitiHadith(client, MUSTADRAK);
-    await applyDraftsAfterImport(client);
     for (const src of EXTERNAL_SOURCES) await importExternal(client, src);
     for (const src of EXTERNAL_ADDITIONS) await importExternalAdditions(client, src);
+    // After the texts of other religions too: links of «Истоки и связи» cite them.
+    await applyDraftsAfterImport(client);
     for (const tr of [SABLUKOV, ...QURANENC]) await importQuranTranslation(client, tr);
     for (const src of HADEETHENC) await importHadeethenc(client, src);
     for (const src of WORKING) await importWorking(client, src);
