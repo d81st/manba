@@ -27,11 +27,23 @@ o/bKiIz+Fq8=
 -----END CERTIFICATE-----`;
 
 /**
- * The connection to the database is encrypted, and the server proves who it is:
- * by a common authority (Neon) or by the one of Supabase. Without the check
- * anybody in between could pass for the database and read the password.
+ * The address of the database and how to trust it. The connection is encrypted,
+ * and the server proves who it is: by a common authority (Neon) or by the one of
+ * Supabase. Without the check anybody in between could pass for the database and
+ * read the password. An "sslmode" in the address would silently replace these
+ * settings (and the next version of pg checks nothing for "require"), so it is
+ * taken out here. A local database has neither it nor DATABASE_SSL: no encryption.
+ * @param {string | undefined} address
  * @param {string} [root]
  */
-export function databaseSsl(root = SUPABASE_ROOT) {
-  return process.env.DATABASE_SSL === "true" ? { ca: [...tls.rootCertificates, root] } : undefined;
+export function databaseConnection(address, root = SUPABASE_ROOT) {
+  const mode = address?.match(/[?&]sslmode=([^&]*)/)?.[1];
+  const encrypted = process.env.DATABASE_SSL === "true" || (mode !== undefined && mode !== "disable");
+  if (!encrypted) return { connectionString: address, ssl: undefined };
+  const [base, query = ""] = (address ?? "").split("?");
+  const rest = query.split("&").filter((part) => part && !/^(ssl[a-z]*|uselibpqcompat)=/.test(part));
+  return {
+    connectionString: rest.length ? `${base}?${rest.join("&")}` : base,
+    ssl: { ca: [...tls.rootCertificates, root] },
+  };
 }

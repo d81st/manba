@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { databaseSsl } from "../src/shared/db-ssl.mjs";
+import { databaseConnection } from "../src/shared/db-ssl.mjs";
 import { searchKey } from "../src/shared/text/arabic.ts";
 import { type Numbering, parseOpenitiHadith } from "../src/shared/import/openiti-hadith.ts";
 import { parseOpenitiNumbered } from "../src/shared/import/openiti-numbered.ts";
@@ -2586,8 +2586,7 @@ async function main() {
     // A connection that hangs must fail, not keep the deploy waiting.
     connectionTimeoutMillis: 30_000,
     keepAlive: true,
-    connectionString: process.env.DATABASE_URL,
-    ssl: databaseSsl(),
+    ...databaseConnection(process.env.DATABASE_URL),
   });
   await client.connect();
   try {

@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import pg from "pg";
-import { databaseSsl } from "../src/shared/db-ssl.mjs";
+import { databaseConnection } from "../src/shared/db-ssl.mjs";
 
 const URL_ = process.env.PRINT_URL ?? "http://localhost:3210";
 const OUT = process.env.PRINT_OUT; // a folder to leave copies in, for a look
@@ -63,10 +63,7 @@ async function print(page, html, fonts) {
   });
 }
 
-const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL,
-  ssl: databaseSsl(),
-});
+const client = new pg.Client(databaseConnection(process.env.DATABASE_URL));
 await client.connect();
 const { rows: ready } = await client.query("SELECT to_regclass('files.pdf') IS NOT NULL AS ok");
 if (!ready[0].ok) throw new Error("No table files.pdf yet: the site has not applied migration 115");

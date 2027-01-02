@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { databaseSsl } from "../src/shared/db-ssl.mjs";
+import { databaseConnection } from "../src/shared/db-ssl.mjs";
 
 const MIGRATIONS_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -39,8 +39,7 @@ async function main() {
     // A connection that hangs must fail, not keep the deploy waiting.
     connectionTimeoutMillis: 30_000,
     keepAlive: true,
-    connectionString,
-    ssl: databaseSsl(),
+    ...databaseConnection(connectionString),
   });
   await client.connect();
   // Live data, source texts and extensions; a schema that does not exist yet
