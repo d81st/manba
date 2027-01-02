@@ -11,6 +11,9 @@ import { withAyahTranslations } from "@/modules/quran/server";
 import type { Locale } from "@/shared/i18n/locale";
 import { getHadithRefs } from "@/modules/hadith/server";
 import type { HadithRef } from "@/modules/hadith";
+import { quoteLinks } from "@/modules/topics/server";
+import { hasWorking, withQuoteTranslations } from "@/modules/translations";
+import { getQuoteTranslations } from "@/modules/translations/server";
 
 export async function getParallel(slug: string, drafts: boolean, locale: Locale): Promise<PublicParallel | null> {
   "use cache";
@@ -36,12 +39,24 @@ export async function getParallel(slug: string, drafts: boolean, locale: Locale)
   );
   const items = await resolveRefs([...new Set(refs.rows.map((r) => r.address))], locale);
   const itemsOf = (role: string) => groupItems(refs.rows.filter((r) => r.role === role).map((r) => r.address), items);
+  // A quotation is looked up first among the sources of its own text, then among all of the link's.
+  const addressesFor = (role: string) => [
+    ...new Set([...refs.rows.filter((r) => r.role === role), ...refs.rows].map((r) => r.address).filter((a) => !isOutside(a))),
+  ];
+  const quoted = [
+    { text: texts.basis_note, addresses: addressesFor("basis") },
+    { text: texts.tradition_reading, addresses: addressesFor("tradition") },
+    { text: texts.research_reading, addresses: addressesFor("research") },
+  ];
+  const [links, [basis, tradition, research]] = await Promise.all([quoteLinks(quoted), getQuoteTranslations(quoted, locale)]);
   return {
     ...toSummary(row),
-    basisNote: texts.basis_note,
-    traditionReading: texts.tradition_reading,
+    quotes: Object.assign({}, ...links),
+    quotesTranslated: { basis: hasWorking(basis), tradition: hasWorking(tradition), research: hasWorking(research) },
+    basisNote: withQuoteTranslations(texts.basis_note, basis),
+    traditionReading: withQuoteTranslations(texts.tradition_reading, tradition),
     traditionNote: texts.tradition_note,
-    researchReading: texts.research_reading,
+    researchReading: withQuoteTranslations(texts.research_reading, research),
     researchNote: texts.research_note,
     islamItems: itemsOf("islam"),
     externalItems: itemsOf("external"),

@@ -3,7 +3,7 @@
 import "server-only";
 
 export { listPublishedTopics, listTopicChoices, listTopicsForAdmin, getTopicForEdit } from "./topic.queries";
-export { getPublishedTopic, getTopicPlace } from "./topic-page.queries";
+export { getPublishedTopic, getTopicPlace, quoteLinks } from "./topic-page.queries";
 export { deleteDraftTopic, saveTopic, saveTopicEvents, saveTopicPlaces } from "./topic.commands";
 export { listSides } from "./side.queries";
 export { saveSide } from "./side.commands";

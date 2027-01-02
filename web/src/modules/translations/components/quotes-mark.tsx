@@ -1,5 +1,5 @@
-import { TranslationMark } from "@/modules/translations";
 import { getMessages } from "@/shared/i18n";
+import { TranslationMark } from "./translation-mark";
 
 const t = getMessages().translations;
 

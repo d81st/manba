@@ -1,3 +1,4 @@
+import { QuotesMark } from "@/modules/translations";
 import { LinkedParagraphs } from "@/shared/content/linked-text";
 import { Badge } from "@/shared/ui/badge";
 import { getMessages } from "@/shared/i18n";
@@ -13,10 +14,11 @@ function Heading({ children }: { children: React.ReactNode }) {
 // One link: both texts side by side, its kind, degree and basis, and both
 // readings of the likeness with their sources. The site draws no conclusion.
 export function ParallelArticle({ p }: { p: PublicParallel }) {
-  const reading = (text: string, note: string, items: PublicParallel["basisItems"]) =>
+  const reading = (text: string, translated: boolean, note: string, items: PublicParallel["basisItems"]) =>
     text ? (
       <>
-        <LinkedParagraphs text={text} />
+        <LinkedParagraphs text={text} quotes={p.quotes} quoteTitle={t.quoteLink} />
+        {translated && <QuotesMark />}
         <RefItems items={items} className="mt-3" />
         {note && (
           <p className="mt-2 text-sm text-muted-foreground">
@@ -43,7 +45,7 @@ export function ParallelArticle({ p }: { p: PublicParallel }) {
       <p className="mt-1 text-xs text-muted-foreground">{t.degreeHints[p.degree as keyof typeof t.degreeHints]}</p>
     </header>
 
-    <div className="grid gap-x-8 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-2">
       <section>
         <Heading>{t.islam}</Heading>
         <RefItems items={p.islamItems} />
@@ -58,19 +60,20 @@ export function ParallelArticle({ p }: { p: PublicParallel }) {
       {t.basis}: {t.bases[p.basis as keyof typeof t.bases]}
     </Heading>
     {p.basisNote && (
-      <LinkedParagraphs text={p.basisNote} />
+      <LinkedParagraphs text={p.basisNote} quotes={p.quotes} quoteTitle={t.quoteLink} />
     )}
+    {p.quotesTranslated.basis && <QuotesMark />}
     <RefItems items={p.basisItems} className="mt-3" />
 
     <Heading>{t.readings}</Heading>
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section className="rounded-xl border bg-card p-4 text-card-foreground">
         <h3 className="mb-2 font-semibold">{t.tradition}</h3>
-        {reading(p.traditionReading, p.traditionNote, p.traditionItems)}
+        {reading(p.traditionReading, p.quotesTranslated.tradition, p.traditionNote, p.traditionItems)}
       </section>
       <section className="rounded-xl border bg-card p-4 text-card-foreground">
         <h3 className="mb-2 font-semibold">{t.research}</h3>
-        {reading(p.researchReading, p.researchNote, p.researchItems)}
+        {reading(p.researchReading, p.quotesTranslated.research, p.researchNote, p.researchItems)}
       </section>
     </div>
     <div className="mb-10" />

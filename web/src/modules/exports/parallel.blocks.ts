@@ -1,7 +1,7 @@
 import { markText } from "@/modules/translations";
 import type { PublicParallel, RefItem } from "@/modules/origins";
 import type { Messages } from "@/shared/i18n";
-import { ayahTranslationText, hadithBlocks, headingsAt, note, para } from "./common.blocks";
+import { ayahTranslationText, hadithBlocks, headingsAt, note, para, quotesNote } from "./common.blocks";
 import { paragraphs } from "./export.inline";
 import type { Block } from "./export.types";
 
@@ -26,9 +26,10 @@ export function parallelBody(p: PublicParallel, m: Messages, depth = 0): Block[]
   const t = m.origins;
   const h = headingsAt(depth);
   const name = (names: object, key: string) => (names as Record<string, string>)[key] ?? key;
-  const reading = (title: string, text: string, items: RefItem[], outside: string): Block[] => [
+  const reading = (title: string, text: string, translated: boolean, items: RefItem[], outside: string): Block[] => [
     h(2, title),
     ...(text ? paragraphs(text).map((x) => para(x)) : [note(t.notWritten)]),
+    ...(translated ? [quotesNote(m)] : []),
     ...(text ? itemBlocks(items, m) : []),
     ...(text && outside ? [note(`${t.notInLibrary}: ${outside}`)] : []),
   ];
@@ -41,9 +42,10 @@ export function parallelBody(p: PublicParallel, m: Messages, depth = 0): Block[]
     ...itemBlocks(p.externalItems, m),
     h(1, `${t.basis}: ${name(t.bases, p.basis)}`),
     ...paragraphs(p.basisNote).map((x) => para(x)),
+    ...(p.quotesTranslated.basis ? [quotesNote(m)] : []),
     ...itemBlocks(p.basisItems, m),
     h(1, t.readings),
-    ...reading(t.tradition, p.traditionReading, p.traditionItems, p.traditionNote),
-    ...reading(t.research, p.researchReading, p.researchItems, p.researchNote),
+    ...reading(t.tradition, p.traditionReading, p.quotesTranslated.tradition, p.traditionItems, p.traditionNote),
+    ...reading(t.research, p.researchReading, p.quotesTranslated.research, p.researchItems, p.researchNote),
   ];
 }

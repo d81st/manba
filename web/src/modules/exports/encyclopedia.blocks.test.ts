@@ -113,6 +113,8 @@ const data: EncyclopediaData = {
       status: "published",
       islam: "1:1",
       external: "",
+      quotes: {},
+      quotesTranslated: { basis: false, tradition: true, research: false },
       basisNote: "",
       traditionReading: "Трактовка.",
       traditionNote: "",

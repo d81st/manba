@@ -70,4 +70,20 @@ test.describe("whose translation it is", () => {
     await expect(row.locator("p[lang=ru]")).toContainText("я всё ещё чувствую боль");
     await expect(row.locator("p[lang=en]")).toContainText("I still feel the pain");
   });
+
+  test("a link of «Истоки и связи» shows both readings, their quotations translated and leading to the source", async ({ page }) => {
+    await page.goto("/admin/origins");
+    const main = page.locator("main").filter({ visible: true });
+    await main.getByText("Предпросмотр с черновиками").click();
+    await page.waitForURL(/\/origins\?drafts=1/);
+    await main.getByRole("link", { name: /хадис-кудси у Муслима/ }).click();
+    await page.waitForURL(/\/origins\/sick-visited-matthew-25\?drafts=1/);
+    await expect(main).toContainText("«أتمرض يا رب؟» — «Разве Ты болеешь, Господи?»");
+    await expect(main).toContainText("Перевод цитат: Рабочий перевод");
+    await expect(main).toContainText("«A Dictionary of Islam», Лондон, 1895, с. 56");
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await main.getByRole("link", { name: "أتمرض يا رب؟" }).click();
+    await page.waitForURL(/\/hadith\/ahmad\/9242\?hl=/);
+  });
 });

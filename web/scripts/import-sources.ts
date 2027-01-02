@@ -2515,14 +2515,14 @@ const DRAFTS_AFTER_IMPORT = [
   "097_topic_places.sql",
   "098_gharaniq_draft.sql",
   "099_sihr_draft.sql", "100_parents_draft.sql", "102_hakim_mustadrak_draft.sql", "104_qadar_draft.sql", "105_divine_attributes_draft.sql", "108_prophetic_medicine_draft.sql", "109_tahrif_scriptures_draft.sql", "110_parallels_gospel_drafts.sql", "111_necessity_draft.sql", "112_hadith_authentication_draft.sql", "124_last_illness_draft.sql", "126_last_illness_words.sql", "130_quotes_drafts.sql",
-  "133_arabia_expulsion_draft.sql", "138_hijaz_quote.sql", "139_war_topics_sides.sql", "140_three_drafts_sides.sql",
+  "133_arabia_expulsion_draft.sql", "138_hijaz_quote.sql", "139_war_topics_sides.sql", "140_three_drafts_sides.sql", "141_parallels_readings.sql",
 ];
 
 // The Russian and the English of the Arabic quotations of topics
 // (docs/TRANSLATION.md). A file is one batch: a new key replaces its rows.
 const QUOTES = [
-  { language: "ru", key: "working:ru:quotes:8" },
-  { language: "en", key: "working:en:quotes:5" },
+  { language: "ru", key: "working:ru:quotes:9" },
+  { language: "en", key: "working:en:quotes:6" },
 ];
 
 async function importQuoteTranslations(client: pg.Client, { language, key }: (typeof QUOTES)[number]) {

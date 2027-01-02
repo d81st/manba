@@ -1,11 +1,8 @@
 import type { Messages } from "@/shared/i18n";
 import type { PublicTopic } from "@/modules/topics";
-import { markText } from "@/modules/translations";
-import { ayahBlocks, hadithBlocks, headingsAt, note, para, sourceBlocks } from "./common.blocks";
+import { ayahBlocks, hadithBlocks, headingsAt, note, para, quotesNote, sourceBlocks } from "./common.blocks";
 import { paragraphs } from "./export.inline";
 import type { Block, CitedWork, DocumentMeta } from "./export.types";
-
-const quotesNote = (m: Messages) => note(`${m.translations.ofQuotes}: ${markText()}`);
 
 // A topic as the blocks of a document, in the order of its page: the texts in
 // full, the circumstances, the versions side by side, the positions of every

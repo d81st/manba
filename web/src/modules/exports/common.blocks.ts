@@ -15,6 +15,9 @@ export const para = (text: string, extra: Partial<Extract<Block, { kind: "para" 
 
 export const note = (text: string): Block => para(text, { small: true, muted: true });
 
+// Under a text with the working translations of its quotations.
+export const quotesNote = (m: Messages) => note(`${m.translations.ofQuotes}: ${markText()}`);
+
 // Headings of a part that starts "depth" levels deeper: 0 in a file of its
 // own, 2 inside the encyclopedia (part → topic → its sections).
 export function headingsAt(depth: number) {

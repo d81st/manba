@@ -31,6 +31,10 @@ export type RefItem =
     };
 
 export type PublicParallel = ParallelSummary & {
+  // Arabic quotations of the texts below -> the places they stand in; whether
+  // a text shows a working translation of one.
+  quotes: Record<string, string>;
+  quotesTranslated: { basis: boolean; tradition: boolean; research: boolean };
   basisNote: string;
   traditionReading: string;
   traditionNote: string;

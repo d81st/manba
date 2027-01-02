@@ -2,11 +2,10 @@ import { LinkedParagraphs, LinkedText } from "@/shared/content/linked-text";
 import { getMessages, plural } from "@/shared/i18n";
 import { Reveal } from "@/shared/ui/reveal";
 import type { PublicTopic } from "../../topic.types";
-import { QuotesMark } from "./quotes-mark";
 import { SectionHeading } from "./section-heading";
 import { AyahList } from "@/modules/quran";
 import { HadithRefList } from "@/modules/hadith";
-import { QuotesTable } from "@/modules/translations";
+import { QuotesMark, QuotesTable } from "@/modules/translations";
 
 const t = getMessages().topics;
 
