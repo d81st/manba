@@ -6,6 +6,8 @@ import { findQuote, HIGHLIGHT_PARAM } from "./quote-match";
 
 const NAME = "quote";
 const WAIT_MS = 6000; // the fragment may still be streaming in
+const HOLD_MS = 1500; // the page still moves: to its #anchor, and while the rows above get their real height
+const TOUCHES = ["pointerdown", "touchstart", "wheel", "keydown"] as const;
 
 // Marks the words given in "?hl=" on the page a topic's quotation links to,
 // and scrolls to them. The CSS Custom Highlight API paints the range without
@@ -17,20 +19,33 @@ export function QuoteHighlight() {
     const quote = new URLSearchParams(window.location.search).get(HIGHLIGHT_PARAM);
     if (!quote || typeof CSS === "undefined" || !("highlights" in CSS)) return;
     let done = false;
+    let left = false; // the reader moves the page, or has gone
+    const leave = () => {
+      left = true;
+    };
+    for (const event of TOUCHES) window.addEventListener(event, leave, { passive: true, once: true });
     const attempt = () => {
       if (done) return;
       const range = locate(quote);
       if (!range) return;
       done = true;
       CSS.highlights.set(NAME, new Highlight(range));
-      const box = range.getBoundingClientRect();
-      window.scrollTo({ top: window.scrollY + box.top - window.innerHeight / 3, behavior: "smooth" });
+      const until = performance.now() + HOLD_MS;
+      const hold = () => {
+        if (left || performance.now() > until) return;
+        const off = range.getBoundingClientRect().top - window.innerHeight / 3;
+        if (Math.abs(off) > 8) window.scrollBy({ top: off, behavior: "instant" });
+        requestAnimationFrame(hold);
+      };
+      hold();
     };
     attempt();
     const observer = new MutationObserver(attempt);
     observer.observe(document.body, { childList: true, subtree: true });
     const timer = window.setTimeout(() => observer.disconnect(), WAIT_MS);
     return () => {
+      leave();
+      for (const event of TOUCHES) window.removeEventListener(event, leave);
       observer.disconnect();
       window.clearTimeout(timer);
       CSS.highlights.delete(NAME);

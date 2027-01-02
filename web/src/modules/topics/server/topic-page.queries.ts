@@ -74,8 +74,9 @@ export function fragmentHref(address: string): string {
 
 // For every Arabic quotation of each text, the first of its addresses whose
 // (descendants are found through addresses, whose GiST index serves <@)
-// primary Arabic text contains it word for word; a quotation found nowhere
-// stays plain text.
+// primary Arabic text contains it word for word; then the first whose chapter
+// has it in its heading or opening (al-Bukhari states his own view there). A
+// quotation found nowhere stays plain text.
 export async function quoteLinks(
   items: { text: string; addresses: string[] }[],
 ): Promise<QuoteLinks[]> {
@@ -114,7 +115,26 @@ export async function quoteLinks(
      FROM jsonb_to_recordset($1::jsonb) AS q(i int, quote text, addrs text[])`,
     [JSON.stringify(rows)],
   );
-  for (const row of found.rows) {
+  const linked = new Set(found.rows.filter((r) => r.address).map((r) => `${r.i} ${r.quote}`));
+  const missing = rows.filter((r) => !linked.has(`${r.i} ${r.quote}`));
+  const headed = missing.length
+    ? await db().query<{ i: number; quote: string; address: string }>(
+        `SELECT q.i, q.quote, c.address::text
+         FROM jsonb_to_recordset($1::jsonb) AS q(i int, quote text, addrs text[])
+         CROSS JOIN LATERAL (
+           SELECT i.address
+           FROM unnest(q.addrs) WITH ORDINALITY AS u(ad, k)
+           JOIN section_items i ON i.address <@ u.ad::extensions.ltree
+           JOIN text_versions v ON v.id = i.version_id AND v.is_primary AND v.status = 'published' AND v.language = 'ar'
+           JOIN work_sections s ON s.version_id = i.version_id AND s.kind = 'chapter' AND s.book = i.book AND s.chapter = i.chapter
+           WHERE position(q.quote IN s.title) > 0 OR position(q.quote IN s.intro) > 0
+           ORDER BY u.k, i.address
+           LIMIT 1
+         ) c`,
+        [JSON.stringify(missing)],
+      )
+    : { rows: [] };
+  for (const row of [...found.rows, ...headed.rows]) {
     if (row.address)
       links[row.i][row.quote] = withHighlight(
         fragmentHref(row.address),

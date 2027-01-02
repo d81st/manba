@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { collectErrors, signIn } from "./helpers";
+import { collectErrors, settled, signIn } from "./helpers";
 
 // «Что проверить»: a new draft shows up with its items; an item marked as
 // checked turns «изменено после проверки» once the topic is edited; a remark stays.
@@ -101,4 +101,27 @@ test("a topic shows what it stands on", async ({ page }) => {
   await expect(support.getByText("черновик, не проверено")).toBeVisible();
   await expect(support.getByText(/\d+ из \d+/)).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+// Al-Bukhari's own words stand in the heading and the opening of a chapter.
+test("a quotation of a chapter heading is found and opens the chapter", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin/topics/new");
+  const form = page.locator("main").filter({ visible: true });
+  await form.locator("#title").fill(`Вымышленная тема: заголовок главы ${Date.now()}`);
+  await form.locator("#question").fill("Вымышленный вопрос о «فجعل عدتها ثلاثة أشهر قبل البلوغ»?");
+  await form.locator("#mainRefs").fill("Бухари 5133");
+  await form.locator("#circumstances").fill("Заголовок: «باب إنكاح الرجل ولده الصغار». Не из книги: «باب ليس في الكتاب».");
+  await form.getByRole("button", { name: "Сохранить" }).click();
+  await page.waitForURL(/\/admin\/topics\/\d+/);
+  await page.goto(page.url().replace("/topics/", "/review/"));
+  const main = page.locator("main").filter({ visible: true });
+  await expect(main.getByText("Все арабские цитаты найдены в книгах (2/3)")).toBeVisible();
+  await main.locator("a[href*='/hadith/bukhari/5133?hl=']").last().click();
+  await page.waitForURL(/\/hadith\/bukhari\/book\/67/);
+  const heading = page.getByRole("heading", { level: 2, name: "باب إنكاح الرجل ولده الصغار" });
+  // The link names the hadith, and the marked words stand above it: the page comes to the words.
+  await expect(heading).toBeInViewport();
+  await settled(page);
+  await expect(heading).toBeInViewport({ ratio: 1 });
 });

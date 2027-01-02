@@ -62,6 +62,7 @@
 - [ ] [Райхана](https://manba-c7zo.onrender.com/admin/review/56)
 - [ ] [Хайбар: Сафийя и Кинана](https://manba-c7zo.onrender.com/admin/review/57)
 - [ ] [Рабство и наложницы](https://manba-c7zo.onrender.com/admin/review/41)
+- [ ] [Брак с несовершеннолетними](https://manba-c7zo.onrender.com/admin/review/40)
 - [ ] [Превосходство арабов над неарабами](https://manba-c7zo.onrender.com/admin/review/39)
 - [ ] [Условия Умара](https://manba-c7zo.onrender.com/admin/review/38)
 - [ ] [Оскорбление пророка](https://manba-c7zo.onrender.com/admin/review/51)
@@ -90,5 +91,4 @@
 
 | Что | Чего не хватает |
 | --- | --- |
-| Брак с несовершеннолетними | Две цитаты — из заголовка главы аль-Бухари, а заголовки глав в библиотеку не загружены |
 | Шесть связей «Истоков» | Обе трактовки: традиции и исследователей |
