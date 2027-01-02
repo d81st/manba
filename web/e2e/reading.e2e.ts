@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { collectErrors, expectAtTop, signIn, topOf } from "./helpers";
+import { collectErrors, expectAtTop, settled, signIn, topOf } from "./helpers";
 
 // A place chip opens the quotation on the same page. The site header stays
 // above it, so the row is on screen rather than flush with the top.
@@ -229,6 +229,7 @@ test.describe("reading", () => {
     await expect(page).toHaveURL(/\/hadith\/ibn_majah\/book\/\d+/);
     const row = page.locator("li:target");
     await expect(row).toContainText("Ибн Маджа 833");
+    await settled(page);
     await row.locator("details > summary").click();
     await row.getByRole("button", { name: "Показать связи графом" }).click();
     await expect(row.locator("canvas").first()).toBeVisible({ timeout: 20_000 });

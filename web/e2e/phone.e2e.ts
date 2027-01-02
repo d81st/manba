@@ -13,9 +13,12 @@ for (const viewport of [{ width: 384, height: 700 }, { width: 256, height: 467 }
       const bookmark = page.getByRole("button", { name: "Добавить закладку" });
       await expect(bookmark).toBeVisible();
       await expect(menu).toBeHidden(); // the header with its own button is on screen
-      await page.evaluate(() => window.scrollTo(0, 1500));
-      await expect(bookmark).toHaveCSS("opacity", "0");
-      await page.evaluate(() => window.scrollTo(0, 1300));
+      // The very first move may come before the scripts of the page: a reader just moves again.
+      await expect(async () => {
+        await page.evaluate(() => window.scrollBy(0, 750));
+        await expect(bookmark).toHaveCSS("opacity", "0", { timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
+      await page.evaluate(() => window.scrollBy(0, -200));
       await expect(bookmark).toHaveCSS("opacity", "1");
       await menu.click();
       await expect(page.getByRole("dialog")).toBeVisible();

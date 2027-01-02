@@ -30,3 +30,23 @@ export async function expectAtTop(page: Page, id: string) {
   await expect.poll(() => topOf(page, id), { timeout: 10_000 }).toBeLessThan(120);
   expect(await topOf(page, id)).toBeGreaterThanOrEqual(0);
 }
+
+// A page opened at an address keeps moving to its row while the rows above get
+// their real height. Pressed in the middle of it, the button slips from under
+// the mouse, so press only once the page has stood still.
+export async function settled(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let was = Number.NaN;
+        let still = 0;
+        const look = () => {
+          still = window.scrollY === was ? still + 1 : 0;
+          was = window.scrollY;
+          if (still >= 20) done();
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+}
