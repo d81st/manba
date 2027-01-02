@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import pg from "pg";
+import { databaseSsl } from "../src/shared/db-ssl.mjs";
 
 const URL_ = process.env.PRINT_URL ?? "http://localhost:3210";
 const OUT = process.env.PRINT_OUT; // a folder to leave copies in, for a look
@@ -64,7 +65,7 @@ async function print(page, html, fonts) {
 
 const client = new pg.Client({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+  ssl: databaseSsl(),
 });
 await client.connect();
 const { rows: ready } = await client.query("SELECT to_regclass('files.pdf') IS NOT NULL AS ok");

@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { databaseSsl } from "../src/shared/db-ssl.mjs";
 import { searchKey } from "../src/shared/text/arabic.ts";
 import { type Numbering, parseOpenitiHadith } from "../src/shared/import/openiti-hadith.ts";
 import { parseOpenitiNumbered } from "../src/shared/import/openiti-numbered.ts";
@@ -2586,7 +2587,7 @@ async function main() {
     connectionTimeoutMillis: 30_000,
     keepAlive: true,
     connectionString: process.env.DATABASE_URL,
-    ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+    ssl: databaseSsl(),
   });
   await client.connect();
   try {
